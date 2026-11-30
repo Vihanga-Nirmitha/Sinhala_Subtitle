@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "seed": "node scripts/seed.mjs"
+    "seed": "node scripts/seed.mjs",
+    "upload-subs": "node scripts/upload-subs.mjs"
   },
   "dependencies": {
     "firebase": "^11.10.0",

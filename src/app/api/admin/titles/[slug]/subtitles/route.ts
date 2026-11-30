@@ -1,8 +1,12 @@
-// POST /api/admin/titles/{slug}/subtitles  - upload one subtitle file (multipart/form-data)
+// POST /api/admin/titles/{slug}/subtitles  - upload ONE subtitle file (multipart/form-data)
 //   file=@Movie.S01E02.Sinhala.srt   (required)
-//   season, episode                   (optional; detected from the file name if omitted)
+//   season, episode                   (TV only; detected from the file name if omitted)
 //   release, translator               (optional)
 // Auth: Authorization: Bearer <ADMIN_API_KEY>
+//
+// A file name can only exist once per film (movies) or per episode (TV series).
+// Uploading the same name again returns 409 Conflict.
+import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { parseEpisode } from "@/lib/format";
 import { adminDb, FieldValue, handle, HttpError, json, requireAdmin, touchSearchEntry } from "@/lib/server/admin";
@@ -13,11 +17,17 @@ export const dynamic = "force-dynamic";
 const MAX_BYTES = 900 * 1024; // Firestore documents are limited to 1 MiB
 const ALLOWED = /\.(srt|vtt|ass|ssa|sub|txt)$/i;
 
-function optInt(v: FormDataEntryValue | null, field: string): number | null | undefined {
+function optInt(v: FormDataEntryValue | null, field: string): number | undefined {
   if (v == null || v === "") return undefined;
   const n = Number(v);
   if (!Number.isInteger(n) || n < 0 || n > 9999) throw new HttpError(400, `"${field}" must be a whole number`);
   return n;
+}
+
+/** Same title + episode + file name (case-insensitive) => same document id. */
+function subtitleId(slug: string, season: number | null, episode: number | null, fileName: string) {
+  const key = `${slug}|${season ?? ""}|${episode ?? ""}|${fileName.trim().toLowerCase()}`;
+  return createHash("sha256").update(key).digest("hex").slice(0, 32);
 }
 
 export const POST = handle(async (req: Request, ctx: { params: Promise<{ slug: string }> }) => {
@@ -35,30 +45,47 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ slug: s
   } catch {
     throw new HttpError(400, "Send the file as multipart/form-data (curl -F file=@name.srt)");
   }
-  const file = form.get("file");
-  if (!(file instanceof File)) throw new HttpError(400, '"file" is required');
-  if (!ALLOWED.test(file.name)) throw new HttpError(400, "File must be .srt, .vtt, .ass, .ssa, .sub or .txt");
+  const files = form.getAll("file");
+  if (files.length !== 1 || !(files[0] instanceof File)) {
+    throw new HttpError(400, 'Send exactly one "file" per request');
+  }
+  const file = files[0];
+  const fileName = file.name.trim().slice(0, 200);
+  if (!ALLOWED.test(fileName)) throw new HttpError(400, "File must be .srt, .vtt, .ass, .ssa, .sub or .txt");
   if (file.size === 0) throw new HttpError(400, "File is empty");
   if (file.size > MAX_BYTES) throw new HttpError(413, "File is larger than 900 KB");
 
-  const content = (await file.text()).replace(/^﻿/, "");
-  const detected = parseEpisode(file.name);
-  const season = optInt(form.get("season"), "season") ?? detected.season;
-  const episode = optInt(form.get("episode"), "episode") ?? detected.episode;
   const isTv = title.data()?.type === "tv";
+  const detected = parseEpisode(fileName);
+  const season = isTv ? optInt(form.get("season"), "season") ?? detected.season : null;
+  const episode = isTv ? optInt(form.get("episode"), "episode") ?? detected.episode : null;
   if (isTv && (season == null || episode == null)) {
     throw new HttpError(400, "TV series need season and episode (pass them, or name the file like Show.S01E02.srt)");
   }
 
+  // Duplicate check, also covering files uploaded earlier from the /admin page (random ids).
+  const existing = await db.collection("subtitles").where("titleSlug", "==", slug).get();
+  const dup = existing.docs.find((d) => {
+    const s = d.data();
+    return (
+      String(s.fileName ?? "").trim().toLowerCase() === fileName.toLowerCase() &&
+      (s.season ?? null) === season &&
+      (s.episode ?? null) === episode
+    );
+  });
+  const where = isTv ? `S${season}E${episode} of "${slug}"` : `"${slug}"`;
+  if (dup) throw new HttpError(409, `"${fileName}" already exists for ${where} (id ${dup.id})`);
+
+  const content = (await file.text()).replace(/^﻿/, "");
   const now = Date.now();
-  const subRef = db.collection("subtitles").doc();
+  const id = subtitleId(slug, season, episode, fileName);
   const meta = Object.fromEntries(
     Object.entries({
       titleSlug: slug,
-      season: isTv ? season : null,
-      episode: isTv ? episode : null,
+      season,
+      episode,
       release: String(form.get("release") ?? "").trim().slice(0, 200),
-      fileName: file.name.slice(0, 200),
+      fileName,
       translator: String(form.get("translator") ?? "").trim().slice(0, 100) || undefined,
       size: Buffer.byteLength(content),
       downloads: 0,
@@ -66,16 +93,25 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ slug: s
     }).filter(([, v]) => v !== undefined),
   );
 
+  // create() fails if the id already exists, so two simultaneous uploads of the
+  // same file can't both succeed.
   const batch = db.batch();
-  batch.set(subRef, meta);
-  batch.set(db.doc(`subtitleContents/${subRef.id}`), { titleSlug: slug, content });
+  batch.create(db.doc(`subtitles/${id}`), meta);
+  batch.set(db.doc(`subtitleContents/${id}`), { titleSlug: slug, content });
   batch.update(titleRef, { subtitleCount: FieldValue.increment(1), updatedAt: now });
-  await batch.commit();
+  try {
+    await batch.commit();
+  } catch (err) {
+    if ((err as { code?: number }).code === 6 /* ALREADY_EXISTS */) {
+      throw new HttpError(409, `"${fileName}" already exists for ${where}`);
+    }
+    throw err;
+  }
   await touchSearchEntry(slug, now);
 
   revalidatePath("/");
   revalidatePath(`/subtitle/${slug}`);
   for (const c of (title.data()?.categories ?? []) as string[]) revalidatePath(`/category/${c}`);
 
-  return json({ status: "created", id: subRef.id, ...meta }, 201);
+  return json({ status: "created", id, ...meta }, 201);
 });

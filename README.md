@@ -81,6 +81,15 @@ curl -X POST https://your-site/api/admin/titles/inception-2010/subtitles \
 ```
 - **TV series:** each episode is a separate upload. Season and episode are read from file names like `Show.S01E02.srt`, or you can pass `-F season=1 -F episode=2`.
 - **File size limit:** 900 KB per file.
+- **One file per request.** A file name can exist only once per film, or per episode for a TV series. Sending the same name again returns `409 Conflict`.
+
+### Upload a whole folder (one request per file)
+```powershell
+npm run upload-subs -- leo-2023 "C:\Users\PC\Documents\new\leo\subs"
+npm run upload-subs -- breaking-bad-2008 "D:\subs\bb\s01" --site https://sinhala-subtitle.vercel.app --translator "Name"
+```
+- **Optional flags:** `--site` (default `http://localhost:3000`), `--release`, `--translator`, `--season`.
+- **Safe to re-run:** files that are already uploaded are skipped.
 
 Changes made through the API appear on the site immediately; they don't wait for the 10-minute cache.
 

@@ -86,6 +86,19 @@ export const MAX_FILE_BYTES = 900 * 1024; // Firestore document limit is 1 MiB
 /** Uploads subtitle files. Each file (each TV episode) becomes its own document. */
 export async function uploadSubtitles(slug: string, items: UploadItem[]): Promise<void> {
   const db = getDb();
+
+  // A file name may exist only once per film / per episode.
+  const keyOf = (name: string, season: number | null, episode: number | null) =>
+    `${name.trim().toLowerCase()}|${season ?? ""}|${episode ?? ""}`;
+  const taken = new Set((await listSubtitles(slug)).map((s) => keyOf(s.fileName, s.season ?? null, s.episode ?? null)));
+  const dups: string[] = [];
+  for (const item of items) {
+    const k = keyOf(item.file.name, item.season, item.episode);
+    if (taken.has(k)) dups.push(item.file.name);
+    taken.add(k);
+  }
+  if (dups.length) throw new Error(`Already uploaded for this film/episode: ${dups.join(", ")}`);
+
   const CHUNK = 8; // keep each batch request comfortably small
   for (let i = 0; i < items.length; i += CHUNK) {
     const chunk = items.slice(i, i + CHUNK);
