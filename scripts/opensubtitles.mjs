@@ -129,8 +129,16 @@ if (cmd === "search") {
   if (!data.link) fail("No download link returned", { response: data });
   const res = await fetch(data.link);
   if (!res.ok) fail(`File download failed: ${res.status}`);
+  const buf = Buffer.from(await res.arrayBuffer());
+  // Some ISPs (e.g. "court order" block pages) return an HTML page instead of the file.
+  const head = buf.subarray(0, 512).toString("utf8").trimStart().toLowerCase();
+  if ((res.headers.get("content-type") ?? "").includes("text/html") || /^<(!doctype|html|meta|head|iframe|body)/.test(head)) {
+    fail("Downloaded an HTML page instead of a subtitle (probably blocked by the network/ISP). Nothing saved; try again later or on another network.", {
+      remaining: data.remaining,
+    });
+  }
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, Buffer.from(await res.arrayBuffer()));
+  writeFileSync(out, buf);
   console.log(JSON.stringify({ ok: true, saved: out, file_name: data.file_name, remaining: data.remaining, reset_time: data.reset_time }));
 } else if (cmd === "quota") {
   const t = await token();
