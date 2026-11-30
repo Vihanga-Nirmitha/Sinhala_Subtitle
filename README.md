@@ -47,6 +47,43 @@ Firebase Storage now needs the paid Blaze plan for new projects. Subtitle files 
 - `meta/searchIndex`: one small document listing all titles (used for search + sitemap = 1 read)
 - `admins/{uid}`: who may write
 
+## Admin API (add films with curl)
+
+Server-only env vars (in `.env.local` and in Vercel → Settings → Environment Variables):
+
+- `ADMIN_API_KEY`: a long random secret. Every request must send `Authorization: Bearer <ADMIN_API_KEY>`.
+- `FIREBASE_SERVICE_ACCOUNT_KEY`: Firebase console → Project settings → **Service accounts** → **Generate new private key**. Base64-encode the downloaded JSON file:
+  ```powershell
+  [Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\path\to\service-account.json"))
+  ```
+  Paste the output as the value. Keep the JSON file private and never commit it.
+
+### Add or update a film: `POST /api/admin/titles`
+```bash
+curl -X POST https://your-site/api/admin/titles \
+  -H "Authorization: Bearer $ADMIN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Inception","year":2010,"type":"movie","language":"english",
+       "genres":["Action","Sci-Fi"],"imdbRating":8.8,"runtime":"2h 28m",
+       "poster":"https://image.tmdb.org/t/p/w500/....jpg",
+       "description":"සිංහල විස්තරය..."}'
+```
+- **Required:** `title`.
+- **Optional:** `type` (`movie` | `tv`), `year`, `language` (english, hindi, tamil, telugu, malayalam, korean, japanese, chinese), `genres` (array or comma-separated string), `description` (Sinhala), `titleSi`, `poster`, `backdrop`, `imdbId`, `imdbRating`, `runtime`, `anime`, `adult`, `slug`.
+- **Responses:** `201` when the film is created, or `200` when that slug already exists (the fields you send are merged in). The response contains the `slug` and the page `url`.
+
+### Upload a subtitle file: `POST /api/admin/titles/{slug}/subtitles`
+```bash
+curl -X POST https://your-site/api/admin/titles/inception-2010/subtitles \
+  -H "Authorization: Bearer $ADMIN_API_KEY" \
+  -F file=@Inception.2010.1080p.BluRay.Sinhala.srt \
+  -F release=1080p.BluRay -F translator="Your Name"
+```
+- **TV series:** each episode is a separate upload. Season and episode are read from file names like `Show.S01E02.srt`, or you can pass `-F season=1 -F episode=2`.
+- **File size limit:** 900 KB per file.
+
+Changes made through the API appear on the site immediately; they don't wait for the 10-minute cache.
+
 ## Deploy (Vercel, free)
 
 1. Push this folder to GitHub, then import it at https://vercel.com/new.
