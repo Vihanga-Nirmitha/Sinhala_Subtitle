@@ -7,14 +7,16 @@
     "build": "next build",
     "start": "next start",
     "seed": "node scripts/seed.mjs",
-    "upload-subs": "node scripts/upload-subs.mjs"
+    "upload-subs": "node scripts/upload-subs.mjs",
+    "sync-films": "node scripts/sync-films.mjs"
   },
   "dependencies": {
     "firebase": "^11.10.0",
     "firebase-admin": "^13.10.0",
     "next": "^15.3.3",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "sharp": "^0.34.5"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.0",

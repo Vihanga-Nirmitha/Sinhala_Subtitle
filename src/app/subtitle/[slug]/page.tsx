@@ -206,7 +206,7 @@ export default async function TitlePage({ params }: Props) {
           "@type": title.type === "tv" ? "TVSeries" : "Movie",
           name: title.title,
           ...(title.year ? { dateCreated: String(title.year) } : {}),
-          ...(title.poster ? { image: title.poster } : {}),
+          ...(title.poster ? { image: title.poster.startsWith("/") ? `${SITE_URL}${title.poster}` : title.poster } : {}),
           description: title.description,
           inLanguage: title.language,
           genre: title.genres,
