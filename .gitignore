@@ -9,3 +9,7 @@ next-env.d.ts
 
 # Claude Code (local skills & settings)
 .claude/
+
+# translation cache
+scripts/.cache/
+__pycache__/

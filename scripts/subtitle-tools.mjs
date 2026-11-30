@@ -93,7 +93,13 @@ export function cleanCues(cues) {
       stats.ads++;
       continue;
     }
-    let lines = c.lines.map(cleanLine).filter(Boolean);
+    // Sound descriptions can wrap across lines ("[music\ncontinues]") or be left unclosed.
+    const joined = c.lines
+      .join("\n")
+      .replace(/\[[^\]]*\]/g, "")
+      .replace(/\[[^\]\n]*$/gm, "")
+      .replace(/^[^[\n]*\]/gm, "");
+    let lines = joined.split("\n").map(cleanLine).filter(Boolean);
     // A single leftover dash line ("- Yes") is fine; a lone "-" is not.
     if (lines.length === 1) lines = [lines[0].replace(/^-\s+(?=\S)/, (m) => (c.lines.length > 1 ? m : ""))];
     if (!lines.length || !lines.join("").trim()) {
@@ -173,7 +179,8 @@ switch (cmd) {
       }
       const text = si[i].lines.join(" ");
       if (!text.trim()) problems.push(`#${i + 1}: empty text`);
-      else if (!/[඀-෿]/.test(text) && /[a-z]{3,}/i.test(text)) problems.push(`#${i + 1}: not translated: "${text.slice(0, 60)}"`);
+      // Short chants / names ("Hukkum!", "Ved!") may stay as they are; 4+ English words means untranslated.
+      else if (!/[඀-෿]/.test(text) && (text.match(/[A-Za-z]{2,}/g) ?? []).length >= 4) problems.push(`#${i + 1}: not translated: "${text.slice(0, 60)}"`);
       if (/<[^>]+>|\{\\/.test(text)) problems.push(`#${i + 1}: contains formatting tags`);
     }
     if (problems.length) {
