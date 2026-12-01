@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 """
-Translate English .srt subtitles into Sinhala with Google Translate (free endpoint),
-keeping every timestamp exactly as it is.
+Translate English .srt subtitles into Sinhala, keeping every timestamp exactly as it is.
+
+Engines (tried in order per line, default "nllb,google"):
+  nllb    Meta NLLB-200 running locally with CTranslate2 (free, offline, no limits).
+          Model: D:\\nllb\\nllb-1.3B-int8 (or nllb-600M-int8, ~2.5x faster, simpler Sinhala).
+          Setup: python -m pip install ctranslate2 sentencepiece
+          Lines are split into sentences first (NLLB drops the 2nd sentence otherwise).
+  google  Free Google Translate endpoint (fast; blocks the connection after big batches).
+  NOTE: NLLB-200 weights are licensed CC-BY-NC 4.0 (non-commercial use).
 
 Usage
   # one file
@@ -24,8 +31,12 @@ Options
                        done / failed episodes or releases, date) - read by /scan-skill
   --no-clean           don't strip non-dialogue (input is already clean)
   --force              overwrite an existing output file
-  --batch-chars N      characters per request (default 3500)
-  --delay SECONDS      pause between requests (default 0.8)
+  --engine LIST        engine priority, e.g. nllb,google (default) / google / nllb
+  --nllb-model DIR     NLLB CTranslate2 model folder
+  --nllb-beam N        1 fastest ... 4 best (default 2)
+  --nllb-threads N     CPU threads (default all)
+  --batch-chars N      google: characters per request (default 3500)
+  --delay SECONDS      google: pause between requests (default 0.8)
 
 What it does
   1. Reads the file (UTF-8 / UTF-16 / Windows-1252).
@@ -58,7 +69,8 @@ except Exception:
     pass
 
 ROOT = Path(__file__).resolve().parent
-CACHE_FILE = ROOT / ".cache" / "translate-cache-en-si.json"
+CACHE_FILE = ROOT / ".cache" / "translate-cache-en-si.json"  # google
+DEFAULT_NLLB_MODEL = r"D:\nllb\nllb-1.3B-int8"  # faster but simpler: D:\nllb\nllb-600M-int8
 SINHALA = re.compile(r"[\u0D80-\u0DFF]")
 SUB_EXT = {".srt"}
 
@@ -178,23 +190,197 @@ def strip_lang_tag(name: str) -> str:
 
 
 # --------------------------------------------------------------------- translate
+class EngineUnavailable(Exception):
+    """The engine can't run on this machine (package or model missing) - try the next one."""
+
+
+def _load_cache(path: Path) -> dict[str, str]:
+    if path.exists():
+        try:
+            return json.loads(path.read_text("utf-8"))
+        except Exception:
+            pass
+    return {}
+
+
+def _save_cache(path: Path, cache: dict[str, str]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(cache, ensure_ascii=False), "utf-8")
+    tmp.replace(path)
+
+
+class NLLBTranslator:
+    """Meta NLLB-200 running locally with CTranslate2 (int8, CPU). Free, offline, no rate limits."""
+
+    name = "nllb"
+
+    def __init__(self, model_dir: str, beam: int = 2, threads: int = 0, batch: int = 16):
+        self.dir = Path(model_dir)
+        self.beam, self.threads, self.batch = beam, threads, batch
+        self.cache_file = ROOT / ".cache" / f"translate-cache-nllb-{self.dir.name}.json"
+        stored = _load_cache(self.cache_file)
+        self.cache: dict[str, str] = stored.get("lines", {})  # whole subtitle line -> Sinhala
+        self.seg_cache: dict[str, str] = stored.get("sentences", {})  # single sentence -> Sinhala
+        self._tr = None
+        self._sp = None
+
+    def _load(self) -> None:
+        if self._tr is not None:
+            return
+        try:
+            import ctranslate2
+            import sentencepiece as spm
+        except ImportError:
+            raise EngineUnavailable("packages missing: python -m pip install ctranslate2 sentencepiece")
+        if not (self.dir / "model.bin").is_file():
+            raise EngineUnavailable(f"NLLB model not found in {self.dir}")
+        sp_file = next(iter(sorted(self.dir.glob("*.model"))), None)
+        if sp_file is None:
+            raise EngineUnavailable(f"sentencepiece .model file missing in {self.dir}")
+        self._sp = spm.SentencePieceProcessor(model_file=str(sp_file))
+        import os
+        threads = self.threads or os.cpu_count() or 4
+        print(f"    loading NLLB model {self.dir.name} ({threads} threads)...", flush=True)
+        self._tr = ctranslate2.Translator(str(self.dir), device="cpu", compute_type="int8", intra_threads=threads)
+
+    # NLLB is trained on single sentences and silently drops the 2nd sentence of a line
+    # ("He's not breathing. Go get that doctor." -> only the first part), so translate each
+    # sentence / speaker part separately and join them again.
+    _SPLIT = re.compile(r"(?<=[.!?…])\s+(?=[\"'¿¡(\[-]?[A-Z0-9])|\s+(?=-\s)")
+    _ABBR = re.compile(r"(?i)(?:^|\s)(mr|mrs|ms|dr|st|jr|sr|prof|mt|vs|lt|sgt|capt|gen|col)\.$")
+
+    @classmethod
+    def split(cls, text: str) -> list[tuple[str, str]]:
+        """-> [(prefix, sentence)]; prefix is '- ' for a speaker dash, kept out of the translation."""
+        pieces: list[str] = []
+        for p in cls._SPLIT.split(text):
+            p = (p or "").strip()
+            if not p:
+                continue
+            if pieces and cls._ABBR.search(pieces[-1]):  # "Mr." / "Dr." isn't a sentence end
+                pieces[-1] += " " + p
+            else:
+                pieces.append(p)
+        out = []
+        for p in pieces:
+            dash = p.startswith("-")
+            body = p.lstrip("-").strip() or p
+            out.append(("- " if dash else "", body))
+        return out or [("", text)]
+
+    def translate(self, texts: list[str], progress: str = "") -> dict[str, str]:
+        pending = [t for t in dict.fromkeys(texts) if t not in self.cache]
+        parts = {t: self.split(t) for t in pending}
+        self._translate_segments([s for ps in parts.values() for _, s in ps], progress)
+        for t, ps in parts.items():
+            self.cache[t] = " ".join(pre + self.seg_cache[s] for pre, s in ps).strip()
+        if pending:
+            self.save()
+        return {t: self.cache[t] for t in texts}
+
+    def _translate_segments(self, segments: list[str], progress: str) -> None:
+        todo = [s for s in dict.fromkeys(segments) if s not in self.seg_cache]
+        if todo:
+            self._load()
+            order = sorted(todo, key=len)  # similar lengths per batch = faster
+            started, done = time.time(), 0
+            for i in range(0, len(order), self.batch):
+                chunk = order[i:i + self.batch]
+                source = [["eng_Latn"] + self._sp.encode(t, out_type=str) + ["</s>"] for t in chunk]
+                results = self._tr.translate_batch(
+                    source, target_prefix=[["sin_Sinh"]] * len(chunk), beam_size=self.beam,
+                    max_decoding_length=256, repetition_penalty=1.1,
+                )
+                for t, r in zip(chunk, results):
+                    tokens = r.hypotheses[0]
+                    if tokens and tokens[0] == "sin_Sinh":
+                        tokens = tokens[1:]
+                    self.seg_cache[t] = self._sp.decode(tokens).strip()
+                done += len(chunk)
+                rate = done / max(time.time() - started, 1e-6)
+                eta = (len(order) - done) / rate if rate else 0
+                print(f"    {progress} [nllb] {done}/{len(order)} sentences ({rate:.1f}/s, ~{eta / 60:.0f} min left)", flush=True)
+                if (i // self.batch) % 10 == 9:
+                    self.save()
+            self.save()
+
+    def save(self) -> None:
+        if self.cache or self.seg_cache:  # don't create cache files for a model that never ran
+            _save_cache(self.cache_file, {"lines": self.cache, "sentences": self.seg_cache})
+
+
+def _usable(src: str, out: str | None) -> bool:
+    """Engine output we accept: non-empty and actually Sinhala (or the source had no real words)."""
+    if not out or not out.strip():
+        return False
+    return bool(SINHALA.search(out)) or len(re.findall(r"[A-Za-z]{2,}", src)) < 4
+
+
 class Translator:
+    """Tries engines in order (default: NLLB first, then Google) per line; caches each engine."""
+
+    def __init__(self, engines: list):
+        self.engines = engines
+        self.used: dict[str, int] = {}
+
+    @property
+    def requests(self) -> int:
+        return sum(getattr(e, "requests", 0) for e in self.engines)
+
+    def save(self) -> None:
+        for e in self.engines:
+            e.save()
+
+    def translate(self, texts: list[str], progress: str = "") -> list[str]:
+        result: dict[str, str] = {}
+        fallback: dict[str, str] = {}
+        remaining = list(dict.fromkeys(texts))
+        errors = []
+        for engine in self.engines:
+            if not remaining:
+                break
+            try:
+                out = engine.translate(remaining, progress)
+            except EngineUnavailable as e:
+                errors.append(f"{engine.name}: {e}")
+                print(f"    {engine.name} not available ({e}) - using the next engine", flush=True)
+                continue
+            except Exception as e:  # rate limits, network errors, model errors: try the next engine
+                errors.append(f"{engine.name}: {e}")
+                print(f"    {engine.name} failed ({e}) - using the next engine", flush=True)
+                continue
+            for t in remaining:
+                o = out.get(t)
+                if _usable(t, o):
+                    result[t] = o
+                    self.used[engine.name] = self.used.get(engine.name, 0) + 1
+                elif o and t not in fallback:
+                    fallback[t] = o
+            remaining = [t for t in remaining if t not in result]
+        for t in remaining:  # nothing better: keep what an engine gave (e.g. a name it left in English)
+            if t in fallback:
+                result[t] = fallback[t]
+        missing = [t for t in dict.fromkeys(texts) if t not in result]
+        if missing:
+            raise RuntimeError(f"no engine could translate {len(missing)} line(s): " + "; ".join(errors or ["unknown error"]))
+        return [result[t] for t in texts]
+
+
+class GoogleTranslator:
+    """Free Google Translate endpoint. Fast, but blocks the connection after large batches."""
+
+    name = "google"
     URL = "https://translate.googleapis.com/translate_a/single"
 
     def __init__(self, delay: float, batch_chars: int):
         self.delay = delay
         self.batch_chars = batch_chars
         self.requests = 0
-        self.cache: dict[str, str] = {}
-        if CACHE_FILE.exists():
-            try:
-                self.cache = json.loads(CACHE_FILE.read_text("utf-8"))
-            except Exception:
-                self.cache = {}
+        self.cache: dict[str, str] = _load_cache(CACHE_FILE)
 
     def save(self) -> None:
-        CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
-        CACHE_FILE.write_text(json.dumps(self.cache, ensure_ascii=False), "utf-8")
+        _save_cache(CACHE_FILE, self.cache)
 
     def _request(self, text: str) -> str:
         params = urllib.parse.urlencode({"client": "gtx", "sl": "en", "tl": "si", "dt": "t"})
@@ -231,7 +417,7 @@ class Translator:
         mid = len(texts) // 2  # line count changed: split and retry smaller
         return self._batch(texts[:mid]) + self._batch(texts[mid:])
 
-    def translate(self, texts: list[str], progress: str = "") -> list[str]:
+    def translate(self, texts: list[str], progress: str = "") -> dict[str, str]:
         todo = [t for t in dict.fromkeys(texts) if t not in self.cache]
         batch: list[str] = []
         size = 0
@@ -243,19 +429,21 @@ class Translator:
                 for src, dst in zip(batch, self._batch(batch)):
                     self.cache[src] = dst
                 done += len(batch)
-                print(f"    {progress} translated {done}/{len(todo)} lines", flush=True)
+                print(f"    {progress} [google] translated {done}/{len(todo)} lines", flush=True)
                 if self.requests % 10 == 0:
                     self.save()
                 batch, size = [], 0
 
-        for t in todo:
-            if size + len(t) + 1 > self.batch_chars:
-                flush()
-            batch.append(t)
-            size += len(t) + 1
-        flush()
-        self.save()
-        return [self.cache.get(t, t) for t in texts]
+        try:
+            for t in todo:
+                if size + len(t) + 1 > self.batch_chars:
+                    flush()
+                batch.append(t)
+                size += len(t) + 1
+            flush()
+        finally:
+            self.save()  # keep whatever was finished, even when Google starts refusing
+        return {t: self.cache[t] for t in texts if t in self.cache}
 
 
 # ----------------------------------------------------------------- post-process
@@ -266,6 +454,9 @@ CONSONANT = "[ක-ෆ]"
 def fix_zwj(s: str) -> str:
     """Google drops the zero-width joiner, so ප්‍ර / ක්‍ය render as broken 'ප්ර' / 'ක්ය' on many devices."""
     s = s.replace(ZWJ, "")
+    # NLLB sometimes splits a conjunct with a space ("ධ් රැවය" for ධ්‍රැවය). Rejoin only after consonants
+    # that practically never end a Sinhala word (not ත් / න් / ක් / ම් / ස්, which do).
+    s = re.sub(r"([පධබදශගඩභඛඵෆ])\u0DCA\s+(?=[\u0DBA\u0DBB])", "\\1\u0DCA", s)
     # rakaransaya (ප්‍ර): always. Not after ර (ර්ර doesn't occur; ර් + C is a repaya).
     s = re.sub(rf"((?!ර){CONSONANT})්(?=ර)", rf"\1්{ZWJ}", s)
     # yansaya (ව්‍යා, විද්‍යා): only inside a word. A word-final "ත්ය" is the copula ending
@@ -332,7 +523,7 @@ def translate_cues(cues: list[Cue], tr: Translator, label: str, spoken: bool = T
             s = fix_zwj(tidy(next(translated)))
             si.append(colloquial(s) if spoken else s)
         if len(group) > 1:
-            lines = [f"- {s}" for s in si]
+            lines = ["- " + re.sub(r"^[-–\s]+", "", s) for s in si]  # engines sometimes add their own dash
         else:
             lines = wrap(si[0])
         if looks_untranslated(" ".join(lines)):
@@ -515,7 +706,7 @@ def scan(a, tr: "Translator", results: list[dict]) -> int:
     tr.save()
     log = update_log(eng, new, old, touched)
     print(f"\nLog updated: {log}")
-    print(f"Done: {translated} translated, {failed} failed, {tr.requests} requests.")
+    print(f"Done: {translated} translated, {failed} failed. Lines by engine: {tr.used or '-'} (google requests: {tr.requests})")
     print("SUMMARY " + json.dumps(results, ensure_ascii=False))
     return 1 if failed else 0
 
@@ -553,8 +744,13 @@ def main() -> int:
     ap.add_argument("--no-clean", action="store_true")
     ap.add_argument("--formal", action="store_true", help="keep Google's formal Sinhala (no ඔබ->ඔයා etc.)")
     ap.add_argument("--force", action="store_true")
-    ap.add_argument("--batch-chars", type=int, default=3500)
-    ap.add_argument("--delay", type=float, default=0.8)
+    ap.add_argument("--engine", default="nllb,google",
+                    help="engines in priority order, comma separated: nllb, google (default nllb,google)")
+    ap.add_argument("--nllb-model", default=DEFAULT_NLLB_MODEL, help=f"CTranslate2 NLLB model folder (default {DEFAULT_NLLB_MODEL})")
+    ap.add_argument("--nllb-beam", type=int, default=2, help="NLLB beam size: 1 fastest, 4 best (default 2)")
+    ap.add_argument("--nllb-threads", type=int, default=0, help="CPU threads for NLLB (default: all)")
+    ap.add_argument("--batch-chars", type=int, default=3500, help="google: characters per request")
+    ap.add_argument("--delay", type=float, default=0.8, help="google: pause between requests")
     a = ap.parse_args()
 
     if a.log_only:
@@ -562,7 +758,17 @@ def main() -> int:
         print(p.read_text("utf-8"))
         return 0
 
-    tr = Translator(a.delay, a.batch_chars)
+    engines = []
+    for name in [n.strip().lower() for n in a.engine.split(",") if n.strip()]:
+        if name == "nllb":
+            engines.append(NLLBTranslator(a.nllb_model, a.nllb_beam, a.nllb_threads))
+        elif name == "google":
+            engines.append(GoogleTranslator(a.delay, a.batch_chars))
+        else:
+            print(f"Unknown engine: {name} (use nllb, google)")
+            return 1
+    tr = Translator(engines)
+    print("Engines: " + " → ".join(e.name for e in engines))
     results: list[dict] = []
 
     if a.scan:
@@ -595,7 +801,7 @@ def main() -> int:
             print(f"  ✗ {e}")
         results.append(r)
     tr.save()
-    print(f"\nDone: {len(jobs) - failed} translated, {failed} failed, {tr.requests} requests.")
+    print(f"\nDone: {len(jobs) - failed} translated, {failed} failed. Lines by engine: {tr.used or '-'} (google requests: {tr.requests})")
     print("SUMMARY " + json.dumps(results, ensure_ascii=False))
     return 1 if failed else 0
 
