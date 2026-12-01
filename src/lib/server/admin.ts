@@ -31,6 +31,17 @@ export class HttpError extends Error {
   }
 }
 
+/**
+ * Slugs come from the URL and are used in Firestore paths. Route params are URL-decoded, so
+ * "a%2Fb" would arrive as "a/b" and point at a different document path; only allow real slugs.
+ */
+export function assertSlug(slug: string): string {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 100) throw new HttpError(400, "Invalid slug");
+  return slug;
+}
+
+export const isValidSlug = (slug: string) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && slug.length <= 100;
+
 /** Checks the `Authorization: Bearer <ADMIN_API_KEY>` header. */
 export function requireAdmin(req: Request) {
   const expected = process.env.ADMIN_API_KEY ?? "";

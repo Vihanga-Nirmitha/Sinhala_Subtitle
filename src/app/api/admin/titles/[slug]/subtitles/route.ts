@@ -9,7 +9,7 @@
 import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { parseEpisode } from "@/lib/format";
-import { adminDb, FieldValue, handle, HttpError, json, requireAdmin, touchSearchEntry } from "@/lib/server/admin";
+import { adminDb, assertSlug, FieldValue, handle, HttpError, json, requireAdmin, touchSearchEntry } from "@/lib/server/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,7 +32,7 @@ function subtitleId(slug: string, season: number | null, episode: number | null,
 
 export const POST = handle(async (req: Request, ctx: { params: Promise<{ slug: string }> }) => {
   requireAdmin(req);
-  const { slug } = await ctx.params;
+  const slug = assertSlug((await ctx.params).slug);
 
   const db = adminDb();
   const titleRef = db.doc(`titles/${slug}`);
