@@ -15,15 +15,15 @@ Usage
   python scripts/translate_subs.py "C:\\path\\Movie.2024.1080p.English.srt"
   python scripts/translate_subs.py in.srt -o out.srt
 
-  # every English file waiting in Documents\\english\\<Folder>\\ -> Documents\\new\\<Folder>\\subs\\
+  # every English file waiting in Documents\\subtitle\\english\\<Folder>\\ -> Documents\\subtitle\\new\\<Folder>\\subs\\
   python scripts/translate_subs.py --scan
 
 Options
   --scan               batch mode (see folders below)
-  --english DIR        default C:\\Users\\PC\\Documents\\english
-  --new DIR            default C:\\Users\\PC\\Documents\\new
-  --old DIR            default C:\\Users\\PC\\Documents\\old (files already there are skipped)
-  --archive DIR        default C:\\Users\\PC\\Documents\\english-done: after a successful conversion the
+  --english DIR        default C:\\Users\\PC\\Documents\\subtitle\\english
+  --new DIR            default C:\\Users\\PC\\Documents\\subtitle\\new
+  --old DIR            default C:\\Users\\PC\\Documents\\subtitle\\old (files already there are skipped)
+  --archive DIR        default C:\\Users\\PC\\Documents\\subtitle\\english-done: after a successful conversion the
                        English file is moved here, so english\\ only holds work still to do.
                        A new title's poster / film.json move from english\\<Folder>\\ to new\\<Folder>\\.
   --keep-source        leave the English files where they are
@@ -733,10 +733,10 @@ def main() -> int:
     ap.add_argument("input", nargs="?", help="English .srt file")
     ap.add_argument("-o", "--output", help="output .srt (default: same folder, language tag removed, .si suffix avoided)")
     ap.add_argument("--scan", action="store_true", help="translate everything in --english into --new")
-    ap.add_argument("--english", default=r"C:\Users\PC\Documents\english")
-    ap.add_argument("--new", default=r"C:\Users\PC\Documents\new")
-    ap.add_argument("--old", default=r"C:\Users\PC\Documents\old")
-    ap.add_argument("--archive", default=r"C:\Users\PC\Documents\english-done",
+    ap.add_argument("--english", default=r"C:\Users\PC\Documents\subtitle\english")
+    ap.add_argument("--new", default=r"C:\Users\PC\Documents\subtitle\new")
+    ap.add_argument("--old", default=r"C:\Users\PC\Documents\subtitle\old")
+    ap.add_argument("--archive", default=r"C:\Users\PC\Documents\subtitle\english-done",
                     help="--scan: converted English files are moved here (so they are never converted twice)")
     ap.add_argument("--keep-source", action="store_true", help="--scan: leave English files in place")
     ap.add_argument("--log-only", action="store_true",

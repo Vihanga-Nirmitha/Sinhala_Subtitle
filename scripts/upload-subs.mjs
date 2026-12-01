@@ -3,7 +3,7 @@
 // Usage:
 //   npm run upload-subs -- <slug> <folder> [--site https://your-site] [--release 1080p.BluRay] [--translator "Name"]
 // Examples:
-//   npm run upload-subs -- leo-2023 "C:\Users\PC\Documents\new\leo\subs"
+//   npm run upload-subs -- leo-2023 "C:\Users\PC\Documents\subtitle\new\leo\subs"
 //   npm run upload-subs -- breaking-bad-2008 "D:\subs\bb\s01" --site https://sinhala-subtitle.vercel.app
 //
 // TV series: season/episode are read from file names like Show.S01E02.srt.

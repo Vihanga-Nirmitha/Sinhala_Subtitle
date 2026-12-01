@@ -3,7 +3,7 @@
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\PC\Desktop\subs\scripts\watch-convert.ps1
 
-$log = "C:\Users\PC\Documents\auto-run-logs\convert-progress.log"
+$log = "C:\Users\PC\Documents\subtitle\auto-run-logs\convert-progress.log"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 if (-not (Test-Path $log)) {
     Write-Host "No conversion has run yet ($log not found)."

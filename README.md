@@ -85,7 +85,7 @@ curl -X POST https://your-site/api/admin/titles/inception-2010/subtitles \
 
 ### Upload a whole folder (one request per file)
 ```powershell
-npm run upload-subs -- leo-2023 "C:\Users\PC\Documents\new\leo\subs"
+npm run upload-subs -- leo-2023 "C:\Users\PC\Documents\subtitle\new\leo\subs"
 npm run upload-subs -- breaking-bad-2008 "D:\subs\bb\s01" --site https://sinhala-subtitle.vercel.app --translator "Name"
 ```
 - **Optional flags:** `--site` (default `http://localhost:3000`), `--release`, `--translator`, `--season`.

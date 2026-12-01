@@ -2,7 +2,7 @@
 //
 //   npm run sync-films -- [--new DIR] [--old DIR] [--site URL] [--only FOLDER] [--dry-run]
 //
-// Defaults: --new C:\Users\PC\Documents\new  --old C:\Users\PC\Documents\old  --site http://localhost:3000
+// Defaults: --new C:\Users\PC\Documents\subtitle\new  --old C:\Users\PC\Documents\subtitle\old  --site http://localhost:3000
 //
 // Folder layout:
 //   new\<film>\film.json      details for the title API (title, year, type, language, description, ...)
@@ -31,8 +31,8 @@ const opt = (name, def) => {
   const i = argv.indexOf(`--${name}`);
   return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[i + 1] : def;
 };
-const NEW = opt("new", "C:\\Users\\PC\\Documents\\new");
-const OLD = opt("old", "C:\\Users\\PC\\Documents\\old");
+const NEW = opt("new", "C:\\Users\\PC\\Documents\\subtitle\\new");
+const OLD = opt("old", "C:\\Users\\PC\\Documents\\subtitle\\old");
 const SITE = opt("site", "http://localhost:3000").replace(/\/$/, "");
 const ONLY = opt("only");
 const DRY = argv.includes("--dry-run");

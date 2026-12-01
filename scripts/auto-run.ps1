@@ -11,7 +11,7 @@
 #   upload  : hosted site first, local dev server (http://localhost:3000) only as fallback
 #   posters : every title gets a poster/banner image if one can be found
 #
-# Logs: C:\Users\PC\Documents\auto-run-logs\<yyyy-MM-dd_HHmm>\  (run.log + one log per step)
+# Logs: C:\Users\PC\Documents\subtitle\auto-run-logs\<yyyy-MM-dd_HHmm>\  (run.log + one log per step)
 
 param(
     [string]$Criteria = "latest",
@@ -25,7 +25,7 @@ param(
 
 $ErrorActionPreference = "Continue"
 $Repo     = Split-Path -Parent $PSScriptRoot
-$Docs     = "C:\Users\PC\Documents"
+$Docs     = "C:\Users\PC\Documents\subtitle"
 $English  = Join-Path $Docs "english"
 $New      = Join-Path $Docs "new"
 $LogRoot  = Join-Path $Docs "auto-run-logs"
