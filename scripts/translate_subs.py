@@ -16,6 +16,10 @@ Options
   --english DIR        default C:\\Users\\PC\\Documents\\english
   --new DIR            default C:\\Users\\PC\\Documents\\new
   --old DIR            default C:\\Users\\PC\\Documents\\old (files already there are skipped)
+  --archive DIR        default C:\\Users\\PC\\Documents\\english-done: after a successful conversion the
+                       English file is moved here, so english\\ only holds work still to do.
+                       A new title's poster / film.json move from english\\<Folder>\\ to new\\<Folder>\\.
+  --keep-source        leave the English files where they are
   --no-clean           don't strip non-dialogue (input is already clean)
   --force              overwrite an existing output file
   --batch-chars N      characters per request (default 3500)
@@ -36,6 +40,7 @@ import argparse
 import json
 import random
 import re
+import shutil
 import sys
 import time
 import urllib.error
@@ -334,6 +339,84 @@ def translate_cues(cues: list[Cue], tr: Translator, label: str, spoken: bool = T
     return out, untranslated
 
 
+# ------------------------------------------------------------------------ files
+IMG_EXT = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def move_into(src: Path, dst_dir: Path) -> Path:
+    """Move a file into dst_dir without overwriting anything there."""
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    dst = dst_dir / src.name
+    i = 2
+    while dst.exists():
+        dst = dst_dir / f"{src.stem} ({i}){src.suffix}"
+        i += 1
+    shutil.move(str(src), str(dst))
+    return dst
+
+
+def remove_empty_dirs(root: Path) -> None:
+    for d in sorted((p for p in root.rglob("*") if p.is_dir()), key=lambda p: len(p.parts), reverse=True):
+        if not any(d.iterdir()):
+            d.rmdir()
+    if root.is_dir() and not any(root.iterdir()):
+        root.rmdir()
+
+
+def scan(a, tr: "Translator", results: list[dict]) -> int:
+    """english\\<Folder>\\*.srt -> new\\<Folder>\\subs\\. Converted sources move to the archive folder;
+    the folder's poster / film.json move to new\\<Folder>\\ when it is a new title."""
+    eng, new, old, archive = Path(a.english), Path(a.new), Path(a.old), Path(a.archive)
+    if not eng.is_dir():
+        print(f"English folder not found: {eng}")
+        return 1
+    failed = translated = 0
+    for folder in sorted(p for p in eng.iterdir() if p.is_dir()):
+        print(f"\n■ {folder.name}")
+        done_any = False
+        for src in sorted(p for p in folder.rglob("*") if p.is_file() and p.suffix.lower() in SUB_EXT):
+            name = strip_lang_tag(src.name)
+            dst = new / folder.name / "subs" / name
+            done_old = old / folder.name / "subs" / name
+            r: dict = {"folder": folder.name, "file": src.name}
+            if not a.force and (dst.exists() or done_old.exists()):
+                r.update(status="already translated", out=str(dst if dst.exists() else done_old))
+                print(f"  - {src.name}: already translated")
+            else:
+                print(f"▶ {src.name}")
+                try:
+                    r.update(convert(src, dst, tr, not a.no_clean, not a.formal), status="translated")
+                    translated += 1
+                    print(f"  ✓ {r['cues']} cues → {dst}  (untranslated: {r['untranslated']})")
+                except Exception as e:  # keep going with the other files
+                    failed += 1
+                    r.update(status="failed", error=str(e))
+                    print(f"  ✗ {e}")
+                    results.append(r)
+                    continue
+            done_any = True
+            if not a.keep_source:
+                r["archived"] = str(move_into(src, archive / folder.name / src.parent.relative_to(folder)))
+            results.append(r)
+
+        # poster / film.json saved by /scan-skill
+        meta = [p for p in folder.iterdir() if p.is_file() and (p.name.lower() == "film.json" or p.suffix.lower() in IMG_EXT)]
+        if meta and done_any and not a.keep_source:
+            new_title = not (old / folder.name).is_dir() and (new / folder.name).is_dir()
+            for m in meta:
+                if new_title and not (new / folder.name / m.name).exists():
+                    move_into(m, new / folder.name)
+                    print(f"  → {m.name} moved to {new / folder.name}")
+                else:
+                    move_into(m, archive / folder.name)
+        if not a.keep_source:
+            remove_empty_dirs(folder)
+    tr.save()
+    print(f"\nDone: {translated} translated, {failed} failed, {tr.requests} requests.")
+    print("SUMMARY " + json.dumps(results, ensure_ascii=False))
+    return 1 if failed else 0
+
+
 # ------------------------------------------------------------------------ main
 def convert(src: Path, dst: Path, tr: Translator, do_clean: bool, spoken: bool = True) -> dict:
     cues = parse_srt(decode(src.read_bytes()))
@@ -359,6 +442,9 @@ def main() -> int:
     ap.add_argument("--english", default=r"C:\Users\PC\Documents\english")
     ap.add_argument("--new", default=r"C:\Users\PC\Documents\new")
     ap.add_argument("--old", default=r"C:\Users\PC\Documents\old")
+    ap.add_argument("--archive", default=r"C:\Users\PC\Documents\english-done",
+                    help="--scan: converted English files are moved here (so they are never converted twice)")
+    ap.add_argument("--keep-source", action="store_true", help="--scan: leave English files in place")
     ap.add_argument("--no-clean", action="store_true")
     ap.add_argument("--formal", action="store_true", help="keep Google's formal Sinhala (no ඔබ->ඔයා etc.)")
     ap.add_argument("--force", action="store_true")
@@ -369,35 +455,21 @@ def main() -> int:
     tr = Translator(a.delay, a.batch_chars)
     results: list[dict] = []
 
-    jobs: list[tuple[Path, Path]] = []
     if a.scan:
-        eng = Path(a.english)
-        if not eng.is_dir():
-            print(f"English folder not found: {eng}")
-            return 1
-        for folder in sorted(p for p in eng.iterdir() if p.is_dir()):
-            for src in sorted(folder.rglob("*")):
-                if src.suffix.lower() not in SUB_EXT or not src.is_file():
-                    continue
-                name = strip_lang_tag(src.name)
-                dst = Path(a.new) / folder.name / "subs" / name
-                done_old = Path(a.old) / folder.name / "subs" / name
-                if not a.force and (dst.exists() or done_old.exists()):
-                    results.append({"file": src.name, "status": "skipped (already translated)", "out": str(dst if dst.exists() else done_old)})
-                    continue
-                jobs.append((src, dst))
-    else:
-        if not a.input:
-            ap.print_help()
-            return 1
-        src = Path(a.input)
-        dst = Path(a.output) if a.output else src.with_name(strip_lang_tag(src.name))
-        if dst.resolve() == src.resolve():
-            dst = src.with_name(src.stem + ".si" + src.suffix)
-        if dst.exists() and not a.force:
-            print(f"Output exists (use --force): {dst}")
-            return 1
-        jobs.append((src, dst))
+        return scan(a, tr, results)
+
+    # single file
+    if not a.input:
+        ap.print_help()
+        return 1
+    src = Path(a.input)
+    dst = Path(a.output) if a.output else src.with_name(strip_lang_tag(src.name))
+    if dst.resolve() == src.resolve():
+        dst = src.with_name(src.stem + ".si" + src.suffix)
+    if dst.exists() and not a.force:
+        print(f"Output exists (use --force): {dst}")
+        return 1
+    jobs: list[tuple[Path, Path]] = [(src, dst)]
 
     print(f"{len(jobs)} file(s) to translate")
     failed = 0
