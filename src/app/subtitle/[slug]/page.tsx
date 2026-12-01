@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import AgeGate from "@/components/AgeGate";
+import DownloadButton from "@/components/DownloadButton";
 import JsonLd from "@/components/JsonLd";
 import Poster from "@/components/Poster";
 import { getCategory, typeCategory } from "@/lib/categories";
@@ -45,18 +46,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function DownloadButton({ sub }: { sub: Subtitle }) {
-  return (
-    <a
-      href={`/download/${sub.id}`}
-      rel="nofollow"
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-brand px-3 py-1.5 text-sm font-semibold text-black hover:bg-amber-300"
-    >
-      ⬇ බාගත කරන්න
-    </a>
-  );
-}
-
 function SubtitleRow({ sub }: { sub: Subtitle }) {
   const code = episodeCode(sub.season, sub.episode);
   return (
@@ -77,7 +66,7 @@ function SubtitleRow({ sub }: { sub: Subtitle }) {
           <span>{formatDate(sub.createdAt)}</span>
         </p>
       </div>
-      <DownloadButton sub={sub} />
+      <DownloadButton id={sub.id} fileName={sub.fileName} />
     </li>
   );
 }
