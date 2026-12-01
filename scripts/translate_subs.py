@@ -20,6 +20,8 @@ Options
                        English file is moved here, so english\\ only holds work still to do.
                        A new title's poster / film.json move from english\\<Folder>\\ to new\\<Folder>\\.
   --keep-source        leave the English files where they are
+  --log-only           only rebuild english\\log.json (one line per title: type, imdb, year,
+                       done / failed episodes or releases, date) - read by /scan-skill
   --no-clean           don't strip non-dialogue (input is already clean)
   --force              overwrite an existing output file
   --batch-chars N      characters per request (default 3500)
@@ -363,6 +365,103 @@ def remove_empty_dirs(root: Path) -> None:
         root.rmdir()
 
 
+# --------------------------------------------------------------------------- log
+# english\log.json - one compact line per title, read by /scan-skill to find missing / next episodes.
+EP_RE = re.compile(r"S(\d{1,2})[ ._-]*E(\d{1,3})", re.I)
+
+
+def episode_ranges(eps: set[tuple[int, int]]) -> str:
+    """{(1,1),(1,2),(1,3),(1,5)} -> 'S01E01-E03,S01E05'"""
+    out, items = [], sorted(eps)
+    i = 0
+    while i < len(items):
+        s, start = items[i]
+        end = start
+        while i + 1 < len(items) and items[i + 1] == (s, end + 1):
+            i += 1
+            end += 1
+        out.append(f"S{s:02d}E{start:02d}" + (f"-E{end:02d}" if end != start else ""))
+        i += 1
+    return ",".join(out)
+
+
+def _subs(d: Path) -> list[Path]:
+    return [p for p in d.glob("*") if p.is_file() and p.suffix.lower() in SUB_EXT] if d.is_dir() else []
+
+
+def log_entry(name: str, eng: Path, new: Path, old: Path) -> dict | None:
+    done_files = _subs(new / name / "subs") + _subs(old / name / "subs")
+    done_names = {p.name.lower() for p in done_files}
+    # pending = English files still in english\ with no Sinhala output yet (not converted / failed)
+    failed_files = [
+        p for p in ((eng / name).rglob("*") if (eng / name).is_dir() else [])
+        if p.is_file() and p.suffix.lower() in SUB_EXT and strip_lang_tag(p.name).lower() not in done_names
+    ]
+    if not done_files and not failed_files:
+        return None
+    meta: dict = {}
+    for d in (eng / name, new / name, old / name):
+        f = d / "film.json"
+        if f.is_file():
+            try:
+                meta = json.loads(f.read_text("utf-8-sig"))
+                break
+            except Exception:
+                pass
+
+    def eps(files):
+        return {(int(m.group(1)), int(m.group(2))) for p in files if (m := EP_RE.search(p.name))}
+
+    is_tv = meta.get("type") == "tv" or bool(eps(done_files + failed_files))
+    e: dict = {"type": "tv" if is_tv else "movie"}
+    if meta.get("imdbId"):
+        e["imdb"] = meta["imdbId"]
+    if meta.get("year"):
+        e["year"] = meta["year"]
+    if is_tv:
+        if done_files:
+            e["done"] = episode_ranges(eps(done_files))
+        if failed_files:
+            e["pending"] = episode_ranges(eps(failed_files))
+    else:
+        if done_files:
+            e["done"] = ",".join(sorted(p.stem for p in done_files))
+        if failed_files:
+            e["pending"] = ",".join(sorted(p.stem for p in failed_files))
+    # date = when the newest Sinhala file was converted (or the newest waiting file was downloaded)
+    newest = max(p.stat().st_mtime for p in (done_files or failed_files))
+    e["date"] = time.strftime("%Y-%m-%d", time.localtime(newest))
+    return e
+
+
+def update_log(eng: Path, new: Path, old: Path, names: set[str] | None = None) -> Path:
+    """Refresh english\\log.json for `names` (default: every folder in english, new and old)."""
+    path = eng / "log.json"
+    today = time.strftime("%Y-%m-%d")
+    log = {"updated": today, "titles": {}}
+    if path.is_file():
+        try:
+            log = json.loads(path.read_text("utf-8-sig"))
+        except Exception:
+            pass
+    titles: dict = log.get("titles", {})
+    if names is None:
+        names = {p.name for root in (eng, new, old) if root.is_dir() for p in root.iterdir() if p.is_dir()}
+        names |= set(titles)
+    for name in names:
+        e = log_entry(name, eng, new, old)
+        if e is None:
+            titles.pop(name, None)
+        else:
+            titles[name] = e
+    # Compact: one line per title, newest first
+    order = sorted(titles, key=lambda n: (titles[n].get("date", ""), n), reverse=True)
+    lines = [f"  {json.dumps(n, ensure_ascii=False)}: {json.dumps(titles[n], ensure_ascii=False, separators=(',', ':'))}" for n in order]
+    eng.mkdir(parents=True, exist_ok=True)
+    path.write_text('{\n"updated": "' + today + '",\n"titles": {\n' + ",\n".join(lines) + "\n}\n}\n", "utf-8")
+    return path
+
+
 def scan(a, tr: "Translator", results: list[dict]) -> int:
     """english\\<Folder>\\*.srt -> new\\<Folder>\\subs\\. Converted sources move to the archive folder;
     the folder's poster / film.json move to new\\<Folder>\\ when it is a new title."""
@@ -371,8 +470,10 @@ def scan(a, tr: "Translator", results: list[dict]) -> int:
         print(f"English folder not found: {eng}")
         return 1
     failed = translated = 0
+    touched: set[str] = set()
     for folder in sorted(p for p in eng.iterdir() if p.is_dir()):
         print(f"\n■ {folder.name}")
+        touched.add(folder.name)
         done_any = False
         for src in sorted(p for p in folder.rglob("*") if p.is_file() and p.suffix.lower() in SUB_EXT):
             name = strip_lang_tag(src.name)
@@ -412,7 +513,9 @@ def scan(a, tr: "Translator", results: list[dict]) -> int:
         if not a.keep_source:
             remove_empty_dirs(folder)
     tr.save()
-    print(f"\nDone: {translated} translated, {failed} failed, {tr.requests} requests.")
+    log = update_log(eng, new, old, touched)
+    print(f"\nLog updated: {log}")
+    print(f"Done: {translated} translated, {failed} failed, {tr.requests} requests.")
     print("SUMMARY " + json.dumps(results, ensure_ascii=False))
     return 1 if failed else 0
 
@@ -445,12 +548,19 @@ def main() -> int:
     ap.add_argument("--archive", default=r"C:\Users\PC\Documents\english-done",
                     help="--scan: converted English files are moved here (so they are never converted twice)")
     ap.add_argument("--keep-source", action="store_true", help="--scan: leave English files in place")
+    ap.add_argument("--log-only", action="store_true",
+                    help="rebuild english\\log.json from the english, new and old folders (no translation)")
     ap.add_argument("--no-clean", action="store_true")
     ap.add_argument("--formal", action="store_true", help="keep Google's formal Sinhala (no ඔබ->ඔයා etc.)")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--batch-chars", type=int, default=3500)
     ap.add_argument("--delay", type=float, default=0.8)
     a = ap.parse_args()
+
+    if a.log_only:
+        p = update_log(Path(a.english), Path(a.new), Path(a.old))
+        print(p.read_text("utf-8"))
+        return 0
 
     tr = Translator(a.delay, a.batch_chars)
     results: list[dict] = []
