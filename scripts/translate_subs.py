@@ -43,6 +43,8 @@ What it does
   2. Removes everything that is not dialogue: ads and site credits, <i>/<font> tags, {\\an8} codes,
      [MUSIC], (SIGHS), NAME: speaker labels, song lyrics. Empty cues are dropped, the rest renumbered.
   3. Translates the text in batches (cached in scripts/.cache so re-runs are fast and free).
+     A sentence spread over several cues ("I'll catch" / "you later.") is translated as one sentence,
+     so idioms keep their meaning, then split back over the same cues at natural pauses.
   4. Writes the Sinhala file with the original timestamps, max 2 lines of ~42 characters per cue.
   5. Checks cue count and timestamps match the cleaned English, and reports untranslated lines.
   Output name = original name with the language tag removed (Movie.English.srt -> Movie.srt).
@@ -511,23 +513,119 @@ def to_items(cue: Cue) -> list[str]:
     return [" ".join(cue.lines)]
 
 
+def _ms(t: str) -> int:
+    hms, ms = t.split(",")
+    h, m, s = hms.split(":")
+    return ((int(h) * 60 + int(m)) * 60 + int(s)) * 1000 + int(ms)
+
+
+ELLIPSIS = re.compile(r"(\.\.\.|…)$")
+LEAD_ELLIPSIS = re.compile(r"^(\.\.\.|…)\s*")
+SENTENCE_END = re.compile(r"[.!?♪\"'”)\]:;]$")
+MAX_GROUP_CUES, MAX_GROUP_CHARS, MAX_GAP_MS = 3, 160, 2000
+# NLLB sometimes drops a clause of a long sentence. If the joined translation is clearly shorter than
+# the cue-by-cue one, something was lost: use the cue-by-cue translation for that group instead.
+MIN_JOINED_RATIO = 0.8
+
+
+def continues(a: Cue, b: Cue) -> bool:
+    """True when cue a's sentence carries on into cue b ("I'll catch" / "you later.")."""
+    ia, ib = to_items(a), to_items(b)
+    if len(ia) != 1 or len(ib) != 1:  # two-speaker cues stay on their own
+        return False
+    ta, tb = ia[0].strip(), ib[0].strip()
+    if not ta or not tb or tb.startswith("-") or _ms(b.start) - _ms(a.end) > MAX_GAP_MS:
+        return False
+    if ELLIPSIS.search(ta):  # "I was going to..." + "...tell you." / "tell you."
+        return bool(LEAD_ELLIPSIS.match(tb)) or tb[0].islower()
+    return not SENTENCE_END.search(ta)
+
+
+def group_cues(cues: list[Cue]) -> list[list[int]]:
+    """Consecutive cue indexes that form one sentence, so the engine sees the whole sentence."""
+    groups: list[list[int]] = []
+    for i, c in enumerate(cues):
+        if groups:
+            g = groups[-1]
+            size = sum(len(" ".join(cues[j].lines)) for j in g) + len(" ".join(c.lines))
+            if len(g) < MAX_GROUP_CUES and size <= MAX_GROUP_CHARS and continues(cues[g[-1]], c):
+                g.append(i)
+                continue
+        groups.append([i])
+    return groups
+
+
+def join_group(texts: list[str]) -> str:
+    out = texts[0]
+    for t in texts[1:]:
+        out = ELLIPSIS.sub("", out).rstrip() + " " + LEAD_ELLIPSIS.sub("", t)
+    return out
+
+
+def split_proportional(s: str, weights: list[int]) -> list[str] | None:
+    """Split a translated sentence back over its cues, in proportion to the English length of each cue.
+    Breaks go on word boundaries, preferably right after a comma. None if there are too few words."""
+    words = s.split()
+    n = len(weights)
+    if len(words) < n:
+        return None
+    ends = []  # character offset where each word ends
+    pos = 0
+    for w in words:
+        pos += len(w) + (1 if ends else 0)
+        ends.append(pos)
+    total_w, total_c = sum(weights) or 1, ends[-1]
+    # Sinhala word order differs from English, so a natural pause beats an exact length match.
+    comma_bonus = max(8, 0.35 * total_c / n)
+    cuts, cum, prev = [], 0, 0  # cut k = number of words in the pieces before break k
+    for k in range(n - 1):
+        cum += weights[k]
+        target = cum / total_w * total_c
+        lo, hi = prev + 1, len(words) - (n - 1 - k)
+        best = min(range(lo, hi + 1),
+                   key=lambda c: abs(ends[c - 1] - target) - (comma_bonus if words[c - 1].endswith((",", ";", ":")) else 0))
+        cuts.append(best)
+        prev = best
+    bounds = [0] + cuts + [len(words)]
+    return [" ".join(words[a:b]) for a, b in zip(bounds, bounds[1:])]
+
+
 def translate_cues(cues: list[Cue], tr: Translator, label: str, spoken: bool = True) -> tuple[list[Cue], list[int]]:
+    def finish(raw: str) -> str:
+        s = fix_zwj(tidy(raw))
+        return colloquial(s) if spoken else s
+
     items = [to_items(c) for c in cues]
-    flat = [t for group in items for t in group]
-    translated = iter(tr.translate(flat, label))
+    groups = group_cues(cues)
+    # One engine call: every cue's own items, plus the whole sentence for multi-cue groups
+    # (the cue-by-cue version is the fallback when the joined one loses words or can't be split).
+    texts: list[str] = [t for group in items for t in group]
+    texts += [join_group([items[j][0] for j in g]) for g in groups if len(g) > 1]
+    translated = iter(tr.translate(texts, label))
+
+    si_per_cue: dict[int, list[str]] = {i: [finish(next(translated)) for _ in items[i]] for i in range(len(cues))}
+    for g in groups:
+        if len(g) == 1:
+            continue
+        joined = finish(next(translated))
+        per_cue = sum(len(si_per_cue[j][0]) for j in g)
+        if len(joined) < MIN_JOINED_RATIO * per_cue:
+            continue
+        pieces = split_proportional(joined, [len(items[j][0]) for j in g])
+        if pieces is not None:
+            for j, p in zip(g, pieces):
+                si_per_cue[j] = [p]
+
     out: list[Cue] = []
     untranslated: list[int] = []
-    for i, (c, group) in enumerate(zip(cues, items), 1):
-        si = []
-        for _ in group:
-            s = fix_zwj(tidy(next(translated)))
-            si.append(colloquial(s) if spoken else s)
-        if len(group) > 1:
+    for i, c in enumerate(cues):
+        si = si_per_cue[i]
+        if len(items[i]) > 1:
             lines = ["- " + re.sub(r"^[-–\s]+", "", s) for s in si]  # engines sometimes add their own dash
         else:
             lines = wrap(si[0])
         if looks_untranslated(" ".join(lines)):
-            untranslated.append(i)
+            untranslated.append(i + 1)
         out.append(Cue(c.start, c.end, lines))
     return out, untranslated
 
