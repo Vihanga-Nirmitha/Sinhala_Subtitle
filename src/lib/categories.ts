@@ -18,6 +18,7 @@ export const CATEGORIES: Category[] = [
   { slug: "korean", label: "Korean", labelSi: "කොරියානු", group: "language" },
   { slug: "japanese", label: "Japanese", labelSi: "ජපන්", group: "language" },
   { slug: "chinese", label: "Chinese", labelSi: "චීන", group: "language" },
+  { slug: "spanish", label: "Spanish", labelSi: "ස්පාඤ්ඤ", group: "language" },
   { slug: "anime", label: "Anime", labelSi: "ඇනිමේ", group: "special" },
   { slug: "adult", label: "18+", labelSi: "වැඩිහිටියන්ට", group: "special" },
 ];
