@@ -84,7 +84,7 @@ End with the skill's report.
         # need. Anything else is denied automatically (nobody can approve it), never run.
         "--allowedTools",
             "Read", "Write", "Edit", "Glob", "Grep", "WebSearch", "WebFetch",
-            "Bash(node scripts/opensubtitles.mjs:*)", "Bash(node scripts/subtitle-tools.mjs:*)",
+            "Bash(node scripts/opensubtitles.mjs:*)", "Bash(node scripts/subdl.mjs:*)", "Bash(node scripts/subtitle-tools.mjs:*)",
             "Bash(node scripts/sync-films.mjs:*)", "Bash(npm run sync-films:*)",
             "Bash(python -I scripts/translate_subs.py:*)", "Bash(curl.exe -sSfL -o:*)",
             "Bash(ls:*)", "Bash(cat:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(wc:*)", "Bash(find:*)",
