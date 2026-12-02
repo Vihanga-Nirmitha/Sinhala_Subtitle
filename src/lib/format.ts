@@ -7,6 +7,18 @@ export function episodeCode(season: number | null, episode: number | null): stri
   return `S${pad2(season)}E${pad2(episode)}`;
 }
 
+/** URL segment of an episode page, e.g. "s01e03" (null for movies). */
+export function episodeSlug(season: number | null, episode: number | null): string | null {
+  if (season == null || episode == null) return null;
+  return `s${pad2(season)}e${pad2(episode)}`;
+}
+
+/** "s01e03" / "S1E3" -> { season: 1, episode: 3 } */
+export function parseEpisodeSlug(slug: string): { season: number; episode: number } | null {
+  const m = /^s(\d{1,3})e(\d{1,4})$/i.exec(slug);
+  return m ? { season: Number(m[1]), episode: Number(m[2]) } : null;
+}
+
 export function formatBytes(bytes: number): string {
   if (!bytes) return "-";
   if (bytes < 1024) return `${bytes} B`;

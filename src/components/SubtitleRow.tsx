@@ -1,0 +1,41 @@
+import Link from "next/link";
+import DownloadButton from "@/components/DownloadButton";
+import { episodeCode, formatBytes, formatCount, formatDate } from "@/lib/format";
+import type { Subtitle } from "@/lib/types";
+
+/** One downloadable subtitle file. For TV episodes the heading links to the episode page. */
+export default function SubtitleRow({ sub, episodeHref }: { sub: Subtitle; episodeHref?: string }) {
+  const code = episodeCode(sub.season, sub.episode);
+  const heading = (
+    <>
+      {code && <span className="mr-2 rounded bg-brand/15 px-1.5 py-0.5 text-xs font-bold text-brand">{code}</span>}
+      {sub.episode != null ? `කථාංගය ${sub.episode}` : sub.release || "Sinhala Subtitle"}
+    </>
+  );
+  return (
+    <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0">
+        <p className="font-medium text-white">
+          {episodeHref ? (
+            <Link href={episodeHref} className="hover:text-brand">
+              {heading}
+            </Link>
+          ) : (
+            heading
+          )}
+        </p>
+        <p className="mt-1 truncate text-xs text-zinc-400" title={sub.fileName}>
+          {sub.fileName}
+        </p>
+        <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-500">
+          {sub.release && sub.episode != null && <span>Release: {sub.release}</span>}
+          {sub.translator && <span>පරිවර්තනය: {sub.translator}</span>}
+          <span>{formatBytes(sub.size)}</span>
+          <span>බාගැනීම්: {formatCount(sub.downloads)}</span>
+          <span>{formatDate(sub.createdAt)}</span>
+        </p>
+      </div>
+      <DownloadButton id={sub.id} fileName={sub.fileName} />
+    </li>
+  );
+}
