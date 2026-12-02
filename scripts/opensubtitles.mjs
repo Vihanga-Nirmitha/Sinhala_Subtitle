@@ -33,7 +33,7 @@ const fail = (msg, extra) => {
 };
 if (!API_KEY) fail("OPENSUBTITLES_API_KEY is not set in .env.local");
 
-async function call(path, { method = "GET", body, token } = {}) {
+async function call(path, { method = "GET", body, token, retried = false } = {}) {
   const res = await fetch(`${BASE}${path}`, {
     method,
     headers: {
@@ -52,6 +52,11 @@ async function call(path, { method = "GET", body, token } = {}) {
   } catch {
     data = { raw: text.slice(0, 300) };
   }
+  // A cached token can be revoked server-side before it expires: log in again once and retry.
+  if (res.status === 401 && token && !retried) {
+    const fresh = await login();
+    return call(path, { method, body, token: fresh, retried: true });
+  }
   if (!res.ok) fail(`OpenSubtitles ${method} ${path} -> ${res.status}`, { response: data });
   return data;
 }
@@ -65,6 +70,11 @@ async function token() {
       return t.token;
     }
   }
+  return login();
+}
+
+async function login() {
+  BASE = "https://api.opensubtitles.com/api/v1";
   const username = get("OPENSUBTITLES_USERNAME");
   const password = get("OPENSUBTITLES_PASSWORD");
   if (!username || !password) fail("OPENSUBTITLES_USERNAME / OPENSUBTITLES_PASSWORD are not set in .env.local");
