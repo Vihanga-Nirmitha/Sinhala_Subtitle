@@ -86,7 +86,7 @@ curl -X POST https://your-site/api/admin/titles/inception-2010/subtitles \
 ### Upload a whole folder (one request per file)
 ```powershell
 npm run upload-subs -- leo-2023 "C:\Users\PC\Documents\subtitle\new\leo\subs"
-npm run upload-subs -- breaking-bad-2008 "D:\subs\bb\s01" --site https://sinhala-subtitle.vercel.app --translator "Name"
+npm run upload-subs -- breaking-bad-2008 "D:\subs\bb\s01" --site https://www.sinhalasubtitle.com --translator "Name"
 ```
 - **Optional flags:** `--site` (default `http://localhost:3000`), `--release`, `--translator`, `--season`.
 - **Safe to re-run:** files that are already uploaded are skipped.
@@ -96,7 +96,7 @@ Changes made through the API appear on the site immediately; they don't wait for
 ## Deploy (Vercel, free)
 
 1. Push this folder to GitHub, then import it at https://vercel.com/new.
-2. Add the env vars from `.env.local` and set `NEXT_PUBLIC_SITE_URL` to your real domain (e.g. `https://sinhalasubs.lk`). This is used for canonical URLs and the sitemap.
+2. Add the env vars from `.env.local` and set `NEXT_PUBLIC_SITE_URL` to your real domain (this site: `https://www.sinhalasubtitle.com`). This is used for canonical URLs and the sitemap.
 3. In Firebase → Authentication → Settings → **Authorized domains**, add your domain.
 4. Submit `https://your-domain/sitemap.xml` in Google Search Console.
 

@@ -16,7 +16,7 @@
 
 param(
     [string]$Criteria = "latest",
-    [string]$HostSite = "https://sinhala-subtitle.vercel.app",
+    [string]$HostSite = "https://www.sinhalasubtitle.com",
     [string]$LocalSite = "http://localhost:3000",
     [string]$NllbModel = "D:\nllb\nllb-1.3B-int8",
     [switch]$SkipScan,

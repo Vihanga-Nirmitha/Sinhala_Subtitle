@@ -2,7 +2,7 @@
 // free for personal / non-commercial use). IMDb pages block automated reads; this file doesn't.
 //
 //   node scripts/imdb-ratings.mjs get tt0103772 tt0115736        -> {"tt0103772":{"rating":7,"votes":...}}
-//   node scripts/imdb-ratings.mjs backfill --site https://sinhala-subtitle.vercel.app [--dry-run]
+//   node scripts/imdb-ratings.mjs backfill --site https://www.sinhalasubtitle.com [--dry-run]
 //        sets "imdbRating" in every old\<film>\film.json that has an imdbId and updates the site
 //
 // The dataset is cached for 24 h in node_modules/.cache/.
