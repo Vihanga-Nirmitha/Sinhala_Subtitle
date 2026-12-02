@@ -91,12 +91,54 @@ End with the skill's report.
             "Bash(python -I scripts/translate_subs.py:*)", "Bash(curl.exe -sSfL -o:*)",
             "Bash(ls:*)", "Bash(cat:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(wc:*)", "Bash(find:*)",
             "Bash(grep:*)", "Bash(mkdir:*)", "Bash(unzip:*)", "Bash(tasklist:*)",
-        "--disallowedTools", "AskUserQuestion", "PowerShell", "Bash(rm:*)", "Bash(git:*)"
+        "--disallowedTools", "AskUserQuestion", "PowerShell", "Bash(rm:*)", "Bash(git:*)",
+        # One JSON result at the end: the skill's report plus token usage for the summary.
+        "--output-format", "json"
     )
     Write-Log "claude: $skill --auto $arguments  (log: $logFile)"
-    $code = Invoke-Step $logFile "claude" $argList
+    "`n>>> claude $($argList -join ' ')`n" | Out-File -FilePath $logFile -Append -Encoding utf8
+    $lines = @(& claude @argList 2>&1 | ForEach-Object { "$_" })
+    $code = $LASTEXITCODE
+    $jsonLine = $lines | Where-Object { $_.TrimStart().StartsWith("{") } | Select-Object -Last 1
+    $lines | Where-Object { $_ -ne $jsonLine } | Out-File -FilePath $logFile -Append -Encoding utf8
+    $r = $null
+    if ($jsonLine) { try { $r = $jsonLine | ConvertFrom-Json } catch { $r = $null } }
+    if ($r) {
+        "$($r.result)" | Out-File -FilePath $logFile -Append -Encoding utf8
+        Write-Host "$($r.result)"
+        $u = $r.usage
+        $script:ClaudeUsage += [pscustomobject]@{
+            Step       = $skill
+            Input      = [long]($u.input_tokens)
+            CacheWrite = [long]($u.cache_creation_input_tokens)
+            CacheRead  = [long]($u.cache_read_input_tokens)
+            Output     = [long]($u.output_tokens)
+            Turns      = [int]($r.num_turns)
+            Minutes    = [math]::Round([double]($r.duration_ms) / 60000, 1)
+            CostUsd    = [math]::Round([double]($r.total_cost_usd), 2)
+        }
+    } elseif ($jsonLine) {
+        $jsonLine | Out-File -FilePath $logFile -Append -Encoding utf8
+    }
     Write-Log "claude: $skill finished with exit code $code"
     return $code
+}
+
+# Token summary for every Claude step of this run, in run.log and usage.json.
+$script:ClaudeUsage = @()
+function Write-UsageSummary {
+    if ($script:ClaudeUsage.Count -eq 0) { Write-Log "Claude usage: no Claude steps ran"; return }
+    $f = { param($n) "{0:N0}" -f $n }
+    Write-Log "=== Claude usage (tokens; cost = API price equivalent, not billed on a Claude plan) ==="
+    foreach ($s in $script:ClaudeUsage) {
+        Write-Log ("  {0,-14} input {1,8}  cache-write {2,9}  cache-read {3,11}  output {4,8}  turns {5,3}  {6,5} min  `${7:N2}" -f `
+            $s.Step, (& $f $s.Input), (& $f $s.CacheWrite), (& $f $s.CacheRead), (& $f $s.Output), $s.Turns, $s.Minutes, $s.CostUsd)
+    }
+    $sum = { param($p) ($script:ClaudeUsage | Measure-Object $p -Sum).Sum }
+    $total = (& $sum Input) + (& $sum CacheWrite) + (& $sum CacheRead) + (& $sum Output)
+    Write-Log ("  {0,-14} input {1,8}  cache-write {2,9}  cache-read {3,11}  output {4,8}  all tokens {5}  `${6:N2}" -f `
+        "TOTAL", (& $f (& $sum Input)), (& $f (& $sum CacheWrite)), (& $f (& $sum CacheRead)), (& $f (& $sum Output)), (& $f $total), (& $sum CostUsd))
+    $script:ClaudeUsage | ConvertTo-Json | Out-File -FilePath (Join-Path $RunDir "usage.json") -Encoding utf8
 }
 
 function Test-Site([string]$url) {
@@ -203,10 +245,17 @@ try {
         }
     }
 
+    # --- IMDb ratings for published titles (new ones get theirs, old ones are refreshed) ---
+    if (-not $SkipUpload -and (Test-Site $HostSite)) {
+        $code = Invoke-Step (Join-Path $RunDir "imdb-ratings.log") "node" @("scripts/imdb-ratings.mjs", "backfill", "--site", $HostSite)
+        Write-Log "imdb ratings: exit code $code (details in imdb-ratings.log)"
+    }
+
     $left = (Get-NewFolders).Count
     $pending = (Get-PendingSrt).Count
     Write-Log "=== auto-run done: $pending English file(s) still in english\, $left folder(s) still in new\ ==="
 } finally {
+    Write-UsageSummary
     if ($devServer) {
         Write-Log "stopping the dev server this run started"
         & taskkill.exe /PID $devServer.Id /T /F | Out-Null
