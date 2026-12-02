@@ -7,7 +7,8 @@
 #
 # Priorities (owner's rules):
 #   scan    : latest releases unless -Criteria says otherwise; use ALL remaining free OpenSubtitles downloads
-#   convert : local NLLB model only (no Google Translate)
+#   convert : NLLB on a Modal cloud GPU, this PC's NLLB as fallback (no Google Translate);
+#             -LocalOnly converts on this PC only
 #   upload  : hosted site first, local dev server (http://localhost:3000) only as fallback
 #   posters : every title gets a poster/banner image if one can be found
 #
@@ -20,7 +21,8 @@ param(
     [string]$NllbModel = "D:\nllb\nllb-1.3B-int8",
     [switch]$SkipScan,
     [switch]$SkipConvert,
-    [switch]$SkipUpload
+    [switch]$SkipUpload,
+    [switch]$LocalOnly
 )
 
 $ErrorActionPreference = "Continue"
@@ -134,7 +136,7 @@ try {
         $null = Invoke-Skill "scan-skill" $Criteria ""
     }
 
-    # --- 2. convert (local NLLB only) --------------------------------------------
+    # --- 2. convert (NLLB: Modal cloud GPU first, this PC as fallback) --------------------------------------------
     if ($SkipConvert) {
         Write-Log "2/3 convert: skipped (-SkipConvert)"
     } elseif ((Get-PendingSrt).Count -eq 0) {
@@ -145,14 +147,15 @@ try {
         Write-Log "2/3 convert: local NLLB model not found at $NllbModel; skipped (Google is not used in auto runs)"
     } else {
         $n = (Get-PendingSrt).Count
-        Write-Log "2/3 convert: $n English file(s), local NLLB only ($NllbModel)"
+        $engines = if ($LocalOnly) { "nllb" } else { "modal,nllb" }
+        Write-Log "2/3 convert: $n English file(s), NLLB engines $engines ($NllbModel)"
         $convertLog = Join-Path $RunDir "convert.log"
         # Fixed path for watching live progress (scripts\watch-convert.ps1); local python output, no credits.
         "=== convert started $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss'): $n file(s) ===" | Out-File -FilePath $ProgressLog -Encoding utf8
-        $code = Invoke-Step $convertLog "python" @("-I", "scripts/translate_subs.py", "--scan", "--engine", "nllb", "--nllb-model", $NllbModel) $ProgressLog
+        $code = Invoke-Step $convertLog "python" @("-I", "scripts/translate_subs.py", "--scan", "--engine", $engines, "--nllb-model", $NllbModel) $ProgressLog
         "=== convert finished $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') (exit code $code) ===" | Out-File -FilePath $ProgressLog -Append -Encoding utf8
         Write-Log "convert: translate_subs exit code $code"
-        $null = Invoke-Skill "convert-skill" "--check-only" "The conversion already ran with the local NLLB model only; its full output (with the SUMMARY line) is in $convertLog. Do only the check / fix and report steps for the files it converted. Do not run the conversion again and never use Google Translate."
+        $null = Invoke-Skill "convert-skill" "--check-only" "The conversion already ran with the NLLB model only (Modal cloud GPU and/or this PC); its full output (with the SUMMARY line) is in $convertLog. Do only the check / fix and report steps for the files it converted. Do not run the conversion again and never use Google Translate."
     }
 
     # --- 3. upload (host first, local fallback) ----------------------------------

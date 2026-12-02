@@ -7,6 +7,8 @@ Engines (tried in order per line, default "nllb,google"):
           Model: D:\\nllb\\nllb-1.3B-int8 (or nllb-600M-int8, ~2.5x faster, simpler Sinhala).
           Setup: python -m pip install ctranslate2 sentencepiece
           Lines are split into sentences first (NLLB drops the 2nd sentence otherwise).
+  modal   The same NLLB model on Modal.com cloud machines (scripts/modal_nllb.py; CPU, or GPU with NLLB_MODAL_GPU).
+          Use "--engine modal,nllb": if Modal is unavailable the local nllb engine takes over.
   google  Free Google Translate endpoint (fast; blocks the connection after big batches).
   NOTE: NLLB-200 weights are licensed CC-BY-NC 4.0 (non-commercial use).
 
@@ -312,6 +314,80 @@ class NLLBTranslator:
             _save_cache(self.cache_file, {"lines": self.cache, "sentences": self.seg_cache})
 
 
+class ModalNLLBTranslator(NLLBTranslator):
+    """The same NLLB model and settings, run on Modal.com (scripts/modal_nllb.py).
+
+    Upload the model once: python scripts/modal_nllb.py upload-model D:\\nllb\\nllb-1.3B-int8
+    Raises EngineUnavailable / errors when Modal can't be used, so the local "nllb" engine
+    (listed after it) translates the rest."""
+
+    name = "modal"
+    CHUNK = 1024  # sentences per cloud call (one progress line each)
+
+    def __init__(self, model_dir: str, beam: int = 2):
+        super().__init__(model_dir, beam)
+        # Its own cache file: both engines may run in one conversion, and must not overwrite each other.
+        self.cache_file = ROOT / ".cache" / f"translate-cache-modal-{self.dir.name}.json"
+        stored = _load_cache(self.cache_file)
+        self.cache, self.seg_cache = stored.get("lines", {}), stored.get("sentences", {})
+        self._remote = None
+        self._run = None
+        self._failed = ""
+
+    def _load(self) -> None:
+        if self._remote is not None:
+            return
+        try:
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("modal_nllb", Path(__file__).with_name("modal_nllb.py"))
+            mod = importlib.util.module_from_spec(spec)
+            sys.modules["modal_nllb"] = mod
+            spec.loader.exec_module(mod)
+        except ImportError:
+            raise EngineUnavailable("package missing: python -m pip install modal")
+        import os
+        if not (Path.home() / ".modal.toml").exists() and not os.environ.get("MODAL_TOKEN_ID"):
+            raise EngineUnavailable("not logged in to Modal (python -m modal token new)")
+        print(f"    starting Modal ({mod.GPU or str(mod.CPU_CORES) + ' CPU cores'}) with model {self.dir.name}...", flush=True)
+        self._run = mod.app.run()
+        self._run.__enter__()
+        self._remote = mod.NLLB(model=self.dir.name)
+
+    def _translate_segments(self, segments: list[str], progress: str) -> None:
+        todo = [s for s in dict.fromkeys(segments) if s not in self.seg_cache]
+        if not todo:
+            return
+        if self._failed:  # don't retry the cloud for every file once it failed in this run
+            raise EngineUnavailable(f"Modal failed earlier in this run ({self._failed})")
+        try:
+            self._load()
+            order = sorted(todo, key=len)
+            started, done = time.time(), 0
+            for i in range(0, len(order), self.CHUNK):
+                chunk = order[i:i + self.CHUNK]
+                for t, si in zip(chunk, self._remote.translate.remote(chunk, beam=self.beam)):
+                    self.seg_cache[t] = si
+                done += len(chunk)
+                rate = done / max(time.time() - started, 1e-6)
+                eta = (len(order) - done) / rate if rate else 0
+                print(f"    {progress} [modal] {done}/{len(order)} sentences ({rate:.1f}/s, ~{eta / 60:.0f} min left)", flush=True)
+                self.save()
+        except Exception as e:
+            self._failed = str(e)[:200] or type(e).__name__
+            self.save()
+            self.close()
+            raise
+
+    def close(self) -> None:
+        if self._run is not None:
+            try:
+                self._run.__exit__(None, None, None)
+            except Exception:
+                pass
+            finally:
+                self._run, self._remote = None, None
+
+
 def _usable(src: str, out: str | None) -> bool:
     """Engine output we accept: non-empty and actually Sinhala (or the source had no real words)."""
     if not out or not out.strip():
@@ -333,6 +409,12 @@ class Translator:
     def save(self) -> None:
         for e in self.engines:
             e.save()
+
+    def close(self) -> None:
+        """Stops cloud engines (the Modal machine shuts down)."""
+        for e in self.engines:
+            if hasattr(e, "close"):
+                e.close()
 
     def translate(self, texts: list[str], progress: str = "") -> list[str]:
         result: dict[str, str] = {}
@@ -843,7 +925,8 @@ def main() -> int:
     ap.add_argument("--formal", action="store_true", help="keep Google's formal Sinhala (no ඔබ->ඔයා etc.)")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--engine", default="nllb,google",
-                    help="engines in priority order, comma separated: nllb, google (default nllb,google)")
+                    help="engines in priority order, comma separated: modal (NLLB on Modal.com), "
+                         "nllb (NLLB on this PC), google (default nllb,google)")
     ap.add_argument("--nllb-model", default=DEFAULT_NLLB_MODEL, help=f"CTranslate2 NLLB model folder (default {DEFAULT_NLLB_MODEL})")
     ap.add_argument("--nllb-beam", type=int, default=2, help="NLLB beam size: 1 fastest, 4 best (default 2)")
     ap.add_argument("--nllb-threads", type=int, default=0, help="CPU threads for NLLB (default: all)")
@@ -860,15 +943,23 @@ def main() -> int:
     for name in [n.strip().lower() for n in a.engine.split(",") if n.strip()]:
         if name == "nllb":
             engines.append(NLLBTranslator(a.nllb_model, a.nllb_beam, a.nllb_threads))
+        elif name == "modal":
+            engines.append(ModalNLLBTranslator(a.nllb_model, a.nllb_beam))
         elif name == "google":
             engines.append(GoogleTranslator(a.delay, a.batch_chars))
         else:
-            print(f"Unknown engine: {name} (use nllb, google)")
+            print(f"Unknown engine: {name} (use modal, nllb, google)")
             return 1
     tr = Translator(engines)
     print("Engines: " + " → ".join(e.name for e in engines))
-    results: list[dict] = []
+    try:
+        return run(a, tr)
+    finally:
+        tr.close()
 
+
+def run(a, tr: "Translator") -> int:
+    results: list[dict] = []
     if a.scan:
         return scan(a, tr, results)
 
