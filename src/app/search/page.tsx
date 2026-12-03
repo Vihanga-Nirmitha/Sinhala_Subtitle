@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { after } from "next/server";
 import { TitleGrid } from "@/components/TitleCard";
 import { getSearchIndex } from "@/lib/data";
+import { logMissedSearch } from "@/lib/server/missedSearches";
 import type { Title } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -31,6 +34,13 @@ export default async function SearchPage({ searchParams }: Props) {
           createdAt: 0,
         }))
     : [];
+
+  // Nothing found: remember what people wanted (scripts/search-first.mjs -> searchfirst.txt for the scan).
+  // Runs after the response so the page isn't slower.
+  if (term && !results.length) {
+    const userAgent = (await headers()).get("user-agent") ?? "";
+    after(() => logMissedSearch(q, userAgent));
+  }
 
   return (
     <>

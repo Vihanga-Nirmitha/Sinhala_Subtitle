@@ -37,6 +37,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Searches that found nothing: written and read only by the server (Admin SDK).
+    match /missedSearches/{id} {
+      allow read, write: if false;
+    }
+
     match /admins/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow write: if false;

@@ -6,7 +6,9 @@
 #   ... -SkipScan / -SkipConvert / -SkipUpload
 #
 # Priorities (owner's rules):
-#   scan    : latest releases unless -Criteria says otherwise; use ALL remaining free OpenSubtitles downloads
+#   scan    : searchfirst.txt first (site searches that found nothing), then IMDb latest releases (last ~3 months), most-rated first, unless -Criteria says otherwise;
+#             theatre-copy movies (even "HD" cam/TC) also get the original WEB/BluRay subtitle when it exists;
+#             use ALL remaining free OpenSubtitles downloads
 #   convert : NLLB on a Modal cloud GPU, this PC's NLLB as fallback (no Google Translate);
 #             -LocalOnly converts on this PC only
 #   upload  : hosted site first, local dev server (http://localhost:3000) only as fallback
@@ -87,7 +89,7 @@ End with the skill's report.
         "--allowedTools",
             "Read", "Write", "Edit", "Glob", "Grep", "WebSearch", "WebFetch",
             "Bash(node scripts/opensubtitles.mjs:*)", "Bash(node scripts/subdl.mjs:*)", "Bash(node scripts/subtitle-tools.mjs:*)",
-            "Bash(node scripts/sync-films.mjs:*)", "Bash(npm run sync-films:*)",
+            "Bash(node scripts/sync-films.mjs:*)", "Bash(npm run sync-films:*)", "Bash(node scripts/search-first.mjs:*)",
             "Bash(python -I scripts/translate_subs.py:*)", "Bash(curl.exe -sSfL -o:*)",
             "Bash(ls:*)", "Bash(cat:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(wc:*)", "Bash(find:*)",
             "Bash(grep:*)", "Bash(mkdir:*)", "Bash(unzip:*)", "Bash(tasklist:*)",
@@ -204,6 +206,9 @@ try {
     if ($SkipScan) {
         Write-Log "1/3 scan: skipped (-SkipScan)"
     } else {
+        # Searches on the site that found nothing -> searchfirst.txt (plain script, no Claude).
+        $code = Invoke-Step (Join-Path $RunDir "search-first.log") "node" @("scripts/search-first.mjs", "export", "--site", $HostSite)
+        Write-Log "search-first: exit code $code (list: $(Join-Path $Docs 'searchfirst.txt'))"
         Write-Log "1/3 scan"
         $null = Invoke-Skill "scan-skill" $Criteria ""
     }
