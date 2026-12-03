@@ -9,7 +9,7 @@
 #   scan    : searchfirst.txt first (site searches that found nothing), then IMDb latest releases (last ~3 months), most-rated first, unless -Criteria says otherwise;
 #             theatre-copy movies (even "HD" cam/TC) also get the original WEB/BluRay subtitle when it exists;
 #             use ALL remaining free OpenSubtitles downloads
-#   convert : NLLB on a Modal cloud GPU, this PC's NLLB as fallback (no Google Translate);
+#   convert : NLLB on a Modal cloud T4 GPU (-ModalGpu), this PC's NLLB as fallback (no Google Translate);
 #             -LocalOnly converts on this PC only
 #   upload  : hosted site first, local dev server (http://localhost:3000) only as fallback
 #   posters : every title gets a poster/banner image if one can be found
@@ -21,6 +21,7 @@ param(
     [string]$HostSite = "https://www.sinhalasubtitle.com",
     [string]$LocalSite = "http://localhost:3000",
     [string]$NllbModel = "D:\nllb\nllb-1.3B-int8",
+    [string]$ModalGpu = "T4",          # GPU for the Modal engine ("" = Modal CPU machines)
     [switch]$SkipScan,
     [switch]$SkipConvert,
     [switch]$SkipUpload,
@@ -46,6 +47,9 @@ Set-Location $Repo
 $OutputEncoding = [System.Text.Encoding]::UTF8
 $env:PYTHONIOENCODING = "utf-8"
 $env:PYTHONUTF8 = "1"
+# Modal converts on this GPU (scripts/modal_nllb.py reads NLLB_MODAL_GPU): a T4 is ~20-50x faster
+# than Modal's CPU machines at about the same price per hour, so the monthly credit lasts far longer.
+$env:NLLB_MODAL_GPU = $ModalGpu
 
 function Write-Log([string]$msg) {
     $line = "[{0}] {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $msg
