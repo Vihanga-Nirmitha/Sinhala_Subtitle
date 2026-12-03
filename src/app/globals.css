@@ -13,3 +13,24 @@ body {
   background: #09090b;
   color: #f4f4f5;
 }
+
+/* New arrivals strip on the home page: the track holds the posters twice and slides by half its
+   width, so the loop is seamless. Pauses on hover/touch/focus. */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  animation: marquee linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:active .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+/* Reduced motion: no animation, swipe/scroll by hand, and drop the duplicate copy. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto; }
+  .marquee-track { animation: none; }
+  .marquee-track > [aria-hidden="true"] { display: none; }
+}

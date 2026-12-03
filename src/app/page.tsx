@@ -1,4 +1,5 @@
 import Link from "next/link";
+import NewArrivals from "@/components/NewArrivals";
 import Section from "@/components/Section";
 import { CATEGORIES } from "@/lib/categories";
 import { getLatestTitles, getPopularTitles, getTitlesByCategory } from "@/lib/data";
@@ -16,7 +17,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="mt-6 overflow-hidden rounded-2xl bg-gradient-to-br from-amber-500/20 via-zinc-900 to-zinc-950 px-6 py-10 ring-1 ring-white/5 sm:px-10 sm:py-14">
+      <section className="mt-6 overflow-hidden rounded-2xl bg-gradient-to-br from-amber-500/20 via-zinc-900 to-zinc-950 px-6 py-8 ring-1 ring-white/5 sm:px-10 sm:py-10">
         <h1 className="max-w-3xl text-3xl font-extrabold leading-tight text-white sm:text-4xl">
           {SITE_TAGLINE_SI}
         </h1>
@@ -34,6 +35,8 @@ export default async function HomePage() {
           <button className="rounded-r-lg bg-brand px-6 font-semibold text-black hover:bg-amber-300">සොයන්න</button>
         </form>
       </section>
+
+      <NewArrivals titles={latest} />
 
       <section className="mt-8" aria-labelledby="cat-heading">
         <h2 id="cat-heading" className="mb-3 text-lg font-bold text-white">
