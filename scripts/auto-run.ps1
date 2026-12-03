@@ -92,6 +92,9 @@ End with the skill's report.
             "Bash(ls:*)", "Bash(cat:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(wc:*)", "Bash(find:*)",
             "Bash(grep:*)", "Bash(mkdir:*)", "Bash(unzip:*)", "Bash(tasklist:*)",
         "--disallowedTools", "AskUserQuestion", "PowerShell", "Bash(rm:*)", "Bash(git:*)",
+        # No MCP servers: the skills don't use them. (Safeguard: headless runs loaded none as of
+        # 2026-12-02, but any server added later would cost tokens on every turn.)
+        "--strict-mcp-config",
         # One JSON result at the end: the skill's report plus token usage for the summary.
         "--output-format", "json"
     )
@@ -154,6 +157,33 @@ function Test-Site([string]$url) {
 
 function Get-PendingSrt { @(Get-ChildItem -Path $English -Recurse -Filter *.srt -File -ErrorAction SilentlyContinue) }
 function Get-NewFolders { @(Get-ChildItem -Path $New -Directory -ErrorAction SilentlyContinue) }
+
+# Folders in new\ that need Claude before uploading: a new title without a usable film.json, or a
+# title with no poster image in new\<film>\ or old\<film>\. Everything else is plain sync-films work.
+function Get-FoldersNeedingClaude {
+    $old = Join-Path $Docs "old"
+    @(Get-NewFolders | Where-Object {
+        $oldDir = Join-Path $old $_.Name
+        $hasImage = {
+            param($dir)
+            [bool](Get-ChildItem -Path $dir -File -ErrorAction SilentlyContinue |
+                Where-Object { $_.Extension -match '^\.(jpe?g|png|webp)$' } | Select-Object -First 1)
+        }
+        $needsMeta = $false
+        if (-not (Test-Path $oldDir)) {
+            $metaPath = Join-Path $_.FullName "film.json"
+            $needsMeta = $true
+            if (Test-Path $metaPath) {
+                try {
+                    $meta = Get-Content $metaPath -Raw -Encoding UTF8 | ConvertFrom-Json
+                    if ($meta.title) { $needsMeta = $false }
+                } catch { }
+            }
+        }
+        $needsPoster = -not ((& $hasImage $_.FullName) -or (& $hasImage $oldDir))
+        $needsMeta -or $needsPoster
+    })
+}
 
 # --- single instance --------------------------------------------------------------
 $Lock = Join-Path $LogRoot "auto-run.lock"
@@ -225,7 +255,16 @@ try {
             Write-Log "3/3 upload: neither $HostSite nor $LocalSite is reachable; folders stay in $New for the next run"
         } else {
             Write-Log "3/3 upload to $site"
-            $null = Invoke-Skill "upload-skill" "--site $site" ""
+            # Claude only when a folder needs film.json or a poster; otherwise the script does it all.
+            $needClaude = Get-FoldersNeedingClaude
+            if ($needClaude.Count -gt 0) {
+                Write-Log "upload: $($needClaude.Count) folder(s) need details or a poster ($(($needClaude | ForEach-Object Name) -join ', ')); running upload-skill"
+                $null = Invoke-Skill "upload-skill" "--site $site" ""
+            } else {
+                Write-Log "upload: every folder has film.json and a poster; running sync-films directly (no Claude)"
+                $code = Invoke-Step (Join-Path $RunDir "upload.log") "node" @("scripts/sync-films.mjs", "--site", $site)
+                Write-Log "upload: sync-films exit code $code (details in upload.log)"
+            }
 
             # Host refused some folders (e.g. server error)? Retry what is left on the local site.
             $left = Get-NewFolders
