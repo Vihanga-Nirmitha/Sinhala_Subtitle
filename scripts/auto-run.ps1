@@ -3,17 +3,20 @@
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\PC\Desktop\subs\scripts\auto-run.ps1
 #   ... -Criteria "2025 korean series"     scan something specific (default: latest releases)
-#   ... -Limit 10                          downloads per run (default 5; 0 = the whole free allowance)
+#   ... -Limit 3                           downloads per run (default 20; 0 = the whole free allowance)
 #   ... -Engine modal | nllb               convert with NLLB instead of the Claude translator agent
 #   ... -SkipScan / -SkipConvert / -SkipUpload
 #
 # Every Claude step is its own headless "claude -p" process: a brand-new context each time (like /clear),
-# nothing carried over from earlier steps or earlier runs. The translator agents it launches are fresh too.
+# nothing carried over from earlier steps or earlier runs, and no session saved to disk
+# (--no-session-persistence). The translator agents it launches are fresh too. To keep the context
+# (and so the prompt cache that is re-read on every turn) small: no MCP servers, only the tools the
+# skills need, medium effort.
 #
 # Priorities (owner's rules):
 #   scan    : searchfirst.txt first (site searches that found nothing), then IMDb latest releases (last ~3 months), most-rated first, unless -Criteria says otherwise;
 #             theatre-copy movies (even "HD" cam/TC) also get the original WEB/BluRay subtitle when it exists;
-#             at most -Limit downloads per run (default 5), OpenSubtitles first, then SubDL
+#             at most -Limit downloads per run (default 20), OpenSubtitles first, then SubDL
 #   convert : Claude "translator" agent (Haiku, inside the Claude plan) by default (-Engine claude);
 #             -Engine modal = NLLB on a Modal cloud T4 GPU (-ModalGpu) with this PC's NLLB as fallback,
 #             -Engine nllb (or -LocalOnly) = this PC's NLLB only. Never Google Translate.
@@ -22,6 +25,9 @@
 #   posters : every title gets a poster/banner image if one can be found
 #
 # Logs: C:\Users\PC\Documents\subtitle\auto-run-logs\<yyyy-MM-dd_HHmm>\  (run.log + one log per step)
+# Download counts: the first run of each day appends the site's total downloads to
+#   C:\Users\PC\Documents\subtitle\download-counts.csv  (timestamp,totalDownloads,subtitles)
+# Schedule: Task Scheduler task "SinhalaSubs auto-run", every 3 hours.
 
 param(
     [string]$Criteria = "latest",
@@ -29,7 +35,7 @@ param(
     [string]$LocalSite = "http://localhost:3000",
     [string]$NllbModel = "D:\nllb\nllb-1.3B-int8",
     [string]$ModalGpu = "T4",          # GPU for the Modal engine ("" = Modal CPU machines)
-    [int]$Limit = 5,                   # max subtitle downloads per run (each movie / episode = 1); 0 = no limit
+    [int]$Limit = 20,                  # max subtitle downloads per run (each movie / episode = 1); 0 = no limit
     [ValidateSet("claude", "modal", "nllb")]
     [string]$Engine = "claude",        # claude = translator agent; modal = NLLB on Modal (+ local fallback); nllb = this PC
     [switch]$SkipScan,
@@ -115,6 +121,10 @@ End with the skill's report.
         # No MCP servers: the skills don't use them. (Safeguard: headless runs loaded none as of
         # 2026-12-02, but any server added later would cost tokens on every turn.)
         "--strict-mcp-config",
+        # Fresh, throwaway session every time; nothing to resume, nothing kept on disk.
+        "--no-session-persistence",
+        # Less thinking per turn: smaller outputs and less context carried from turn to turn.
+        "--effort", "medium",
         # One JSON result at the end: the skill's report plus token usage for the summary.
         "--output-format", "json"
     )
@@ -220,6 +230,22 @@ $devServer = $null
 try {
     $limitText = if ($Limit -gt 0) { "limit $Limit" } else { "limit all" }
     Write-Log "=== auto-run start (criteria: '$Criteria', $limitText, convert engine: $Engine, host: $HostSite) ==="
+
+    # --- 0. total downloads on the live site: first run of the day only -------------------
+    $countsFile = Join-Path $Docs "download-counts.csv"
+    $today = Get-Date -Format "yyyy-MM-dd"
+    $countedToday = (Test-Path $countsFile) -and [bool](Select-String -Path $countsFile -Pattern "^$today " -Quiet)
+    if ($countedToday) {
+        Write-Log "downloads: already saved today in $countsFile; not read again"
+    } else { try {
+        $stats = Invoke-RestMethod -Uri "$HostSite/api/stats/downloads" -TimeoutSec 30
+        if (-not (Test-Path $countsFile)) { "timestamp,totalDownloads,subtitles" | Out-File -FilePath $countsFile -Encoding utf8 }
+        "{0},{1},{2}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $stats.totalDownloads, $stats.subtitles |
+            Out-File -FilePath $countsFile -Append -Encoding utf8
+        Write-Log "downloads: $($stats.totalDownloads) total across $($stats.subtitles) subtitles (saved to $countsFile)"
+    } catch {
+        Write-Log "downloads: could not read $HostSite/api/stats/downloads ($($_.Exception.Message)); the next run tries again"
+    } }
 
     # --- 1. scan ------------------------------------------------------------------
     if ($SkipScan) {
