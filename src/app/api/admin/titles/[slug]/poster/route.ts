@@ -62,7 +62,7 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ slug: s
   });
 
   revalidatePath("/");
-  revalidatePath(`/subtitle/${slug}`);
+  revalidatePath(`/subtitle/${slug}`, "layout");
   for (const c of (title.data()?.categories ?? []) as string[]) revalidatePath(`/category/${c}`);
 
   return json({ status: "uploaded", slug, poster, size: file.size }, 201);

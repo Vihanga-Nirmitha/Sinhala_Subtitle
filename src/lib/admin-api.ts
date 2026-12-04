@@ -12,7 +12,9 @@ import {
   where,
   writeBatch,
 } from "firebase/firestore";
+import { getAuth } from "firebase/auth";
 import { getDb } from "./firebase";
+import { episodeSlug } from "./format";
 import type { SearchEntry, Subtitle, Title } from "./types";
 
 export type TitleInput = Omit<Title, "downloads" | "subtitleCount" | "createdAt" | "updatedAt">;
@@ -35,6 +37,35 @@ async function updateSearchIndex(mutate: (items: SearchEntry[]) => SearchEntry[]
     const items = (snap.data()?.items as SearchEntry[] | undefined) ?? [];
     tx.set(ref, { items: mutate(items) });
   });
+}
+
+/**
+ * Public pages are only rebuilt when something changes (no timed refresh), so after every change
+ * made here ask the server to rebuild the pages of this title. Never throws: the change itself is
+ * saved; at worst the site shows it after the next upload.
+ */
+async function refreshSite(slug: string): Promise<void> {
+  try {
+    const token = await getAuth().currentUser?.getIdToken();
+    if (!token) return;
+    await fetch("/api/admin/revalidate", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ slug }),
+    });
+  } catch (err) {
+    console.error("[admin] page refresh failed", err);
+  }
+}
+
+/** "s01e03" -> newest upload time, from a title's subtitle list (for the sitemap). */
+function episodeMap(subs: Subtitle[]): Record<string, number> | undefined {
+  const map: Record<string, number> = {};
+  for (const s of subs) {
+    const ep = episodeSlug(s.season ?? null, s.episode ?? null);
+    if (ep) map[ep] = Math.max(map[ep] ?? 0, s.createdAt ?? 0);
+  }
+  return Object.keys(map).length ? map : undefined;
 }
 
 export async function loadTitle(slug: string): Promise<Title | null> {
@@ -63,7 +94,11 @@ export async function saveTitle(input: TitleInput): Promise<void> {
     adult: input.adult,
     updatedAt: now,
   });
-  await updateSearchIndex((items) => [entry, ...items.filter((i) => i.slug !== slug)]);
+  await updateSearchIndex((items) => {
+    const old = items.find((i) => i.slug === slug);
+    return [old?.episodes ? { ...entry, episodes: old.episodes } : entry, ...items.filter((i) => i.slug !== slug)];
+  });
+  await refreshSite(slug);
 }
 
 export async function listSubtitles(slug: string): Promise<Subtitle[]> {
@@ -124,7 +159,11 @@ export async function uploadSubtitles(slug: string, items: UploadItem[]): Promis
     await batch.commit();
   }
   const now = Date.now();
-  await updateSearchIndex((list) => list.map((e) => (e.slug === slug ? { ...e, updatedAt: now } : e)));
+  const episodes = episodeMap(await listSubtitles(slug));
+  await updateSearchIndex((list) =>
+    list.map((e) => (e.slug === slug ? clean({ ...e, updatedAt: now, episodes }) : e)),
+  );
+  await refreshSite(slug);
 }
 
 export async function deleteSubtitle(sub: Subtitle): Promise<void> {
@@ -134,6 +173,11 @@ export async function deleteSubtitle(sub: Subtitle): Promise<void> {
   batch.delete(doc(db, "subtitleContents", sub.id));
   batch.update(doc(db, "titles", sub.titleSlug), { subtitleCount: increment(-1) });
   await batch.commit();
+  const episodes = episodeMap(await listSubtitles(sub.titleSlug));
+  await updateSearchIndex((list) =>
+    list.map((e) => (e.slug === sub.titleSlug ? clean({ ...e, episodes }) : e)),
+  );
+  await refreshSite(sub.titleSlug);
 }
 
 export async function deleteTitle(slug: string): Promise<void> {
@@ -147,4 +191,5 @@ export async function deleteTitle(slug: string): Promise<void> {
   }
   await deleteDoc(doc(db, "titles", slug));
   await updateSearchIndex((items) => items.filter((i) => i.slug !== slug));
+  await refreshSite(slug);
 }

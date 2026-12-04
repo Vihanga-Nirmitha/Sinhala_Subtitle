@@ -348,10 +348,19 @@ try {
         }
     }
 
-    # --- IMDb ratings for published titles (new ones get theirs, old ones are refreshed) ---
-    if (-not $SkipUpload -and (Test-Site $HostSite)) {
+    # --- IMDb ratings for published titles: once a month (each changed rating costs Firestore
+    #     writes and rebuilds pages). The month of the last successful update is in $imdbStamp. ---
+    $imdbStamp = Join-Path $Docs "imdb-ratings-last.txt"
+    $thisMonth = Get-Date -Format "yyyy-MM"
+    $lastMonth = if (Test-Path $imdbStamp) { (Get-Content $imdbStamp -TotalCount 1).Trim() } else { "" }
+    if ($SkipUpload) {
+        # nothing
+    } elseif ($lastMonth -eq $thisMonth) {
+        Write-Log "imdb ratings: already updated this month ($thisMonth); next update next month"
+    } elseif (Test-Site $HostSite) {
         $code = Invoke-Step (Join-Path $RunDir "imdb-ratings.log") "node" @("scripts/imdb-ratings.mjs", "backfill", "--site", $HostSite)
-        Write-Log "imdb ratings: exit code $code (details in imdb-ratings.log)"
+        Write-Log "imdb ratings: monthly update, exit code $code (details in imdb-ratings.log)"
+        if ($code -eq 0) { $thisMonth | Out-File -FilePath $imdbStamp -Encoding ascii }
     }
 
     $left = (Get-NewFolders).Count

@@ -8,7 +8,7 @@
 // Uploading the same name again returns 409 Conflict.
 import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { parseEpisode } from "@/lib/format";
+import { episodeSlug, parseEpisode } from "@/lib/format";
 import { adminDb, assertSlug, FieldValue, handle, HttpError, json, requireAdmin, touchSearchEntry } from "@/lib/server/admin";
 
 export const runtime = "nodejs";
@@ -107,11 +107,14 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ slug: s
     }
     throw err;
   }
-  await touchSearchEntry(slug, now);
+  await touchSearchEntry(slug, now, episodeSlug(season, episode));
 
+  // Pages are only rebuilt on changes like this one (no timed refresh): the title page and its
+  // episode pages ("layout"), the home page, its categories and the sitemap.
   revalidatePath("/");
-  revalidatePath(`/subtitle/${slug}`);
+  revalidatePath(`/subtitle/${slug}`, "layout");
   for (const c of (title.data()?.categories ?? []) as string[]) revalidatePath(`/category/${c}`);
+  revalidatePath("/sitemap.xml");
 
   return json({ status: "created", id, ...meta }, 201);
 });

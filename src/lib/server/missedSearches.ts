@@ -3,6 +3,7 @@
 // scripts/search-first.mjs turns them into C:\Users\PC\Documents\subtitle\searchfirst.txt for the scan.
 import { createHash } from "node:crypto";
 import { adminDb, FieldValue } from "./admin";
+import { isBot } from "../bots";
 
 /** Lower-case, letters/digits/spaces only, single spaces. "Leo  (2023)!" -> "leo 2023". */
 export function normalizeSearch(text: string): string {
@@ -16,13 +17,12 @@ export function normalizeSearch(text: string): string {
 
 export const missedSearchId = (normalized: string) => createHash("sha1").update(normalized).digest("hex").slice(0, 24);
 
-const BOT = /bot|crawl|spider|slurp|preview|fetch|monitor|curl|wget|python|headless/i;
 
 /** Saves (or counts again) a search that returned no results. Never throws. */
 export async function logMissedSearch(raw: string, userAgent: string) {
   try {
     if (!process.env.FIREBASE_SERVICE_ACCOUNT_KEY) return;
-    if (BOT.test(userAgent)) return;
+    if (isBot(userAgent)) return;
     const text = raw.trim().replace(/\s+/g, " ");
     if (text.length < 2 || text.length > 60) return;
     if (/https?:|www\.|\.(com|net|org|lk)\b|[<>{}]/i.test(text)) return;

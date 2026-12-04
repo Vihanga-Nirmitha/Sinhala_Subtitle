@@ -99,7 +99,7 @@ export const POST = handle(async (req: Request) => {
 
   // Show the change on the public site immediately instead of waiting for the cache.
   revalidatePath("/");
-  revalidatePath(`/subtitle/${slug}`);
+  revalidatePath(`/subtitle/${slug}`, "layout");
   for (const c of fields.categories as string[]) revalidatePath(`/category/${c}`);
   revalidatePath("/sitemap.xml");
 

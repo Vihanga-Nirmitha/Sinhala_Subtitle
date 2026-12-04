@@ -4,6 +4,7 @@ import {
   collection,
   count,
   doc,
+  documentId,
   getAggregateFromServer,
   getDoc,
   getDocs,
@@ -104,11 +105,32 @@ export const getLatestTitles = cache(async (n = 12): Promise<Title[]> => {
   }, []);
 });
 
+/**
+ * Most downloaded titles. Titles no longer keep their own download counter (one write less per
+ * download), so this adds up the most downloaded subtitle files per title: the top POPULAR_SCAN
+ * files cover the popular titles well. Reads: POPULAR_SCAN subtitle docs + up to 30 title docs,
+ * only when the home page is rebuilt (after an upload).
+ */
+const POPULAR_SCAN = 150;
 export const getPopularTitles = cache(async (n = 12): Promise<Title[]> => {
   if (!isFirebaseConfigured) return SAMPLE_TITLES.filter((t) => !t.adult).sort(byDownloads).slice(0, n);
   return safe("popular", async () => {
-    const q = query(collection(getDb(), "titles"), where("adult", "==", false), orderBy("downloads", "desc"), limit(n));
-    return (await getDocs(q)).docs.map(toTitle);
+    const db = getDb();
+    const subs = await getDocs(query(collection(db, "subtitles"), orderBy("downloads", "desc"), limit(POPULAR_SCAN)));
+    const totals = new Map<string, number>();
+    for (const d of subs.docs) {
+      const { titleSlug, downloads } = d.data();
+      if (titleSlug) totals.set(titleSlug, (totals.get(titleSlug) ?? 0) + (downloads ?? 0));
+    }
+    // Firestore "in" takes at most 30 ids; extra candidates make up for adult titles filtered out.
+    const top = [...totals].sort((a, b) => b[1] - a[1]).slice(0, 30);
+    if (!top.length) return [];
+    const snap = await getDocs(query(collection(db, "titles"), where(documentId(), "in", top.map(([slug]) => slug))));
+    const bySlug = new Map(snap.docs.map((d) => [d.id, toTitle(d)]));
+    return top
+      .map(([slug, total]) => bySlug.get(slug) && { ...bySlug.get(slug)!, downloads: total })
+      .filter((t): t is Title => !!t && !t.adult)
+      .slice(0, n);
   }, []);
 });
 
@@ -180,9 +202,9 @@ export async function getSubtitleFileForDownload(
   if (!metaSnap.exists() || !contentSnap.exists()) return null;
   const meta = toSubtitle(metaSnap);
 
-  await Promise.allSettled([
-    updateDoc(doc(db, "subtitles", id), { downloads: increment(1) }),
-    updateDoc(doc(db, "titles", meta.titleSlug), { downloads: increment(1) }),
-  ]);
+  // Only the file's own counter: titles' totals are added up from these when needed (getPopularTitles).
+  await updateDoc(doc(db, "subtitles", id), { downloads: increment(1) }).catch((err) =>
+    console.error("[data] download counter failed:", err),
+  );
   return { meta, content: String(contentSnap.data()?.content ?? "") };
 }

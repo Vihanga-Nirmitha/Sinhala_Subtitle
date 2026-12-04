@@ -5,7 +5,9 @@ import { TitleGrid } from "@/components/TitleCard";
 import { CATEGORIES, getCategory } from "@/lib/categories";
 import { getTitlesByCategory } from "@/lib/data";
 
-export const revalidate = 600;
+// No timed refresh: rebuilt only when an upload or admin edit changes this page (revalidatePath),
+// so visitors see new uploads on their next page load without repeated Firestore reads.
+export const revalidate = false;
 
 type Props = { params: Promise<{ category: string }> };
 

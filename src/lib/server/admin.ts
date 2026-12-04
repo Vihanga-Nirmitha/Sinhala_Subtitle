@@ -4,6 +4,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { cert, getApps, initializeApp, type App } from "firebase-admin/app";
 import { FieldValue, getFirestore, type Firestore } from "firebase-admin/firestore";
+import { getAuth } from "firebase-admin/auth";
 
 let app: App | undefined;
 
@@ -24,6 +25,24 @@ export function adminDb(): Firestore {
 }
 
 export { FieldValue };
+
+/**
+ * For the /admin page (signed in with Firebase Auth instead of the API key): checks the
+ * `Authorization: Bearer <Firebase ID token>` header and that the user has an admins/{uid} document.
+ */
+export async function requireSignedInAdmin(req: Request): Promise<string> {
+  const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+  if (!token) throw new HttpError(401, "Unauthorized");
+  const db = adminDb();
+  let uid: string;
+  try {
+    uid = (await getAuth(app).verifyIdToken(token)).uid;
+  } catch {
+    throw new HttpError(401, "Unauthorized");
+  }
+  if (!(await db.doc(`admins/${uid}`).get()).exists) throw new HttpError(403, "Not an admin");
+  return uid;
+}
 
 export class HttpError extends Error {
   constructor(public status: number, message: string) {
@@ -69,24 +88,29 @@ export function handle<A extends unknown[]>(fn: (req: Request, ...args: A) => Pr
   };
 }
 
-/** Adds/updates a title in meta/searchIndex (used by search and the sitemap). */
+/** Adds/updates a title in meta/searchIndex (used by search and the sitemap). Keeps its episode list. */
 export async function upsertSearchEntry(entry: Record<string, unknown> & { slug: string }) {
   const db = adminDb();
   const ref = db.doc("meta/searchIndex");
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
-    const items = ((snap.data()?.items ?? []) as { slug: string }[]).filter((i) => i.slug !== entry.slug);
-    tx.set(ref, { items: [entry, ...items] });
+    const all = (snap.data()?.items ?? []) as { slug: string; episodes?: Record<string, number> }[];
+    const old = all.find((i) => i.slug === entry.slug);
+    const items = all.filter((i) => i.slug !== entry.slug);
+    tx.set(ref, { items: [old?.episodes ? { episodes: old.episodes, ...entry } : entry, ...items] });
   });
 }
 
-export async function touchSearchEntry(slug: string, updatedAt: number) {
+/** A subtitle was added: bump updatedAt and, for a TV episode ("s01e03"), record it for the sitemap. */
+export async function touchSearchEntry(slug: string, updatedAt: number, episode?: string | null) {
   const db = adminDb();
   const ref = db.doc("meta/searchIndex");
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
-    const items = ((snap.data()?.items ?? []) as { slug: string }[]).map((i) =>
-      i.slug === slug ? { ...i, updatedAt } : i,
+    const items = ((snap.data()?.items ?? []) as { slug: string; episodes?: Record<string, number> }[]).map((i) =>
+      i.slug === slug
+        ? { ...i, updatedAt, ...(episode ? { episodes: { ...i.episodes, [episode]: updatedAt } } : {}) }
+        : i,
     );
     tx.set(ref, { items });
   });

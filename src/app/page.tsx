@@ -6,7 +6,9 @@ import { CATEGORIES } from "@/lib/categories";
 import { getLatestTitles, getPopularTitles, getTitlesByCategory } from "@/lib/data";
 import { SITE_TAGLINE_SI } from "@/lib/site";
 
-export const revalidate = 600;
+// No timed refresh: rebuilt only when an upload or admin edit changes this page (revalidatePath),
+// so visitors see new uploads on their next page load without repeated Firestore reads.
+export const revalidate = false;
 
 export default async function HomePage() {
   const [latest, popular, movies, tv] = await Promise.all([

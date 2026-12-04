@@ -1,3 +1,4 @@
+import { isBot } from "@/lib/bots";
 import { getSubtitleFileForDownload } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +10,12 @@ const CONTENT_TYPES: Record<string, string> = {
   ssa: "text/x-ssa",
 };
 
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  // Bots (robots.txt already asks them to stay out) cost 2 reads + 1 write per hit and inflate the
+  // download counts: refuse them before touching Firestore.
+  if (isBot(req.headers.get("user-agent"))) {
+    return new Response("Downloads are for people, not bots.", { status: 403, headers: { "X-Robots-Tag": "noindex" } });
+  }
   const { id } = await params;
   // Firestore ids: 20-char auto ids or 32-hex ids from the admin API. Rejects "a/b" style paths.
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) return new Response("Subtitle not found", { status: 404 });

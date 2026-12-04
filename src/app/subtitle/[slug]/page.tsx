@@ -11,7 +11,9 @@ import { episodeSlug, pad2 } from "@/lib/format";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import type { Subtitle, Title } from "@/lib/types";
 
-export const revalidate = 600;
+// No timed refresh: rebuilt only when an upload or admin edit changes this page (revalidatePath),
+// so visitors see new uploads on their next page load without repeated Firestore reads.
+export const revalidate = false;
 
 type Props = { params: Promise<{ slug: string }> };
 

@@ -52,4 +52,7 @@ export interface SearchEntry {
   poster?: string;
   adult: boolean;
   updatedAt: number;
+  /** TV: episodes with subtitles, "s01e03" -> newest upload time (ms). Lets the sitemap list
+   *  episode pages without reading every subtitle document. */
+  episodes?: Record<string, number>;
 }
