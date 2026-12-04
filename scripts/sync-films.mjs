@@ -276,11 +276,39 @@ if (!DRY) {
 const folders = readdirSync(NEW).filter((f) => isDir(join(NEW, f)) && (!ONLY || f.toLowerCase() === ONLY.toLowerCase()));
 log(`${DRY ? "[DRY RUN] " : ""}Scanning ${NEW} → ${folders.length} folder(s)  (site: ${SITE})\n`);
 
+// Held folders are never uploaded: new\<film>\HOLD.txt (written by /convert-skill for a line that
+// must be fixed first, or below for a blocked word) says why. Fix the file, delete HOLD.txt, run again.
+const BLOCKLIST = new RegExp(
+  readFileSync(new URL("./sinhala-blocklist.txt", import.meta.url), "utf8")
+    .split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#")).join("|"),
+  "u",
+);
+function holdReasons(src) {
+  const reasons = [];
+  const hold = join(src, "HOLD.txt");
+  if (existsSync(hold)) reasons.push(readFileSync(hold, "utf8").trim() || "HOLD.txt");
+  const subsDir = join(src, "subs");
+  for (const f of files(subsDir, SUB_EXT)) {
+    readFileSync(join(subsDir, f), "utf8").split(/\r?\n/).forEach((line, i) => {
+      if (BLOCKLIST.test(line)) reasons.push(`${f} line ${i + 1}: blocked word (sinhala-blocklist.txt): ${line}`);
+    });
+  }
+  return reasons;
+}
+
 const results = [];
 for (const name of folders) {
   const src = join(NEW, name);
   const dest = join(OLD, name);
   log(`▶ ${name}  [${isDir(dest) ? "exists in old" : "new"}]`);
+  const held = holdReasons(src);
+  if (held.length) {
+    if (!DRY && !existsSync(join(src, "HOLD.txt"))) writeFileSync(join(src, "HOLD.txt"), held.join("\n") + "\n", "utf8");
+    for (const r of held) log(`  ⏸ held, not uploaded: ${r}`);
+    results.push({ folder: name, status: "held", notes: held });
+    log("");
+    continue;
+  }
   try {
     results.push(isDir(dest) ? await processExisting(name, src, dest) : await processNew(name, src, dest));
   } catch (err) {
@@ -290,7 +318,7 @@ for (const name of folders) {
   log("");
 }
 
-const failed = results.filter((r) => r.status === "failed" || r.status === "needs-metadata");
+const failed = results.filter((r) => r.status === "failed" || r.status === "needs-metadata" || r.status === "held");
 log(`Done: ${results.length - failed.length} ok, ${failed.length} need attention.`);
 log("SUMMARY " + JSON.stringify(results));
 process.exit(failed.length ? 1 : 0);

@@ -1,0 +1,11 @@
+# Sinhala words that must never appear in a published subtitle (crude sexual slurs).
+# One regular expression per line (Python and JavaScript syntax), matched anywhere in a line.
+# Read by scripts/claude_batches.py (rejects a translator-agent answer, so it is translated again)
+# and scripts/sync-films.mjs (holds the folder back instead of uploading it).
+# Keep patterns specific: a plain stem can match innocent words (පක -> පක්ෂය "party").
+හුත්ත
+(?<![඀-෿])පුක(?![ුූ])
+පකයා
+පකෝ
+කැරියා
+වේසි

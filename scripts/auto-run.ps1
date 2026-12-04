@@ -18,6 +18,7 @@
 #             -Engine modal = NLLB on a Modal cloud T4 GPU (-ModalGpu) with this PC's NLLB as fallback,
 #             -Engine nllb (or -LocalOnly) = this PC's NLLB only. Never Google Translate.
 #   upload  : hosted site first, local dev server (http://localhost:3000) only as fallback
+#             folders with new\<film>\HOLD.txt (or a word from scripts\sinhala-blocklist.txt) are held back
 #   posters : every title gets a poster/banner image if one can be found
 #
 # Logs: C:\Users\PC\Documents\subtitle\auto-run-logs\<yyyy-MM-dd_HHmm>\  (run.log + one log per step)
@@ -297,8 +298,14 @@ try {
                 Write-Log "upload: sync-films exit code $code (details in upload.log)"
             }
 
+            # Held folders (new\<film>\HOLD.txt: a line to fix first, or a blocked word) are never uploaded.
+            $held = @(Get-NewFolders | Where-Object { Test-Path (Join-Path $_.FullName "HOLD.txt") })
+            foreach ($h in $held) {
+                Write-Log "upload: HELD, not uploaded: $($h.Name) - fix the lines in $(Join-Path $h.FullName 'HOLD.txt'), then delete it"
+            }
+
             # Host refused some folders (e.g. server error)? Retry what is left on the local site.
-            $left = Get-NewFolders
+            $left = @(Get-NewFolders | Where-Object { -not (Test-Path (Join-Path $_.FullName "HOLD.txt")) })
             if ($left.Count -gt 0 -and $site -eq $HostSite) {
                 Write-Log "upload: $($left.Count) folder(s) still in new\ after host upload; retrying on local $LocalSite"
                 if (-not (Test-Site $LocalSite)) {

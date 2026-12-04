@@ -41,6 +41,11 @@ WORK = CACHE_DIR / "claude-work"
 INDEX = WORK / "index.json"
 SINHALA = re.compile(r"[඀-෿]")
 LINE = re.compile(r"^\s*(\d+)\s*\|\s?(.*)$")
+# Crude sexual slurs that must never be published: an answer containing one is rejected, so it
+# goes back to the agent on the next export.
+BLOCKLIST = re.compile("|".join(
+    l.strip() for l in (Path(__file__).resolve().parent / "sinhala-blocklist.txt").read_text("utf-8").splitlines()
+    if l.strip() and not l.startswith("#")))
 
 
 def load(path: Path, default):
@@ -56,9 +61,16 @@ def save(path: Path, data) -> None:
     tmp.replace(path)
 
 
-def usable(en: str, si: str) -> bool:
-    """Sinhala, or the source had hardly any words (a name, "Hm.", "Okay!")."""
-    return bool(si.strip()) and (bool(SINHALA.search(si)) or len(re.findall(r"[A-Za-z]{2,}", en)) < 2)
+def problem(en: str, si: str) -> str | None:
+    """Why an answer can't be used, or None. Needs Sinhala unless the source had hardly any words
+    (a name, "Hm.", "Okay!"), and no blocked word."""
+    if not si.strip():
+        return "empty"
+    if not SINHALA.search(si) and len(re.findall(r"[A-Za-z]{2,}", en)) >= 2:
+        return "no Sinhala"
+    if BLOCKLIST.search(si):
+        return "blocked word (sinhala-blocklist.txt)"
+    return None
 
 
 def export(size: int) -> int:
@@ -127,19 +139,20 @@ def do_import() -> int:
             en, si = index.get(i), got.get(i, "")
             if en is None:
                 continue
-            if usable(en, si):
+            why = problem(en, si)
+            if why is None:
                 cache[en] = si
                 answered.add(i)
                 added += 1
             else:
-                bad.append((batch.name, i, en, si))
+                bad.append((batch.name, i, en, si, why))
     save(CACHE, cache)
     left = {i: t for i, t in index.items() if i not in answered}
     print(f"Imported {added} line(s) into {CACHE.name}.")
     if missing_files:
         print("No answer file for: " + ", ".join(missing_files))
-    for name, i, en, si in bad[:30]:
-        print(f"  ✗ {name} #{i}: {en!r} -> {si!r}")
+    for name, i, en, si, why in bad[:30]:
+        print(f"  ✗ {name} #{i} ({why}): {en!r} -> {si!r}")
     if len(bad) > 30:
         print(f"  ... and {len(bad) - 30} more")
     # Answered lines are in the cache now; the rest are still in claude-pending.json, so a new
