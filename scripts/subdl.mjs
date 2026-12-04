@@ -173,7 +173,16 @@ if (cmd === "search") {
   if (files.length > 1) {
     if (!o.episode) fail("The archive has several .srt files - pass --season/--episode", { files: files.map((f) => f.name) });
     const s = o.season ? Number(o.season) : null, e = Number(o.episode);
-    pick = files.find((f) => { const t = epTag(f.name); return t && t.episode === e && (s == null || t.season === s); });
+    // Archive names sometimes carry only "E02" (no season): accept that too.
+    // NFKC turns styled Unicode names ("𝐒𝟎𝟏𝐄𝟎𝟑") into plain "S01E03".
+    const tagOf = (raw) => {
+      const n = String(raw).normalize("NFKC");
+      const m = n.match(/(?:^|[ ._-])e(\d{1,3})(?=[ ._-]|$)/i);
+      return epTag(n) ?? (m ? { season: null, episode: Number(m[1]) } : null);
+    };
+    const matches = files.filter((f) => { const t = tagOf(f.name); return t && t.episode === e && (s == null || t.season == null || t.season === s); });
+    // Prefer the non-hearing-impaired file when the archive has both.
+    pick = matches.find((f) => !/(^|[^a-z])(hi|sdh)([^a-z]|$)/i.test(f.name)) ?? matches[0];
     if (!pick) fail(`No file for episode ${o.season ? `S${o.season}` : ""}E${o.episode} in the archive`, { files: files.map((f) => f.name) });
   }
   const out = SUB_EXT.test(outArg) ? outArg : `${outArg}.srt`;
