@@ -9,6 +9,11 @@ Engines (tried in order per line, default "nllb,google"):
           Lines are split into sentences first (NLLB drops the 2nd sentence otherwise).
   modal   The same NLLB model on Modal.com cloud machines (scripts/modal_nllb.py; CPU, or GPU with NLLB_MODAL_GPU).
           Use "--engine modal,nllb": if Modal is unavailable the local nllb engine takes over.
+  claude  Claude, through the "translator" Claude Code agent (.claude/agents/translator.md): best quality,
+          paid for by the Claude subscription, no API key. The script can't call Claude itself, so it runs
+          in three steps: "--engine claude" collects the lines still to do (the file waits in english\\),
+          the agent translates them (scripts/claude_batches.py export / import), then "--engine claude"
+          again builds the files from the cache. Use it on its own, not mixed with other engines.
   google  Free Google Translate endpoint (fast; blocks the connection after big batches).
   NOTE: NLLB-200 weights are licensed CC-BY-NC 4.0 (non-commercial use).
 
@@ -33,7 +38,7 @@ Options
                        done / failed episodes or releases, date) - read by /scan-skill
   --no-clean           don't strip non-dialogue (input is already clean)
   --force              overwrite an existing output file
-  --engine LIST        engine priority, e.g. nllb,google (default) / google / nllb
+  --engine LIST        engine priority, e.g. nllb,google (default) / modal,nllb / claude / google
   --nllb-model DIR     NLLB CTranslate2 model folder
   --nllb-beam N        1 fastest ... 4 best (default 2)
   --nllb-threads N     CPU threads (default all)
@@ -74,6 +79,8 @@ except Exception:
 
 ROOT = Path(__file__).resolve().parent
 CACHE_FILE = ROOT / ".cache" / "translate-cache-en-si.json"  # google
+CLAUDE_CACHE = ROOT / ".cache" / "translate-cache-claude.json"  # English line -> Sinhala, filled by claude_batches.py import
+CLAUDE_PENDING = ROOT / ".cache" / "claude-pending.json"  # lines still to translate, read by claude_batches.py export
 DEFAULT_NLLB_MODEL = r"D:\nllb\nllb-1.3B-int8"  # faster but simpler: D:\nllb\nllb-600M-int8
 SINHALA = re.compile(r"[\u0D80-\u0DFF]")
 SUB_EXT = {".srt"}
@@ -417,6 +424,37 @@ class ModalNLLBTranslator(NLLBTranslator):
                 self._run, self._remote = None, None
 
 
+class ClaudeTranslator:
+    """Lines translated by the "translator" Claude Code agent, read from its cache.
+
+    Missing lines are written to CLAUDE_PENDING (per file, in subtitle order, so the agent sees the
+    dialogue in context) and the file fails, staying in english\\ until the agent has translated them.
+    Whole cues only: Claude reads the lines in order, so sentences split over cues need no joined copy
+    (that would double the cost).
+    """
+
+    name = "claude"
+    joins = False
+
+    def __init__(self):
+        self.cache: dict[str, str] = _load_cache(CLAUDE_CACHE)
+        self.pending: dict[str, list[str]] = {}
+
+    def translate(self, texts: list[str], progress: str = "") -> dict[str, str]:
+        missing = [t for t in dict.fromkeys(texts) if t not in self.cache]
+        if missing:
+            self.pending.setdefault(progress or "subtitle", []).extend(missing)
+            raise EngineUnavailable(f"{len(missing)} line(s) waiting for the translator agent "
+                                    "(python scripts/claude_batches.py export)")
+        return {t: self.cache[t] for t in texts}
+
+    def save(self) -> None:
+        if self.pending:
+            _save_cache(CLAUDE_PENDING, self.pending)
+        elif CLAUDE_PENDING.exists():
+            CLAUDE_PENDING.unlink()
+
+
 def _usable(src: str, out: str | None) -> bool:
     """Engine output we accept: non-empty and actually Sinhala (or the source had no real words)."""
     if not out or not out.strip():
@@ -430,6 +468,11 @@ class Translator:
     def __init__(self, engines: list):
         self.engines = engines
         self.used: dict[str, int] = {}
+
+    @property
+    def joins(self) -> bool:
+        """False when an engine translates cue by cue only (claude)."""
+        return all(getattr(e, "joins", True) for e in self.engines)
 
     @property
     def requests(self) -> int:
@@ -827,7 +870,7 @@ def translate_cues(cues: list[Cue], tr: Translator, label: str, spoken: bool = T
         return colloquial(s) if spoken else s
 
     items = [to_items(c) for c in cues]
-    groups = group_cues(cues)
+    groups = group_cues(cues) if getattr(tr, "joins", True) else [[i] for i in range(len(cues))]
     # One engine call: every cue's own items, plus the whole sentence for multi-cue groups
     # (the cue-by-cue version is the fallback when the joined one loses words or can't be split).
     texts: list[str] = [t for group in items for t in group]
@@ -1082,7 +1125,7 @@ def main() -> int:
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--engine", default="nllb,google",
                     help="engines in priority order, comma separated: modal (NLLB on Modal.com), "
-                         "nllb (NLLB on this PC), google (default nllb,google)")
+                         "nllb (NLLB on this PC), claude (the translator agent), google (default nllb,google)")
     ap.add_argument("--nllb-model", default=DEFAULT_NLLB_MODEL, help=f"CTranslate2 NLLB model folder (default {DEFAULT_NLLB_MODEL})")
     ap.add_argument("--nllb-beam", type=int, default=2, help="NLLB beam size: 1 fastest, 4 best (default 2)")
     ap.add_argument("--nllb-threads", type=int, default=0, help="CPU threads for NLLB (default: all)")
@@ -1103,8 +1146,10 @@ def main() -> int:
             engines.append(ModalNLLBTranslator(a.nllb_model, a.nllb_beam))
         elif name == "google":
             engines.append(GoogleTranslator(a.delay, a.batch_chars))
+        elif name == "claude":
+            engines.append(ClaudeTranslator())
         else:
-            print(f"Unknown engine: {name} (use modal, nllb, google)")
+            print(f"Unknown engine: {name} (use modal, nllb, claude, google)")
             return 1
     tr = Translator(engines)
     print("Engines: " + " → ".join(e.name for e in engines))

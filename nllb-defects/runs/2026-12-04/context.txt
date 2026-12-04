@@ -1,0 +1,600 @@
+PREV: What kind of things, Sir?
+  Come on, son, won't you do me this small favor? => එන්න, පුතා, ඔයා මට මේ පොඩි උදව්වක් කරනවද?
+PREV: Oh! No...
+  Come on. Let's go! Come. Run. => එන්න, අපි යමු. අපි යමු! එන්න. අපි යමු දුවන්න.
+PREV: It's called Putzfimmel's Syndrome.
+  No, no, that would be Stockholm Syndrome. => නෑ, නෑ, ඒක ස්ටොක්හෝම් සින්ඩ්‍රෝමය වෙන්න ඇති.
+PREV: His search history is also just porn sites.
+  What! Shut up. => මොකක්ද? කට වහගන්නවා.
+PREV: Yeah, could I have a lobster, please?
+  Hey, forgot your lobster. => හේයි, ඔයාගේ ඔක්ස්ෆර් එක අමතක වුනා.
+PREV: You okay?
+  Yeah? => - ඔව්, ඔයා දන්නවද?
+PREV: Uh,
+  yeah. => ඔව්, මම දන්නවා.
+PREV: - Right now? - We're going to have it right now.
+  - Yeah, walk with me. - Okay. => - ඔව්, මාත් එක්ක ඇවිදින්න. - හරි.
+PREV: That is... That is so true.
+  Hey, I, uh... Did you want to get, => හේයි, මම... ඔයාට ඕන වුනාද,
+PREV: You wanna play a game?
+  Okay, but... => හරි,
+PREV: You're confused, go with Sir. m comfortable calling you Sir.
+  -Okay, sir, let's go! -He entered through the back door. => - හරි සර්, අපි යමු! - එයා පිටිපස්සේ දොරෙන් ඇතුළු වුණා.
+PREV: Then make another fucking wish, man.
+  No, you can't. You can't. => නෑ, ඔයාට බෑ. ඔයාට බැහැ.
+PREV: but I think... 10,010 Wonderland Terrace,
+  Yes. Um, okay. => ඔව්. හරි.
+PREV: Right, yes.
+  Yes, right there. Good. => ඔව්, මෙතන. හොදයි.
+PREV: Spider, you're going to live back in High Camp with Norm.
+  -What? -The Windtraders will take you. => - මොකක්ද? - වින්ඩ් ට් රේඩර්ස්ලා ඔයාව අරගෙන යයි.
+PREV: Seems it was Mr. Vinoth's mother who performed Richie's surgery.
+  Hey! You can suddenly talk now, huh? => හේයි! ඔයාට දැන් හදිස්සියෙම කතා කරන්න පුළුවන් නේද?
+PREV: I will choose my son.
+  Yes, I hoped you would, Your Majesty. => ඔව්, මම හිතනවා ඔයා එහෙම කරයි කියලා, උතුමාණෙනි.
+PREV: ate a bug or I have a stomach bug, I think.
+  Okay, um, I don't know what to do. Um... => හරි, මම දන්නේ නැහැ මොනවා කරන්නද කියලා. ඔයා දන්නවද?
+PREV: "Come with me?"
+  No, no, we're fine here. => නෑ, නෑ, අපි මෙතන හොදින්.
+PREV: This is trespassing.
+  Hey! Didn't I tell you not to let anyone in? => හේයි! මම ඔයාට කිව්වේ නැද්ද කාටවත් ඇතුලට එන්න දෙන්න එපා කියලා?
+PREV: That's enough. Now get down.
+  - Hey! - Get down. => - හේයි! - පහත් වෙන්න.
+PREV: - Yes? - Chittaranjan?!
+  Yes, that's me! => ඔව්, ඒ මම!
+PREV: No. Why would there be any money problems?
+  No, Rajjo hasn't done anything. => නෑ, රාජෝ මුකුත් කලේ නැහැ.
+PREV: Can I go?
+  No. We're trying to teach our rookie about pullovers. => නැහැ. අපි හදන්නේ අපේ අළුත් කෙනාට ස්වීටර් ගැන උගන්වන්න.
+PREV: Keep these DNA samples safe.
+  Okay. => හරි, මම යනවා.
+PREV: has been making me feel uncomfortable.
+  What? => - මොකක්ද?
+PREV: All players, please wait a moment on the field.
+  -Hey. -What? => - හේයි. - මොකක්ද?
+PREV: Alright, enjoy.
+  Come on, Lakshmi. => එන්න ලක්ෂ්මි.
+PREV: Hey, aren't you ready yet? Come on, I'll drop you off at work.
+  Hey! You go ahead quickly. I'll take the bus. => හේයි! ඔයා ඉක්මන් කරන්න. මම බස් එක ගන්නම්.
+PREV: She gets mad about everything.
+  - Hey, Bhadram! - Yes! => - හේයි, භද්‍රම්! - ඔව්, මම දන්නවා!
+PREV: How about now?
+  No. => නැහැ.
+PREV: and we both win.
+  Okay. => හරි, මම යනවා.
+PREV: Is it too much to ask to take a shower before?
+  - Yeah, just make it fast. - Okay. => - ඔව්, ඉක්මන් කරන්න. - හරි.
+PREV: Call an ambulance. Call 911, code three. Just do it. Come on, get out of the way!
+  Hey, you assholes! => හේයි, උඹලා මෝඩයෝ!
+PREV: - No dear, he... - It's nothing! It's nothing at all!
+  Hey, let's leave! => හේයි, අපි යමු!
+PREV: What the..
+  Hey! move. => හෙලෝ, යන්න.
+PREV: I, uh, got the fellowship.
+  Yeah, you told us already. => ඔව්, ඔයා දැනටමත් අපිට කිව්වා.
+PREV: Green Light, Red Light.
+  Hey, you're eliminated, you idiot. => හේයි, ඔයා අයින් වෙලා, මෝඩයෝ.
+PREV: It's fine. I'll call you and drop by another day.
+  Okay, madam. => හරි, මැඩම්.
+PREV: Why don't you come in for a second?
+  - Sure. - Okay. => - අනිවාර්යෙන්ම. - හරි, මම යනවා.
+PREV: and then you go and put it in your show without my consent.
+  Sorry, sir, you seem to be quite drunk. => සමාවෙන්න සර්, ඔයා හොඳටම බීලා වගේ.
+PREV: Hey, whoa, that's a pretty serious look there, dude.
+  Hey, hey, whoa! What the hell, man? => හේයි, හේයි! මොන මගුලක්ද මචං?
+PREV: Why is it horseshit?
+  Yes, the weather was as he described => ඔව්, කාලගුණය 1904 සහ 1925 වර්ෂ වලදී එයා විස්තර
+PREV: just between us forever.
+  Okay. => හරි.
+PREV: Varang here's lighting up your wife pretty good.
+  No! => එපා!
+PREV: I'm gonna get 'em. I'm gonna fucking get 'em!
+  Hey, Bob! Bob! Bob! Bob! Bob! => හේයි, බොබ්! බොබ්! බොබ්! බොබ්! බොබ්!
+PREV: Boundaries?
+  No. => නැහැ.
+PREV: I must tell him.
+  Hey, Mr. Dubey! => හේයි, ඩුබේ මහත්මයා!
+PREV: Watch out!
+  Yeah, Jake. => ඔව්, ජේක්.
+PREV: Well, this is a bit awkward.
+  Yeah. => ඔව්, මම දන්නවා.
+PREV: - Have you ever listened to me? - Is it my fault?
+  Hey, I've always listened to you. => හේයි, මම හැමවෙලේම ඔයා කියන දේ අහනවා.
+PREV: You judging me?
+  Yes. => ඔව්, මම දන්නවා.
+PREV: There you go.
+  -Come on, my boy! -Wow, what a spread! => - එන්න, මගේ කොල්ලා! - වාව්, මොන විහිළුවක්ද!
+PREV: For Monday.
+  No. => නැහැ.
+PREV: You waste time.
+  Come on. Let's go. => එන්න, අපි යමු. අපි යමු.
+PREV: Aang!
+  Come on! => එන්න! අපි යමු!
+PREV: The password for the house?
+  Yes. => ඔව්, මම දන්නවා.
+PREV: Mr. Pandey, when will you speak then? Go and inform Dubey.
+  Yes. => ඔව්, මම දන්නවා.
+PREV: I mean, my poor partner!
+  Hey. I thought about it, darlin'. => හේයි. මම ඒ ගැන හිතුවා, වස්තුවේ.
+PREV: I'll tell them. Can you come on Sunday?
+  Okay. => හරි, මම යනවා.
+PREV: The details are in your files and…
+  Sorry! => සමාවෙන්න!
+PREV: Mr. White?
+  Yes? => - ඔව්, ඔයා දන්නවද?
+PREV: Did you bury him, too?
+  Yes. => ඔව්, මම දන්නවා.
+PREV: Are you spinning hard for a fall?
+  Hey! What are you doing here? => හේයි! ඔයා මොකද මෙතන කරන්නේ?
+PREV: Her door was locked from the inside. The police are happy. End of the story.
+  Come on. => එන්න, අපි යමු.
+PREV: Well, um... Bill?
+  Sure. => අනිවාර්යෙන්ම.
+PREV: The answer is 27. It's not one of the choices.
+  What? Seriously? => - මොකක්ද? සිරාවටම?
+PREV: Yeah, they're running a drug lab.
+  What? => - මොකක්ද?
+PREV: They're a housewarming gift.
+  - Really? - Yeah. => - ඇත්තද? - ඔව්, මම දන්නවා.
+PREV: If I have another stupid seizure underwater...
+  Yeah, => ඔව්, මම දන්නවා.
+PREV: Dude!
+  Hey... => හේයි...
+PREV: Please, please...
+  Please... => කරුණාකරලා මට
+PREV: Does any wife or girlfriend cook food this delicious?
+  - No... no, absolutely not! - This is a professional's job. => - නෑ... නෑ, කොහෙත්ම නැහැ! - මේක වෘත්තිකයෙක්ගේ වැඩක්.
+PREV: That's not what I meant, sir. Where's the kitchen, sir?
+  What? => - මොකක්ද?
+PREV: After we get married, will you serve me the videos you shoot?
+  Hey! Is this what you ordered? => හේයි! මේකද ඔයා ඇණවුම් කලේ?
+PREV: I got... I got an audition!
+  Hey, Pollyanna! What did you call me? => හේයි, පොලියානා! ඔයා කොහොමද මට කතා කලේ?
+PREV: You seem to be in a rush. At least see the property once.
+  Sure, we will do that. Actually, I'm more interested in the land. => අනිවා, අපි ඒක කරන්නම්. ඇත්තටම, මම වඩාත් උනන්දු වෙන්නේ භූමිය ගැන.
+PREV: Though the quote is good, we'll stick to a simple hotel.
+  No. Star hotel. => නැහැ. තරු හෝටලයක්.
+PREV: That's why they hire men.
+  Hey, it's not gonna bite you. => හේයි, ඒක ඔයාව දෂ්ට කරන්නේ නැහැ.
+PREV: Lisa & Baby's Beauty Secrets.
+  Right. => හරි.
+PREV: Fuck you, Bogdan.
+  What? => - මොකක්ද?
+PREV: What the fuck?! What the fuck?!
+  -What? What? What? -Oh, my God. => - මොකක්ද? - මොකක්ද? - මොකක්ද? - ඔහ්, මගේ දෙවියනේ.
+PREV: Lakshmana, do you think so too?
+  No, but whenever Brother doesn't sleep, => නෑ, ඒත් සහෝදරයා නිදාගන්න බැරිවුනොත් මටත්
+PREV: We just spoke regarding the cylinder, right?
+  Yes, make it two. => ඔව්, දෙකක් කරන්න.
+PREV: What are you doing?
+  Sorry, Mr. Popov. => සමාවෙන්න, පොපොව් මහත්මයා.
+PREV: Erika was your employer, though.
+  Yes, yeah, but in a weird way, that dynamic is kind of what... => ඔව්, ඔව්, ඒත් අමුතු විදිහකට, ඒ ඩයිනමික් එක තමයි ඒක
+PREV: I'll bring the supplies, and you'll arrange the cooking.
+  - Yes, yes... of course! - It'll be a family gathering. => - ඔව්, ඔව්... අනිවාර්යයෙන්ම! - ඒක පවුල් රැස්වීමක් වෙයි.
+PREV: No.
+  No, no, no. => නැහැ, නෑ, නෑ.
+PREV: Oh come on!
+  Fine, I had a break-up, I got depressed, => හරි, මම වෙන්වුනා, මට මානසික අවපීඩනය හැදුනා,
+PREV: What is this?
+  Hey, mental First, explain, then laugh => හේයි, මානසික රෝගියා මුලින්ම පැහැදිලි කරන්න,
+PREV: Mi Jin.
+  Yes? => - ඔව්, ඔයා දන්නවද?
+PREV: I'm still me. I checked.
+  Yeah, look. => ඔව්, බලන්න.
+PREV: - I'm not coming with you. - We don't have time for this.
+  - Please. Come on. - You need to get out of my apartment. => - කරුණාකරලා. එන්න, අපි යමු. - ඔයා මගේ ගෙදරින් යන්න ඕනේ.
+PREV: - How dare you! - Ma'am!
+  Please, don't hit her. Do not fight for us... => කරුණාකරලා එයාට ගහන්න එපා. අපි වෙනුවෙන් සටන් කරන්න එපා...
+PREV: Alright, sister. We'll take your leave.
+  Yes... => ඔව්, මම දන්නවා.
+PREV: Wait, what? He better not hurt Starbuck.
+  No, no, no. Nobody's gonna hurt the dog. => නැහැ, නෑ, නෑ. කවුරුවත් බල්ලට කරදර කරන්නේ නැහැ.
+PREV: Mommy, can we see the monkeys? Not now, honey, they're busy.
+  Please, mommy, they're so cute! They have to work, sweetheart. => අනේ අම්මේ, එයාලා හරිම හුරතල්! එයාලට වැඩ කරන්න වෙනවා, වස්තුවේ.
+PREV: Vizianagaram district.
+  Hey, here's water. => මෙන්න වතුර.
+PREV: -Yeah. You should have seen me before.
+  -Yeah, I've seen photos. I don't like it. => - ඔව්, මම පින්තූර දැකලා තියෙනවා. මම ඒකට කැමති නෑ.
+PREV: Bear, she needs your help! Bear, help her!
+  No, no, no. You got to... Bear, get her to the hospital. => නැහැ, නෑ, නෑ. ඔයාට... බෙයා, එයාව රෝහලට ගෙනියන්න.
+PREV: You're okay. I'm gonna take you someplace safe.
+  What? => - මොකක්ද?
+PREV: Chief!
+  Hey! => හේයි!
+PREV: -I'm good. You? -No, I'm sorry!
+  -No, it's okay. -I'm sorry. => - නෑ, ඒකට කමක් නැහැ. - මට සමාවෙන්න.
+PREV: Ladies and gentlemen, Kay Summersby. Take over.
+  -Come on, Kay. -Oh. => - එන්න කේ. - ඔහ්.
+PREV: I see in that mirror that every person that's got this uniform on got my back!
+  Hey, you know what? I'm not like you. I'm not cut out... => හේයි, ඔයා දන්නවද? මම ඔයා වගේ නෙවෙයි. මට එහෙම කරන්න බෑ...
+PREV: New Jersey.
+  Come on. Come on. => එන්න, අපි යමු. එන්න, අපි යමු.
+PREV: Stop. Stop right there!
+  Hey! That pipe weighs over a ton! => හේයි! අර පයිප්පේ බර ටොන් එකකටත් වැඩියි!
+PREV: Kill the youngest one.
+  No, no, no, no, no. Please. => නෑ, නෑ, නෑ, නෑ. කරුණාකරලා.
+PREV: She'll be there all night, too.
+  What?! => මොකක්ද?
+PREV: Don't touch me!
+  -Hey. It's okay. -[sobs] => - හේයි. ඒකට කමක් නෑ.
+PREV: I don't know.
+  Hey, good job. => හේයි, නියම වැඩක්.
+PREV: Understood?
+  No? => නෑ නේද?
+PREV: What?
+  No... He can't, sir. => නැහැ... එයාට බෑ සර්.
+PREV: I want a prototype right away.
+  Hey. You busy? You mind if I send you on an errand? => හේයි. ඔයා කාර්යබහුලද? මම ඔයාව පොඩි වැඩකට යැව්වොත් කමක් නැද්ද?
+PREV: I only need to hear it once, and I can recite any song or verse.
+  What? You can sing it after hearing it once? => - මොකක්ද? ඔයාට එක පාරක් අහලා ඒක ගායනා කරන්න පුළුවන්ද?
+PREV: who owns this money.
+  Right. => හරි.
+PREV: And it would take days for forensic and postmortem reports to arrive.
+  Right. => හරි.
+PREV: Here.. - One second.
+  Yeah? => - ඔව්, ඔයා දන්නවද?
+PREV: Oh, man. That-that sounds great.
+  Yeah, let me finish showering, => ඔව්, මට නාන්න දෙන්න.
+PREV: Ma'am, who will go first?
+  No, no. => නැහැ, නෑ.
+PREV: This church was our first outing.
+  Right, Richie? - Right. => හරි, රිචී? - හරි.
+PREV: You have reached.
+  Okay. I am coming as well. => හරි, මම යනවා. මමත් එනවා.
+PREV: Can you get it out?
+  No, it's an endosymbiont. => නෑ, ඒක එන්ඩොසිම්බියොන්ට් එකක්.
+PREV: Okay. Anybody look familiar?
+  No, none of these are familiar. => නෑ, මේ කිසිම එකක් මට හුරු පුරුදු නැහැ.
+PREV: I'm not an invalid.
+  -Yes, you are. Don't be stupid. => - ඔව්, ඔයා එහෙමයි. මෝඩයෙක් වෙන්න එපා.
+PREV: Listen, I'm going, Shona.
+  What?! => මොකක්ද?
+PREV: Because... you know there's Harshath, right?
+  - Yes, he is. - He's a total skirt-chaser, dad. => - ඔව්, එයා එහෙමයි. - එයා සම්පූර්ණයෙන්ම පාවහන් ලුහුබඳිනවා, තාත්තේ.
+PREV: - Should I leave? - I'll come out.
+  Hey, that's an expensive piece. => හේයි, ඒක මිල අධික කෑල්ලක්.
+PREV: I don't wanna kill you.
+  Hey, stop. => හේයි, නවතින්න.
+PREV: -Hit me, you fuck. -Fuck out of here!
+  Come on, what do you got? => එන්න, ඔයාට මොනවද හම්බුනේ?
+PREV: Dates?
+  Okay. => හරි, මම යනවා.
+PREV: - You see... - I hope you won't disappoint me.
+  Sure, we'll be there, dear. => අනිවාර්යෙන්ම අපි එනවා, වස්තුවේ.
+PREV: Drop dead, you moron!
+  Hey! => හේයි!
+PREV: Hey! Javid, what are you doing here in the washroom bro?
+  Hey! Javid.. => හේයි! ජාවිඩ්..
+PREV: Wait, this is your house?
+  - No, no. Don't, don't, don't. - Who the hell is that? => - නැහැ, නෑ. එපා, එපා, එපා. - ඒ කවුද?
+PREV: - Exactly. - And the other widows?
+  - Right. - Right. No, I don't think so. => - හරි. - හරි. නෑ, මම එහෙම හිතන්නේ නැහැ.
+PREV: who fled from Delhi and came here.
+  No, no! You must be mistaken. => එපා එපා! ඔයා වැරදියි.
+PREV: - I want to see it. - Okay, Rhodey.
+  - Okay. - Okay? => - හරි. - හරිද?
+PREV: -Don't touch! -Sir, sir!
+  Hey, what's all this, Inba? => හේයි, මේ ඔක්කොම මොකද්ද ඉන්බා?
+PREV: Eat up.
+  Right! => හරි!
+PREV: And the weekend house.
+  No. Miguel inherited that house. => නැහැ. මිගෙල්ට ඒ ගෙදර උරුම වුනා.
+PREV: You can set me up with one of your cute friends.
+  Yeah, that's never gonna happen. => ඔව්, ඒක කවදාවත් වෙන්නේ නැහැ.
+PREV: I'm afraid this really isn't my field.
+  What? You can't help me? => - මොකක්ද? ඔයාට මට උදව් කරන්න බැරිද?
+PREV: these death certificates will become a reality.
+  Okay? => හරිද?
+PREV: Now the world can't say she left you for another guy.
+  Hey?! => හේයි?
+PREV: I mean, they won't operate.
+  Right. => හරි.
+PREV: Want me to give you some banana fritters for the change?
+  No. Just give me some ice cream. => නැහැ. මට අයිස්ක් රීම් ටිකක් දෙන්න.
+PREV: - Sir, hold on. Sir... Sir... - You! Let go!
+  - Hey, you! Hey, drive fast! - Sir... => - හේයි, ඔයා! හේයි, වේගෙන් එලවන්න! - සර්...
+PREV: May I sit?
+  Please. - Thank you. => කරුණාකරලා. - ස්තුතියි.
+PREV: -Michelle, you know what's great about these things?
+  -What? => - - මොකක්ද?
+PREV: Checking target calibration.
+  Hey, E.V., take five. => හේයි, ඊ.වී., විනාඩි පහක් ගන්න.
+PREV: You'd like to file a cancel request?
+  Yes. Yeah, a-a cancel request. => ඔව්, මම දන්නවා. ඔව්, අවලංගු ඉල්ලීමක්.
+PREV: are working overtime.
+  Yeah? => - ඔව්, ඔයා දන්නවද?
+PREV: Close your eyes. Oh, okay.
+  Okay. => හරි.
+PREV: So beautiful.
+  Okay, there's our handsome groom. => හරි, මෙන්න අපේ කඩවසම් මනාලයා.
+PREV: Nigamagama bhavakalaa prapoorna
+  Hey, Manmada, perform well. => මෑන්ඩාඩා, හොඳට රඟපාන්න.
+PREV: From a royal family?
+  No. Royal Garage. It's owned by her father. => නැහැ. රාජකීය ගරාජය. ඒක අයිති එයාගේ තාත්තට.
+PREV: - Sir! - I'm on my way, sir.
+  Yes, Jose. => ඔව්, ජෝසේ.
+PREV: - And? - It was very nice.
+  - Yeah. - Very tasteful. Thank you, Mr Stark. => - ඔව්, මම දන්නවා. - හරිම රසවත්. ස්තූතියි ස්ටාර්ක් මහත්මයා.
+PREV: They had sewing factories then?
+  Sure, they still do. => ඔව්, තාමත් එහෙමයි.
+PREV: Did you speak to them after that?
+  No. => නැහැ.
+PREV: What?
+  Hey, Hwang. It's me. => හේ, හුවාන්ග්. ඒ මම.
+PREV: [Lo'ak] Whoo!
+  Hey! [whooping] => හේයි!
+PREV: Hey, I'm nearby.
+  - Hey, I'm nearby. - MJ? => - හේයි, මම මේ ලඟින්. - එම්.ජේ?
+PREV: Come on! Hurry!
+  Hey! Hey! Get away from them! => හේයි! හේයි! එයාලාගෙන් ඈත් වෙලා ඉන්න!
+PREV: Just a regular slumber party.
+  Okay, I... ...I'll get some snacks. => හරි, මම කෑම ටිකක් ගේන්නම්.
+PREV: What's a girl like me going to do in jail?
+  -What... what is that funny voice? => - මොකක්ද ඒ විහිලු කටහඬ?
+PREV: I don't understand one thing.
+  - What? - Is Vijay my friend, or enemy? => - මොකක්ද? - විජය මගේ යාළුවෙක්ද, නැත්නම් හතුරෙක්ද?
+PREV: -He's very -Yean!
+  Hey, local police immediately clear the spot. => හේයි, ප්‍රාදේශීය පොලිසිය වහාම ස්ථානය ඉවත් කරන්න.
+PREV: What do you say? Let's not play the game.
+  - Hey, did you find her? - We searched everywhere, Sir, but she’s nowhere to be found. => - හේයි, ඔයා එයාව හොයාගත්තද? - අපි හැමතැනම බැලුවා සර්, ඒත් එයා කොහෙවත් නෑ.
+PREV: Hello, kitty. Oh, such a beautiful kitty.
+  Yes, kitty... => ඔව්, පූසා...
+PREV: Ms. Jacinto called three times. She wants to meet you somewhere at 5:00 today.
+  Okay. Tell her Fior d'Italia, Washington Square. => හරි, මම යනවා. එයාට කියන්න Fior d'Italia, වොෂින්ටන් චතුරශ්‍රය.
+PREV: Did she... No, that's my friend.
+  -Yeah, okay. -Mary. => - ඔව්, හරි. - මේරි.
+PREV: I am awake.
+  What? => - මොකක්ද?
+PREV: Oh, my God.
+  Sorry. Just the gum hit the back of my... => සමාවෙන්න. මගේ පිටිපස්සට ගැහුවා විතරයි...
+PREV: -What more do you want to do with my life? -I'll talk to you later please.
+  No! let them go first. => නෑ, එයාලට මුලින් යන්න දෙන්න.
+PREV: and hope that all the people will keep theirs.
+  Please, let us go. => කරුණාකරලා අපිට යන්න දෙන්න.
+PREV: It's Munchausen-By-Proxy.
+  No, Munchausen-By-Proxy would be if => නෑ, මන්චොසෙන්-බයි-පරක්සි නම්
+PREV: Thank you.
+  Hey! Hey, guys! How's it goin'? Fine. => හේයි! හේයි, කොල්ලනේ! කොහොමද වැඩේ? හොදයි.
+PREV: I love Victor's art collection, don't you?
+  Yes. It's wonderful. => ඔව්, මම දන්නවා. ඒක නම් නියමයි.
+PREV: Bloody hell! What's with the pose, huh?
+  Hey! => හේයි!
+PREV: This has to stop.
+  What? => - මොකක්ද?
+PREV: -They're about to start, sir. -Just a couple more minutes.
+  Please. => කරුණාකරලා.
+PREV: Incoming!
+  Hey, get him! => හේයි, එයාව අල්ලගන්න!
+PREV: Centuries ago, they terrorized this land.
+  What? => - මොකක්ද?
+PREV: See you the day after.
+  Okay. => හරි, මම යනවා.
+PREV: You wanna play more?
+  - No! Let's take a break and come back. - Come on. => - එපා! අපි විවේකයක් අරගෙන ආපහු එන්න. - එන්න, අපි යමු.
+PREV: Hey.
+  Hey. => හේයි.
+PREV: is happening in this house.
+  Please, please... => කරුණාකරලා, කරුණාකරලා...
+PREV: No?
+  No. => නැහැ.
+PREV: Hit me... hit me... hit me... Hit me with one solid kiss! One kiss! One kiss!
+  Hey! => හේයි!
+PREV: Now beat it!
+  Hey, sweet papaya, Juicier than a tomato... => හේයි, පැණිරස පොප්පායා. ටොමේටා වලට වඩා යුෂ සහිත...
+PREV: The delivery guy?
+  Yeah, but he didn't get his bike today. => ඔව්, ඒත් එයා අද බයිසිකලය ගත්තේ නෑ.
+PREV: Don't do anything fun without me.
+  Okay. Great. => හරි, මම යනවා. නියමයි.
+PREV: Open your mouth and close your eyes.
+  Yes? => - ඔව්, ඔයා දන්නවද?
+PREV: You don't know the magic of social media.
+  Yes, yes. You know my needs better than anyone else. => ඔව්, හරි. ඔයා මගේ අවශ්‍යතා වෙන කාටවත් වඩා හොඳට දන්නවා.
+PREV: No!
+  Yeah, I can fly. => ඔව්, මට පියාඹන්න පුළුවන්.
+PREV: Did he do the engraving?
+  No, it was done in Hong Kong. => නෑ, ඒක හැදුවේ හොංකොං වල.
+PREV: Not for you, it's for Sathi Babu.
+  What? For me? I'm coming. Wait! => - මොකක්ද? මම වෙනුවෙන්ද? මම එනවා. ඉන්න!
+PREV: Hey, be cool! I'm a bouncer! You be cool, buddy!
+  Come on! Come on and... hey, get off me! => එන්න! අපි යමු! එන්න සහ... හේයි, මගෙන් අයින් වෙන්න!
+PREV: You're welcome, Miss Potts.
+  Okay. => හරි.
+PREV: Scared?
+  Yes. Yes. => ඔව්, මම දන්නවා. ඔව්, මම දන්නවා.
+PREV: My dad's in jail, not inside your hand!
+  Fine, sir! I'll say it, damn it! => හරි සර්! මම ඒක කියන්නම්, මගුලයි!
+PREV: - I'll settle everything in a week. - Huh, Balraj Bhai?
+  - Okay? - One week? => - හරිද? - සතියක්?
+PREV: -Are you really walking out? -You're staying, right?
+  Yes, I'm staying. => ඔව්, මම ඉන්නවා.
+PREV: You must be parched. I will get you water.
+  Sorry, it needs to be kept in the sun twice a week. => සමාවෙන්න, ඒක සතියකට දෙපාරක් හිරු එළියේ තියන්න ඕනේ.
+PREV: Can I talk to Dad for a minute? Then we can go.
+  Please. => කරුණාකරලා.
+PREV: C-U-R-R-A-N?
+  Yes. => ඔව්, මම දන්නවා.
+PREV: -"Face...pink...satin...box... tree."
+  -Hey, uh, Detective? => - හේයි, විමර්ශක?
+PREV: Come fast.
+  Yeah. => ඔව්, මම දන්නවා.
+PREV: - Okay, okay. - I really need your help here.
+  Okay. => හරි.
+PREV: Please, no gang signs.
+  No, throw it up. I'm kidding. => නෑ, වමනේ කරන්න. මම විහිළු කරනවා.
+PREV: - This is Farva. - Oh.
+  Please, call me Rodney. => කරුණාකරලා මට රොඩ්නි කියන්න.
+PREV: Ouch!
+  - Yeah! - That looked like it hurt. => - ඔව්, මම දන්නවා. - ඒක රිදෙනවා වගේ.
+PREV: never give up.
+  Okay? => හරිද?
+PREV: Damn! He turned off the lights again..What a freaking psycho!
+  Yes! I'll come. let's play. => ඔව්, මම දන්නවා! මම එන්නම්. අපි සෙල්ලම් කරමු.
+PREV: Yeah, yeah, this is a good time.
+  Hey. - Hey. How'd it go? => හේයි. - හේයි. කොහොමද වැඩේ?
+PREV: You first.
+  Hey. Hey. => හේයි. හේයි.
+PREV: -We gotta go. We gotta go. -Shit.
+  Come on, we gotta go. => එන්න, අපිට යන්න වෙනවා.
+PREV: Who the hell is this two-bit DJ? -Silence!
+  Hey!! => හේයි!!
+PREV: - Oh! - Oh!
+  - Sorry. I'm Chitti. - Thotti. => - සමාවෙන්න. මම චිටි. - තෝටි.
+PREV: Yeah, yeah, yeah. I'm fine. I'm fine.
+  Okay. => හරි, මම යනවා.
+PREV: I'm Freddy.
+  Sorry, sir. Bystanders aren't allowed here. => සමාවෙන්න සර්. මෙතන ඉන්න අයට අවසර නෑ.
+PREV: Daryl? What happened? My foot went out from under me.
+  Hey, Gay! This is what happened. => හේයි, සමලිංගිකයා! මේකයි වුනේ.
+PREV: Come on. Get these off me.
+  Come on. They're gonna kill him. => එන්න, අපි යමු. එයාලා එයාව මරයි.
+PREV: From now on, they'll be spot on! Yeah.
+  - Yeah, as if they will. - Let it be, Lakshmi, they're just kids. => - ඔව්, හරියට එයාලා එහෙම කරයි වගේ. - ඒක අතෑරලා දාන්න ලක්ෂ්මි, උන් පොඩි ළමයි විතරයි.
+PREV: Come on, man. Scapegoat!
+  Yeah, coming, coming. I'm coming. => ඔව්, එනවා, එනවා. මම එනවා.
+PREV: in four months.
+  No, ma'am… => නෑ, මැඩම්...
+PREV: Aim for the cameras.
+  Okay. Stay with me. => හරි, මම යනවා. මාත් එක්ක ඉන්න.
+PREV: You had me followed?
+  Okay, okay, I'm sorry. => හරි, මට සමාවෙන්න.
+PREV: Bun-hong.
+  Yes, madam. => ඔව් මැඩම්.
+PREV: -  Whoa! -  Oh!
+  Come on, hurry up. => ඉක්මන් කරන්න.
+PREV: - I can't believe you listen to this gossip. - I talked to her.
+  - What? - She called here tonight looking for you. => - මොකක්ද? - එයා අද රෑ මෙතනට කතා කරලා ඔයාව හොයනවා.
+PREV: Experience!
+  Hey! => හේයි!
+PREV: I don't want a plus one.
+  Fine, no plus ones for anyone. => හරි, කාටවත් ප්ලස් එකක් දෙන්න එපා.
+PREV: talk about money?
+  Yeah, I guess so. => ඔව්, මම හිතන්නේ එහෙමයි.
+PREV: Ok. Close the door on your way out.
+  Hey, bring on the real dancers! => හේයි, නියම නර්තන ශිල්පීන් ගේන්න!
+PREV: What the hell is this, man?
+  What? => - මොකක්ද?
+PREV: The lab clear this room?
+  Yeah, they're done. => ඔව්, එයාලා ඉවරයි.
+PREV: You have to make it look like an accident.
+  No. => නැහැ.
+PREV: Then find the answer to this.
+  Hey! Speak in Hindi, man. => හේයි! හින්දි කතා කරන්න, මචං.
+PREV: Let's unite and not play this time.
+  Yes! let's not play. => ඔව්, අපි සෙල්ලම් නොකරමු.
+PREV: -What are you waiting for? -Sal! Chill!
+  Come on! Shut the fuck up! => එන්න! අපි යමු! කට වහගන්නවා!
+PREV: I can see some king's story.
+  What? => - මොකක්ද?
+PREV: Am I okay because of the cat?
+  Yeah. => ඔව්, මම දන්නවා.
+PREV: Stop.
+  - Hey. - Hey. => - හේයි. - හේයි.
+PREV: Go, go, go, go. Come on.
+  -Come on, come on. -Lo'ak! => - එන්න, අපි යමු. - බලන්න!
+PREV: Well, that's not so bad.
+  No, something bad happened. => නෑ, නරක දෙයක් වුනා.
+PREV: Just close your eyes.
+  Okay. => හරි, මම යනවා.
+PREV: -Enough, Mom. -Come here, my boy!
+  -Hey! -Take it, please. => - හේයි! - ඒක ගන්න, කරුණාකරලා.
+PREV: I don't remember how I--
+  Please, no. => කරුණාකරලා එපා.
+PREV: For my sake, come to the event. Just this once.
+  Please, ma'am. Don't turn me down this time. => කරුණාකරලා, මැඩම්. මේ පාර මාව ප්‍රතික්ෂේප කරන්න එපා.
+PREV: - Give me a Scotch. I'm starving. - Mr Stark?
+  - Yeah? - Agent Coulson. => - ඔව්, මම දන්නවා. - නියෝජිත කොල්සන්.
+PREV: We have to go back to the ship.
+  No, we can't go back to the ship. => නෑ, අපිට ආපහු නැවට යන්න බෑ.
+PREV: -Get 'em. -My baby.
+  No, no, no. Just keep going. => නැහැ, නෑ, නෑ. දිගටම යන්න.
+PREV: Didn't you drop out before you even got that degree?
+  Yes. => ඔව්, මම දන්නවා.
+PREV: We still have to record the stories and comedy.
+  No, Sathi Babu. I can't do this. => නෑ, සති බාබු. මට මේක කරන්න බෑ.
+PREV: Hey!
+  Hey! Haven't you left yet? I already told you. => හේයි! ඔයා තාම ගිහින් නැද්ද? මම ඔයාට කිව්වා.
+PREV: So, I'm going to send you to the new Goa channel we've taken over.
+  What? - Yeah! => - මොකක්ද? - ඔව්, මම දන්නවා.
+PREV: I'm me.
+  Right. => හරි.
+PREV: Thanks, Bugs. For everything.
+  Come on. => එන්න, අපි යමු.
+PREV: Honey, honey.
+  No, no, no. => නැහැ, නෑ, නෑ.
+PREV: Unusual?
+  Hey, you're not Five-0, are you? => හේයි, ඔයා පස්-නහෙන් නෙවෙයි නේද?
+PREV: Deepak has gone inside, brother. He must be stopped.
+  Yes, we cannot break Vvaan Devi's rule, Rishi. => ඔව්, අපිට වවාන් දේවිගේ නීතිය කඩන්න බෑ රිෂි.
+PREV: Do you know Deva brother saw your orchestra and said the boy is rocking it?
+  Hey! His brothers Sabesh and Murali are good friends of mine! => හේයි! එයාගේ සහෝදරයන් වන සබේෂ් සහ මුරලි මගේ හොඳ යාළුවෝ!
+PREV: Yeah, I see it.
+  - Come on, take it. - Yeah. Check it out, Walt. => - එන්න, ඒක ගන්න. - ඔව්, මම දන්නවා. මේක බලන්න, වෝල්ට්.
+PREV: Please open your eyes.
+  Hey! => හේයි!
+PREV: I believe Dad.
+  Okay. => හරි, මම යනවා.
+PREV: I don't know, like a light switch went off.
+  What? => - මොකක්ද?
+PREV: Don't move to the left.
+  No... Good baby. => නැහැ... හොඳ ළමයෙක්.
+PREV: Hey, Mi-ok!
+  Come on! => එන්න! අපි යමු!
+PREV: Who on the lights, man?
+  Hey, Sanki! => හේයි සැන්කි!
+PREV: Yes...
+  Okay... => හරි...
+PREV: - What happened? - Um...
+  Yeah, he... Yeah, he bit the knife. I don't know... => ඔව්, එයා... ඔව්, එයා පිහිය හපා කෑවා. මම දන්නෙ නෑ...
+PREV: Let's go.
+  Okay. Come on. => හරි, මම යනවා. එන්න, අපි යමු.
+PREV: I just wanted to study at a different school.
+  Yeah? That's it? => - ඔව්, ඔයා දන්නවද? එච්චරද?
+PREV: you can be the first to read it.
+  Hey, Flaco! => හේයි, ෆ්ලැකෝ!
+PREV: No, no, no, we were just fucking with you.
+  What? => - මොකක්ද?
+PREV: What are you talking about? Are you sure?
+  Yes. My eyes are never wrong. => ඔව්, මම දන්නවා. මගේ ඇස් කවදාවත් වැරදියි.
+PREV: "Unwanted and uncomfortable."
+  Sorry. Sorry. => සමාවෙන්න. සමාවෙන්න.
+PREV: Crime Branch.
+  - Yes? - Want my introduction? => - ඔව්, ඔයා දන්නවද? - මම ඔයාව හඳුන්වා දෙන්නද?
+PREV: - You also come. - Yes, please. Come here.
+  - Please, please... - Yes. => - කරුණාකරලා, කරුණාකරලා... - ඔව්, මම දන්නවා.
+PREV: Don't you want to have a decade of great sex?
+  Yes, but not with your husband. => ඔව්, ඒත් ඔයාගේ සැමියා එක්ක නෙවෙයි.
+PREV: Mm-hmm. Weather ship Hoste, yes?
+  Yes, sir. => ඔව් සර්.
+PREV: Did you do me a favour?
+  What? Did you do me a favour by marrying me? => - මොකක්ද? මාව බඳින්න ඔයා මට උදව්වක් කළාද?
+PREV: weird, emotional day.
+  Okay. => හරි.
+PREV: You can't do anything, right?
+  Fine! I'll take it straight to the Commissioner myself and settle this! => හොදයි! මම ඒක කෙලින්ම කොමසාරිස්ට ගෙනියලා මේක විසඳන්නම්!
+PREV: I'm asking you because I need your expertise.
+  Please. => කරුණාකරලා.
+PREV: You can kiss my ass.
+  Yeah. Come on, Jake. => ඔව්, මම දන්නවා. එන්න, ජේක්.
+PREV: at least spare him the humiliation.
+  Hey... hey! Hey! => හේයි... හේයි! හේයි!
+PREV: -  Have fun. -  See you later.
+  Okay, as instructed, I deliver you to rehearsal. => හරි, උපදෙස් පරිදි, මම ඔයාව ප්‍රොෆයිල් එකට ගෙනියනවා.
+PREV: -Oh, that was amazing, baby. -Yeah.
+  Yeah. => ඔව්, මම දන්නවා.
+PREV: Excuse me.
+  Yes. Stagg. => ඔව්, මම දන්නවා. ස්ටැග්.
+PREV: I want to say something.
+  Yeah, what's that? => ඔව්, ඒ මොකක්ද?
+PREV: Hey, climb onto the car.
+  Hey, Bala, take it out. => හේයි, බාලා, ඒක එලියට ගන්න.
+PREV: Ooh, someone's getting fucked up.
+  Okay. "Choose someone to drink every time you do => හරි, මම යනවා. "ඊලඟ වට තුනට ඔයා බොන හැම
+PREV: Oh, my God.
+  -Hey! Tch! No! -Sorry. => - හේයි! චා! එපා! - සමාවෙන්න.
+PREV: Even before you could form your troupe, a program has been booked.
+  - Really? - Yes, dear. => - ඇත්තද? - ඔව්, මගේ වස්තුවේ.
+PREV: This is going too far now, brother Mintu!
+  No, it isn't. => නෑ, එහෙම නැහැ.
+PREV: Okay?
+  Okay. => හරි, මම යනවා.

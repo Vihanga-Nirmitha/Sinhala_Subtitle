@@ -1,0 +1,332 @@
+49 titles, 69374 cues
+BAD SOURCE (English file isn't English - redo these titles): ['Basic Instinct (1992)']
+
+=== how common short lines were translated (count per variant) ===
+[no.] x141: නැහැ. (141)
+[no!] x39: එපා! (39)
+[no?] x10: නෑ නේද? (10)
+[yes.] x127: ඔව්, මම දන්නවා. (127)
+[yes?] x19: ඔව්, ඔයා දන්නවද? (19)
+[yeah.] x133: ඔව්, මම දන්නවා. (133)
+[yeah?] x15: ඔව්, ඔයා දන්නවද? (11) | ඔව්, මම දන්නවා. (4)
+[okay.] x208: හරි, මම යනවා. (159) | හරි. (49)
+[okay?] x26: හරිද? (26)
+[what?] x149: මොකක්ද? (149)
+[come on.] x62: එන්න, අපි යමු. (62)
+[come on!] x31: එන්න! අපි යමු! (31)
+[wait.] x20: ඉන්න, මම එන්නම්. (18) | ඉන්න. (2)
+[hey.] x67: හේයි. (67)
+[hey!] x103: හේයි! (103)
+[sorry.] x33: සමාවෙන්න. (33)
+[thank you.] x128: ස්තුතියි. (128)
+[please.] x34: කරුණාකරලා. (34)
+[let's go.] x37: අපි යමු. (37)
+[stop!] x14: නවතින්න! (14)
+[really?] x37: ඇත්තද? (37)
+[right.] x28: හරි. (28)
+[right?] x15: එහෙම නේද? (14) | හරිද? (1)
+[fine.] x18: හොදයි. (18)
+[sure.] x25: අනිවාර්යෙන්ම. (25)
+[oh, my god.] x26: ඔහ්, මගේ දෙවියනේ. (17) | ඔහ්, දෙවියනේ. (9)
+[go.] x25: යනවා. (25)
+[get out!] x6: එලියට යනවා! (6)
+[shut up!] x7: කට වහගන්නවා! (7)
+[excuse me.] x21: මට සමාවෙන්න. (21)
+[hello.] x38: හෙලෝ. (34) | හායි. (4)
+[good.] x25: හොදයි. (25)
+[great.] x4: නියමයි. (4)
+[shit.] x21: කෙහෙල්මලක්. (17) | කෙහෙල්මල. (4)
+[fuck.] x13: මගුලයි. (13)
+[damn it.] x8: මොන මගුලක්ද. (8)
+[mm.] x9: මම දන්නවා. (6) | ඔයා දන්නවද? (3)
+[huh?] x24: හහ්? (12) | ඔව්, මම දන්නවා. (12)
+[uh...] x15: ඒයි... (10) | මම... (5)
+[of course.] x14: අනිවාර්යෙන්ම. (14)
+[deal.] x1: ගනුදෙනුවක්. (1)
+[cheers!] x9: සුභ පැතුම්! (9)
+
+=== one Sinhala output used for many different English lines ===
+  ඔව්, මම දන්නවා.  <= 30 different: yeah. | yes. | yeah! | huh? | yep. | mmm. | yeah? | yes, i do.
+  හරි.  <= 23 different: okay. | right. | -okay. | got it. | clear. | ok. | correct. | copy.
+  මට සමාවෙන්න.  <= 17 different: i'm sorry. | excuse me. | i'm so sorry. | forgive me. | oh, i'm sorry. | so sorry. | uh, excuse me. | hey, excuse me.
+  මොන මගුලක්ද!  <= 16 different: shit! | damn! | fuck! | damn it! | dammit! | darn it! | no shit! | goddamn it!
+  මම...  <= 16 different: i... | uh... | i, uh... | mm... | i'm... | i've... | i… | i am... [grunts]
+  නියමයි!  <= 16 different: great! | good! | super! | nice! | awesome! | very good! | cool! | bravo!
+  ඔයා දන්නවද?  <= 16 different: um... | mm-hmm. | you know? | you know what? | do you? | ugh. | and you know what? | mm.
+  ඒකට කමක් නෑ.  <= 15 different: it's okay. | you're welcome. | never mind. | it's fine. | that's okay. | it's alright. | don't matter. | never mind that.
+  අනිවාර්යයෙන්ම.  <= 15 different: without fail. | damn right you do. | and of course. | of course, we should. | absolutely. | of course you will. | -of course you did. | sure you do.
+  නියමයි.  <= 15 different: nice. | very good. | great. | bravo. | awesome. | wow, great. | fantastic. | well done.
+  දෙයියනේ.  <= 12 different: gosh. | holy shit. | jesus. | my gosh. | goodness. | jeez. | jesus christ. | god.
+  එහෙම නේද?  <= 11 different: right? | isn't it? | isn't that right? | it is, right? | is it? | does it not? | isn't he? | [jeeva and harshath in unison] isn't that it?
+  මම  <= 11 different: l | i am | if i die | like… | you... | i'll win back | i | i通
+  මම දන්නවා.  <= 11 different: i know. | i do. | mm. | -i know. | i know i do. | elliot: mm-hmm. | erika: mm. | elliot: i know.
+  ඔයාට පිස්සුද?  <= 11 different: are you mad? | are you out of your mind? | are you nuts? | -hey! are you mad? | are you completely mad? | are you fucking crazy? | you're the one who's mad! | are you out of your fucking mind?
+  මොන මගුලක්ද?  <= 11 different: what the fuck? | what the hell? | the hell? | - what the hell?! | shit? | what the heck?! | what the hell?! | well, what the fuck is it?
+  ඒ කවුද?  <= 10 different: who is that? | who were they? | who is he? | who was that? | who are they? | who's that? | who the hell is that? | -who was that?
+  ඔයා...  <= 10 different: you... | do you... | you… | [maqbool]: you... | [shubum]: you... | are you... | you've got to... | have you been...
+  සන්සුන් වෙන්න.  <= 10 different: calm down. | relax. | just calm down. | stay calm. | be calm. | get a grip. | calm down, please. | just take it easy.
+  ඒක හොඳයි.  <= 10 different: that's good. | it was good. | that's nice. | erika: that's better. | - that's good. | that'd be nice. | it's nice. | should be nice.
+  හේයි!  <= 9 different: hey! | hey! [whooping] | [shouting] hey! | - hey! | eh! | - ♪ her aura... ♪ - hey! | [in unison] hey! | -hey!
+  දෙයියනේ!  <= 9 different: holy shit! | god! | good grief! | holy crap! | jesus! | holy! | oh lord! | - [all laughing] - jesus!
+  එන්න, අපි යමු.  <= 9 different: come on. | come on, let's go. | -[tsireya] come on. -[tuk laughs] | [wainfleet] come on. | [spider] come on. | -come on. -[straining continues] | [jake] come on. | come, let's go.
+  නවතින්න!  <= 9 different: stop! | stop it! | stay! | hold it! | - oh, stop! | -stop it! | [mrs. ballinger] stop it! | hold!
+  ඔහ්.  <= 9 different: oh. | ooh. | ow. | -oh. | [grunts] ow. | [chuckles] ow. | oh. [laughing] | - oh.
+
+=== D1 added 'මම දන්නවා' (I know): 1113 cues in 47 titles ===
+  Pressure (2026)          | Yes. Stagg. => ඔව්, මම දන්නවා. ස්ටැග්.
+  Game of Thrones          | Yes. Lovely country. => ඔව්, මම දන්නවා. ලස්සන රටක්.
+  Super Troopers 3 (2026)  | Yeah! Come on, Mookie! More beef! => ඔව්, මම දන්නවා. එන්න, මූකී! තව හරක් මස්!
+  Body of Evidence (1993)  | Yes. => ඔව්, මම දන්නවා.
+  Cult (2026)              | -Are you the one who is playing DJ? -yeah! => - ඔයාද මේ DJ වාදනය කරන්නේ? - ඔව්, මම දන්නවා!
+  Vibe (2026)              | -Inshallah. -Yes. => - ඉන්ෂාල්ලාහ්. - ඔව්, මම දන්නවා.
+  Desire (2026)            | Yes. => ඔව්, මම දන්නවා.
+  Sliver (1993)            | - You okay? - Yeah. => - ඔයා හොදින්ද? - ඔව්, මම දන්නවා.
+  Breaking Bad             | They're obviously very stupid. Yep. => එයාලා පැහැදිලිවම ගොඩක් මෝඩයි. ඔව්, මම දන්නවා.
+  Tony (2026)              | Yeah. => ඔව්, මම දන්නවා.
+  Jade (1995)              | Yeah. Well, the guy almost had him convinced when these guys showed up. => ඔව්, මම දන්නවා. හොඳයි, අර මනුස්සයා එයාව ඒත්තු ගන්වන්න හිටියේ මේ කට්ටිය ආවම.
+  Blind Game (2026)        | - Do you? - Yes. => - ඔයා දන්නවද? - ඔව්, මම දන්නවා.
+
+=== D1 added 'මම යනවා' (I'm going): 340 cues in 32 titles ===
+  Drishyam The Conclusion  | - I forgot my wallet. - Okay. Anju, mind the kitchen. => - මට මගේ පර්ස් එක අමතක වුනා. - හරි, මම යනවා. අංජු, කුස්සිය බලාගන්න.
+  The End of Oak Street (2 | -Brian! -Okay. => - බ්‍රයන්! - හරි, මම යනවා.
+  The End of Oak Street (2 | - All right. You ready? - Okay. Yeah. => - හරි, හරි. ඔයා ලෑස්තිද? - හරි, මම යනවා. ඔව්, මම දන්නවා.
+  Dilwali Diwali (2026)    | -Bye. -All right. Okay. => - බායි. - හරි, හරි. හරි, මම යනවා.
+  Obsession (2026)         | Oh, shit. Okay. => ඔහ්, කෙලවනවා. හරි, මම යනවා.
+  Eyes Wide Shut (1999)    | - Now, the phone number is on the fridge... - Okay. => - දැන්, දුරකථන අංකය ශීතකරණයේ තියෙනවා... - හරි, මම යනවා.
+  The Third Murder (2026)  | Okay. I will handle Ramesh's case. => හරි, මම යනවා. මම රමේෂ්ගේ කේස් එක බලාගන්නම්.
+  The End of Oak Street (2 | Okay. => හරි, මම යනවා.
+  Delhi 2021 (2026)        | Okay. => හරි, මම යනවා.
+  The Vvaan Force of the F | Okay. I am coming as well. => හරි, මම යනවා. මමත් එනවා.
+  Eyes Wide Shut (1999)    | Okay. => හරි, මම යනවා.
+  Obsession (2026)         | Okay. => හරි, මම යනවා.
+
+=== D1 added 'අපි යමු' (let's go): 331 cues in 45 titles ===
+  Vibe (2026)              | Come on. => එන්න, අපි යමු.
+  Vibe (2026)              | Come on. => එන්න, අපි යමු.
+  Tony (2026)              | -Come on. -Get the fuck off of me! => - එන්න, අපි යමු. - මගෙන් අයින් වෙනවා!
+  Avatar Fire and Ash (202 | Come. No. No. => එන්න. අපි යමු නැහැ. නැහැ.
+  The Vvaan Force of the F | Come on. => එන්න, අපි යමු.
+  Tony (2026)              | Come on. Come on. => එන්න, අපි යමු. එන්න, අපි යමු.
+  Showgirls (1995)         | Yeah? Take this jacket. Come on. Now look what you done. => - ඔව්, ඔයා දන්නවද? මේ ජැකට් එක ගන්න. එන්න, අපි යමු. දැන් බලන්න ඔයා කරපු දේ.
+  Avatar Fire and Ash (202 | Come on. Get these off me. => එන්න, අපි යමු. මේක අයින් කරන්න.
+  I Want Your Sex (2026)   | Come. Come here. => එන්න. අපි යමු. මෙහෙට එන්න.
+  Avatar Fire and Ash (202 | Come on. This way. => එන්න, අපි යමු. මේ පැත්තෙන්.
+  The Vvaan Force of the F | - Come. - Come on the stage. => - එන්න. අපි යමු - වේදිකාවට එන්න.
+  Breaking Bad             | Get him. Come on. => එයාව අල්ලගන්න. එන්න, අපි යමු.
+
+=== D1 added 'මම එන්නම්' (I'll come): 39 cues in 22 titles ===
+  Nooru Kodi Vaanavil (202 | Wait. => ඉන්න, මම එන්නම්.
+  The End of Oak Street (2 | Wait. => ඉන්න, මම එන්නම්.
+  Cult (2026)              | Wait. I'll take care. => ඉන්න, මම එන්නම්. මම බලාගන්නම්.
+  The Vvaan Force of the F | - Cheap thing… Wait. It's on. It's on. - There's a button… => - ලාබදායී දෙයක්... ඉන්න, මම එන්නම්. ඒක පටන් ගත්තා. ඒක පටන් ගත්තා. - මෙතන බොත්තමක් තියෙනවා...
+  Blind Game (2026)        | Wait. => ඉන්න, මම එන්නම්.
+  Obsession (2026)         | Wait. => ඉන්න, මම එන්නම්.
+  Daayra (2026)            | Yes, I will. => ඔව්, මම එන්නම්.
+  Blind Game (2026)        | Wait. => ඉන්න, මම එන්නම්.
+  Undercover Miss Hong     | Wait. => ඉන්න, මම එන්නම්.
+  The Man with the Bag (20 | Wait. => ඉන්න, මම එන්නම්.
+  Obsession (2026)         | Wait. => ඉන්න, මම එන්නම්.
+  The Man with the Bag (20 | Wait. => ඉන්න, මම එන්නම්.
+
+=== D1 added 'ඔයා දන්නවද' (do you know): 303 cues in 43 titles ===
+  Super Troopers 3 (2026)  | 170. => 170. - ඔයා දන්නවද?
+  Drishyam The Conclusion  | - Anu. - Yes? => - අනු. - ඔව්, ඔයා දන්නවද?
+  Undercover Miss Hong     | - Ms. Seo Eun-su. - Yes? => - සෝ යුන් සු. - ඔව්, ඔයා දන්නවද?
+  Dilwali Diwali (2026)    | Yes? => - ඔව්, ඔයා දන්නවද?
+  Verity (2026)            | Um... => ඔයා දන්නවද?
+  Desire (2026)            | -Sorry for interrupting. -Yes? => - බාධා කලාට සමාවෙන්න. - ඔව්, ඔයා දන්නවද?
+  Lust Stories 3 (2026)    | Eww… => - ඔයා දන්නවද?
+  The Mosquito Bowl (2026) | -Yeah? -Bauman! => - ඔව්, ඔයා දන්නවද? - බාමන්!
+  Tony (2026)              | Yeah? She got friends? => - ඔව්, ඔයා දන්නවද? එයාට යාළුවො ඉන්නවද?
+  The Lord of the Rings Th | Mm-hmm. => - ඔයා දන්නවද?
+  Pressure (2026)          | Yeah? => - ඔව්, ඔයා දන්නවද?
+  The Man with the Bag (20 | - So give her time. Okay? - Mm-hmm. => - ඉතින් එයාට වෙලාවක් දෙන්න. හරිද? - ඔයා දන්නවද?
+
+=== D3 space-split conjunct (any, incl. real word pairs): 3207 cues in 49 titles ===
+  Super Troopers 3 (2026)  | these Moose Clock syrup trucks. => ට් රක් එක විනාශ කරලා වගේ.
+  Possible Love (2026)     | It's true he's not very athletic. => එයා එච්චරම ක් රීඩාශීලී නෑ කියන එක ඇත්ත.
+  Lust Stories 3 (2026)    | This swing swing business works for foreigners, not us. => මේ ස්විං ව් යාපාරය වැඩ කරන්නේ විදේශිකයන්ට, අපිට නෙවෙයි.
+  I'm Game (2026)          | He's a Madras team player now! Got it? => එයා දැන් මැඩ්‍රාස් කණ්ඩායමේ ක් රීඩකයෙක්! තේරුණාද?
+  Game of Thrones          | It won't be long now. => දැන් වැඩි වෙලාවක් යන්නේ නෑ.
+  Desire (2026)            | I want you out of here. => මට ඕන ඔයා මෙතනින් යන්න.
+  The Vvaan Force of the F | My eyes met yours and stole your heart Why do you feel jealous? => ඇස් හමුවුණා ඔයාගේ හදවත හොරකම් කළා ඇයි ඔයා ඊර්ෂ් යා කරන්නේ?
+  Vibe (2026)              | I'll tell you, brother. First, let's get out of here. => මම ඔයාට කියන්නම්, සහෝදරයා. මුලින්ම, අපි මෙහෙන් යමු.
+  Eyes Wide Shut (1999)    | I'm afraid this really isn't my field. => මට බයයි මේක ඇත්තටම මගේ ක්ෂේත් රය නෙවෙයි කියලා.
+  Blind Game (2026)        | to distribute this currency across the country. => රමවත් ප්‍රවාහක ක් රමයක් භාවිතා කරනවා.
+  Super Troopers 3 (2026)  | It's not even a family business. => ඒක පවුලේ ව් යාපාරයක්වත් නෙවෙයි.
+  I'm Game (2026)          | and announce yourself on the international stage. => සහ ජාත් යන්තර වේදිකාවේ ඔබම ප්‍රකාශ කරන්න.
+
+=== D3 space before hal sign: 10 cues in 9 titles ===
+  Possible Love (2026)     | Helicopters dropping flyers. => හෙලිකොප්ටර් වලින් ප ් රචාරක පත් රිකා බිම දානවා.
+  Meesaya Murukku 2 (2026) | First of all, why should a song even be a hit? => මුලින්ම, ඇයි ගීතයක් ප ් රසිද්ධ වෙන්න ඕනේ?
+  Garividi Lakshmi (2026)  | Rejecting the Emperor, this son of the Yadu clan has sided with our rivals. => අධිරාජ් යයා ප ් රතික්ෂේප කරමින්, මේ යාඩු කුලයේ පුත් රයා අපේ ප්‍රතිවාදීන්ගේ පැත්තේ සිටියා.
+  The Scandal              | Who could have foreseen a question on the virtues of tobacco? => දුම්වැටි වල ගුණධර්ම ගැන ප ් රශ්නයක් අහයි කියලා කාටද හිතාගන්න පුළුවන්?
+  Climax                   | When his brother, Kwon Jong Il, gave up his claim to the company, => එයාගේ සහෝදරයා, ක්වොන් ජොං ඉල්, සමාගමට තම හිමිකම් ප ් රකාශ කිරීම අත්හැර දැමූ විට,
+  Body of Evidence (1993)  | You signed a house charge for nasal spray on April 8th, => ඔයා අපේ ් රල් 8 වෙනිදා නාසික ස්ප්‍රේ එකකට නඩු දාලා තියෙනවා,
+  Anbil Avan (2026)        | Let me first meet the MLA. => මට පළමුව මන්ත ් රීවරයා හමුවෙන්න දෙන්න.
+  Lust Stories 3 (2026)    | I've been asking for therapy for years. => මම අවුරුදු ගාණක් තිස්සේ ⁇ ෂධ ප ් රතිකාර ඉල්ලුවා.
+  Blind Game (2026)        | you forged tattoo resembling Vikrant's => ඔයා වික ් රන්ට්ගේ වගේ පච්චයක් හදලා තියෙනවා.
+  Garividi Lakshmi (2026)  | Hearing "movies," she just walked away. => "චිත ් රපට" කියන වචනය ඇහුවම එයා ගියා.
+
+=== D6 formal pronoun (ඔහු/ඔබ/ඇය forms): 107 cues in 35 titles ===
+  Squid Game               | Then what's your relation with her? => එහෙනම් ඇයත් එක්ක ඔයාගේ සම්බන්ධය මොකක්ද?
+  Garividi Lakshmi (2026)  | I doubt she'll listen to you either. => මම හිතන්නේ නෑ ඇයත් ඔයාට ඇහුම්කන් දෙයි කියලා.
+  Body of Evidence (1993)  | - I can't believe you listen to this gossip. - I talked to her. => - මට විශ්වාස කරන්නත් බෑ ඔයා මේ කටකතා වලට ඇහුම්කන් දෙනවා කියලා. - මම ඇයත් එක්ක කතා කළා.
+  Night Nurse (2026)       | -Yeah, she is. I just gotta talk to her. => - ඔව්, එයා එහෙමයි. මට ඇයත් එක්ක කතා කරන්න ඕනේ.
+  Jade (1995)              | Fine. Come out to the house, you have lunch, then you talk to her. => හොදයි. ගෙදරට එන්න, ඔයා දිවා ආහාරය ගන්න, ඊට පස්සේ ඔයා ඇයත් එක්ක කතා කරන්න.
+  Anbil Avan (2026)        | I was with her. => මම ඇයත් එක්ක හිටියා.
+  Sliver (1993)            | She says it's important. Do you want to talk to her? => එයා කියනවා ඒක වැදගත් දෙයක් කියලා. ඔයාට ඇයත් එක්ක කතා කරන්න ඕනද?
+  Avatar Fire and Ash (202 | And with him. => ඒ වගේම ඔහුත් එක්ක.
+  The Lord of the Rings Th | And we've decided that you will be working with him. => ඒ වගේම අපි තීරණය කළා ඔයා ඔහුත් එක්ක වැඩ කරනවා කියලා.
+  Obsession (2026)         | Do you want to talk to her? => ඔයාට ඇයත් එක්ක කතා කරන්න ඕනද?
+  Obsession (2026)         | Do you want to speak to her? => ඔයාට ඇයත් එක්ක කතා කරන්න ඕනද?
+  The Vvaan Force of the F | For that, I have to speak with him, sister-in-law. => ඒ වෙනුවෙන්, මට ඔහුත් එක්ක කතා කරන්න වෙනවා, බෑනා.
+
+=== D6 written verb form (විය/යුතුය/හැඳින්වේ/ලද): 181 cues in 45 titles ===
+  Jade (1995)              | and others in the changing workplace. => පොදු තත්වයන් කිහිපයක් පරීක්ෂා කිරීමට.
+  Kama Sutra A Tale of Lov | I did not agree to sculpting by committee, Sahib. => මම කමිටුව විසින් ප්‍රතිමාව කිරීමට එකඟ වුණේ නැහැ, සාජිප්.
+  Vibe (2026)              | That deciphers AI-generated files in real time. => ඒකෙන් AI විසින් නිපදවන ලද ගොනු තත් ය කාලීනව අර්ථකථනය කරනවා.
+  Lust Stories 3 (2026)    | He needed to take permission to keep two bottles of beer in the refrigerator => එයාට බියර් බෝතල් දෙකක් ශීතකරණයේ තබා ගැනීමට අවසරය අවශ්ය වූයේ එයාගේ
+  The Vvaan Force of the F | hence the rule was made: no one may enter the forest after sunset… => නීතිය සකස් කරන ලදි: කිසිවෙකුට හිරු බැසීමෙන් පසු වනාන්තරයට ඇතුළු විය නොහැක...
+  Spider-Man Brand New Day | could be contributing to this sudden change. => මෙම හදිසි වෙනසට දායක විය හැකියි.
+  The Vvaan Force of the F | in the business of helping other families grow theirs. => සිටින්නේ අනෙක් පවුල්වලට එයාලගේ පවුල් වර්ධනය කිරීමට උපකාර කිරීමෙනි.
+  Ramayana (2026)          | Why should I bow down and submit? => ඇයි මම වැඳ වැටී යටත් විය යුත්තේ?
+  Body of Evidence (1993)  | This was during his artsy phase, before he went back to using a tripod. => මේක එයාගේ කලාත්මක අවධියේදී, එයා නැවතත් ත් රිපාදයක් භාවිතා කිරීමට පෙර.
+  Climax                   | to make my name known to the world. => මේක කදිම අවස්ථාවක් විය.
+  I'm Game (2026)          | The cricket history is ready to unfold tonight. => ක් රිකට් ඉතිහාසය අද රෑ විවෘත කිරීමට සූදානම්.
+  Scene (2026)             | 1XBET Sin he coulduube any perfume => 1XBET සින් එයා ඕනෑම සුවඳ විලවුන් විය හැකි
+
+=== D7 formal kinship (සහෝදරයා/සහෝදරිය): 701 cues in 42 titles ===
+  Vibe (2026)              | And tomorrow we will celebrate my sister's life. => හෙට අපි මගේ සහෝදරියගේ ජීවිතය සමරනවා.
+  Avatar Fire and Ash (202 | Brother! Please. => සහෝදරයා! කරුණාකරලා.
+  Avatar Fire and Ash (202 | -Bro. -Oh, no, no, no. Spider. => - සහෝදරයා. - ඔහ්, නැහැ, නෑ. මකුළුවා.
+  Meesaya Murukku 2 (2026) | - Brother, so what if we don't have a studio? - That's the spirit! => - සහෝදරයා, ඉතින් අපිට චිත් රපට ශාලාවක් නැත්නම් මොකද වෙන්නේ? - ඒක තමයි ආත්මය!
+  Vibe (2026)              | I know absolutely nothing about her brother. => මම ඇගේ සහෝදරයා ගැන මුකුත් දන්නේ නැහැ.
+  The Vvaan Force of the F | What for, brother? => මොකටද සහෝදරයා?
+  Vibe (2026)              | Look, I have no idea where your brother is. => බලන්න, මට කිසිම අදහසක් නෑ ඔයාගේ සහෝදරයා කොහෙද කියලා.
+  Possible Love (2026)     | Like family, like brothers and sisters... => පවුලේ අය වගේ, සහෝදර සහෝදරියන් වගේ...
+  Meesaya Murukku 2 (2026) | You've ruined my entire cinema career, brother! => ඔයා මගේ මුළු සිනමා වෘත්තියම විනාස කළා, සහෝදරයා!
+  Obsession (2026)         | Can you just please take me home? - Bro. => කරුණාකරලා මාව ගෙදර එක්ක යන්න පුළුවන්ද? - සහෝදරයා.
+  Vibe (2026)              | You were right,  bhaiya. => ඔයා හරි, සහෝදරයා.
+  Meesaya Murukku 2 (2026) | Sister, give me some mackerel. => සහෝදරිය, මට මැක් රේල් ටිකක් දෙන්න.
+
+=== D9 'the hell/fuck' intensity dropped: 141 cues in 29 titles ===
+  Anbil Avan (2026)        | Where the hell is this lawyer? Hey, Lawyer! => කෝ මේ නීතීඥයා? හේයි, නීතිඥයා!
+  The Mosquito Bowl (2026) | Levine. Levine, I need you to shut the fuck up. => ලෙවයින්. ලෙවින්, කට වහගන්න.
+  Super Troopers 3 (2026)  | Yeah. That's the fucking genius of it. => ඔව්, මම දන්නවා. ඒක තමයි මේකේ තියෙන උතුම්කම.
+  I'm Game (2026)          | - Who the hell did that? - Where? => - කවුද ඒක කලේ? - කොහේද?
+  Drishyam The Conclusion  | Get the hell out of here! => මෙහෙන් පලයන්!
+  Tony (2026)              | Who the fuck are you? => ඔයා කවුද?
+  Cult (2026)              | Hey! Who the hell is this idiot? => හේයි! කවුද මේ මෝඩයා?
+  Meesaya Murukku 2 (2026) | Who the hell is that? => ඒ කවුද?
+  Showgirls (1995)         | Hey! Who the hell took my make-up? Monkey alert! Monkey alert! => හේයි! කවුද මගේ මේකප් එක ගත්තේ? වඳුරු අනතුරු ඇඟවීම! වඳුරු අනතුරු ඇඟවීම!
+  Game of Thrones          | Nine years! Why haven't I seen you? Where the hell have you been? => අවුරුදු නවයක්! ඇයි මම ඔයාව දැක්කේ නැත්තේ? ඔයා කොහෙද හිටියේ?
+  Obsession (2026)         | more than anyone in the fucking world. => මට ලෝකේ වෙන කාටවත් වඩා ආදරේ කරන්න.
+  The Mosquito Bowl (2026) | Get the weapons! Wake the fuck up! => ආයුධ ගන්න! නැගිටින්න!
+
+=== D11 output < 40% of a 40+ char line: 42 cues in 20 titles ===
+  Scene (2026)             | J In a flash, in a flesh, Heads will roll!J => මාංශයක් වගේ. හිස්
+  The Man with the Bag (20 | ♪ We're snuggled up together like birds of a feather would be... => හරියට කුරුල්ලො වගේ...
+  Delhi 2021 (2026)        | "that after you were gone, this world would become" => "ඔයා ගියහම, මේ ලෝකේ"
+  Garividi Lakshmi (2026)  | - Better not come around here. - ♪ Those lovely, radiant eyes ♪ => - මෙහෙ එන්න එපා.
+  Super Troopers 3 (2026)  | -♪ 'Cause I had none ♪ -Put it back, put it back! => - ඒක ආපහු දාන්න!
+  Verity (2026)            | and then the truth is just gonna stay with us... => එතකොට ඇත්ත අපි අතර
+  The Man with the Bag (20 | - dash away, all! - ♪ Waiting for the man with the bag ♪ => - පැනගන්න, හැමෝම!
+  Meesaya Murukku 2 (2026) | - ♪ You smell as delicious as yesterday's fish curry ♪ - Sounds quite different. => - ඒක ගොඩක් වෙනස්.
+  Eyes Wide Shut (1999)    | that we've managed to survive through all of our... => වෙනවා අපි අපේ හැම...
+  Super Troopers 3 (2026)  | -Whoa, whoa, whoa! -♪ We might be sailing still ♪ => - හේයි, හේයි, හේයි!
+  The Man with the Bag (20 | -  Wait! Wait! -  ♪ Próspero año y felicidad ♪ => - ඉන්න! ඉන්න!
+  Ramayana (2026)          | ♪ Devoutly we bow to Lord Vishnu, Eternal Protector of all beings... => සදාකාලික ආරක්ෂකයා සියලු
+
+=== D11 numbers changed/lost: 398 cues in 39 titles ===
+  Dilwali Diwali (2026)    | Please maintain silence after 11:00 pm." => කරුණාකරලා රාත් රී 11න් පස්සේ නිහඬව ඉන්න".
+  Delhi 2021 (2026)        | [doctor 1(M)]: Hey, leave me! [man 4]: You scoundrel! => හේයි, මාව දාලා යන්න!
+  Showgirls (1995)         | You ready? Try it now. Ho! 5, 6, 7, => ඔයා ලෑස්තිද? දැන්ම උත්සාහ කරන්න. හූ! 5, 6,
+  Delhi 2021 (2026)        | [doctor 1(M)]: The insulin isn't working. And his lungs are straining. => ඉන්සියුලින් වැඩ කරන්නේ නැහැ. එයාගේ පෙනහළුත් දැඩි වෙලා.
+  Delhi 2021 (2026)        | [man 4]: Ma'am! Sir! => නෝනා! සර්!
+  Delhi 2021 (2026)        | [man 3]: Please, doctor! [Dr D'Silva]: Okay, puncture ready. => කරුණාකරලා, ඩොක්ටර්!
+  Climax                   | (Director Lee Yang Mi of WR, Korea's 3rd Most Powerful Group) => කොරියාවේ තුන්වෙනි බලවත්ම කණ්ඩායමේ අධ්‍යක්ෂක ලී යාන්ග් මී.
+  Delhi 2021 (2026)        | [girl 2]: Dad, take deep breaths. => තාත්තේ, ගැඹුරින් හුස්ම ගන්න.
+  Scene (2026)             | Step 2: => දෙවන පියවර:
+  Delhi 2021 (2026)        | [doctor 1(M)]: And... Tell me something. => ඒ වගේම... මට දෙයක් කියන්න.
+  Anbil Avan (2026)        | Sir, I suggest you return home and return after 10 days. => සර්, මම යෝජනා කරනවා ඔයා ගෙදර ගිහින් දවස් දහයකට පස්සේ ආපහු එන්න කියලා.
+  Iron Man (2008)          | with every purchase of 500 million or more. => ගන්න හැම අවස්ථාවකදීම මේවායින් එකක් දානවා.
+
+=== D12 stray leading dash: 389 cues in 44 titles ===
+  The End of Oak Street (2 | What? Well, I don't know for sure. It's just what I feel. => - මොකක්ද? මම හරියටම දන්නේ නැහැ. ඒක මට දැනෙන දෙයක් විතරයි.
+  Desire (2026)            | What? => - මොකක්ද?
+  I Want Your Sex (2026)   | Elliot: Uh-huh. => - ඔයා දන්නවනේ.
+  I Want Your Sex (2026)   | Erika: Hm. => - ඔයා දන්නවද?
+  Avatar Fire and Ash (202 | Yeah? Where's your comms? => - ඔව්, ඔයා දන්නවද? කොහදෙ ඔයාගේ සන්නිවේදනය?
+  Delhi 2021 (2026)        | (patients coughing) - (VSM beeping) => - (වීඑස්එම් බීප්)
+  Obsession (2026)         | What? Who? => - මොකක්ද? කවුද?
+  Super Troopers 3 (2026)  | What? I don't do stereotypes. => - මොකක්ද? මම වාමාංශික අදහස් කරන්නේ නැහැ.
+  Nooru Kodi Vaanavil (202 | What? You! => - මොකක්ද? ඔයා!
+  The Man with the Bag (20 | Ugh. => - ඔයා දන්නවද?
+  Super Troopers 3 (2026)  | Mm! Government steel. Nothing better. => - ඔයා දන්නවද? රජයේ වානේ. ඊට වඩා හොද දෙයක් නෑ.
+  Jade (1995)              | What? How? => - මොකක්ද? කොහොමද?
+
+=== D13 Latin words left: 489 cues in 44 titles ===
+  Vibe (2026)              | Bugs' AI decryption software, => බග්ස්ගේ AI decryption මෘදුකාංගය,
+  Cult (2026)              | Use your brain! There's RDX on that door. One touch of a button and boom, => මොලේ පාවිච්චි කරන්න! අර දොරේ RDX තියෙනවා. එක බොත්තමක් එබුවම බූම්,
+  Showgirls (1995)         | Basically my g-string snapped. So, there I was dancin' butt naked for 5 minutes. => මගේ G-string එක කැඩිලා. ඉතින්, මම විනාඩි 5ක් විතර බූට් නැටුවා නිරුවතින්.
+  The Vvaan Force of the F | Alright, I'll make a vlog of this. This will be amazing. => හරි, මම මේක vlog එකක් කරන්නම්. මේක නම් නියමයි.
+  Scene (2026)             | IXBET => IXBET
+  Vibe (2026)              | The answers to all your questions are linked to the Next Phase Tech software. => ඔයාගේ හැම ප්‍රශ්නෙකටම උත්තරේ Next Phase Tech මෘදුකාංගයට සම්බන්ධයි.
+  Scene (2026)             | BFT steps back. => BFT පස්සට වෙනවා.
+  Scene (2026)             | 1XBET => 1XBET ඉතින්,
+  Scene (2026)             | IXBET => IXBET
+  Super Troopers 3 (2026)  | Oh! How about LARPing? => ඔහ්! LARP ගැන මොකද කියන්නේ?
+  Avatar Fire and Ash (202 | having their first bond with Eywa. => Eywa සමග එයාලගේ පළමු බැඳීම.
+  Scene (2026)             | XBET What are you holding in your hand? => XBET ඔයා මොනවද අතේ තියාගෙන ඉන්නේ?
+
+=== D14 question mark lost: 67 cues in 26 titles ===
+  Super Troopers 3 (2026)  | Though I'm not sure this is his kind of place, you know? => ඒත් මට විශ්වාස නෑ මේක එයා කැමති තැනක් කියලා.
+  Verity (2026)            | Yeah? => - ඔව්, මම දන්නවා.
+  Super Troopers 3 (2026)  | that you're Indian? => ඉන්දියානුවෙක් කියලා.
+  Verity (2026)            | Yeah? => - ඔව්, මම දන්නවා.
+  Cult (2026)              | huh? => - ඔව්, මම දන්නවා.
+  Eyes Wide Shut (1999)    | Would you be so good as to excuse us for a moment? => කරුණාකරලා අපිට මොහොතකට සමාව දෙන්න.
+  Obsession (2026)         | Hey, man, we're not scammers, okay? => හේයි, අපි වංචාකාරයෝ නෙවෙයි.
+  Delhi 2021 (2026)        | [Molly]: This one is empty as well! [nurse 5]: What's going on? => මේකත් හිස්!
+  Climax                   | Everything's going well, I assume? => හැමදේම හොදින් යනවා කියලා මම හිතනවා.
+  Cult (2026)              | huh? => - ඔව්, මම දන්නවා.
+  Climax                   | about what happened with Yun Seong? => සොන්ග් එක්ක වෙච්ච දේ ගැනත් අහලා ඇති.
+  Cult (2026)              | huh? => - ඔව්, මම දන්නවා.
+
+=== D15 repetition loop: 7 cues in 5 titles ===
+  Spider-Man Brand New Day | Hey, hey, hey. Whoa, whoa, whoa! => හේයි, හේයි, හේයි. හේයි, හේයි, හේයි!
+  I Want Your Sex (2026)   | Come on. Wake up. Wake up. Wake up. Wake up. Wake up. => එන්න, අපි යමු. නැගිටින්න. නැගිටින්න. නැගිටින්න. නැගිටින්න. නැගිටින්න.
+  Avatar Fire and Ash (202 | [scientist] All right. All right. => හරි, හරි. හරි, හරි.
+  Scene (2026)             | PROOOCTION DESIGREN Hey, hey, hey, hay! ASHWINIKALE => හේයි, හේයි, හේයි, හේයි! අෂ්වින්ිකලේ
+  Super Troopers 3 (2026)  | -Yeah, looks good. Okay. -Okay, cool. All right. => - ඔව්, හොඳයි වගේ. හරි, මම යනවා. - හරි, හරි. හරි, හරි.
+  Spider-Man Brand New Day | Hold on, hold on, hold on, hold on, hold on. => ඉන්න, ඉන්න, ඉන්න, ඉන්න.
+  Super Troopers 3 (2026)  | - All right. - All right. => - හරි, හරි. - හරි, හරි.
+
+=== D16 speaker labels [Name]: in English: 844 cues in 1 titles ===
+  Delhi 2021 (2026)        | (song playing on radio) [Munna]: "I set out in my car," => "මම මගේ කාර් එකේ පිටත් වුණා".
+  Delhi 2021 (2026)        | [Vishu's father]: Sister... Sister! => නංගි... නංගි!
+  Delhi 2021 (2026)        | [Mukti]: 'At my place...' [Shubum]: Mom, quiet, or the reading will come out wro => : 'මගේ ගෙදර...': අම්මේ, නිශ්ශබ්ද වෙන්න, නැත්නම් කියවීම වැරදියි.
+  Delhi 2021 (2026)        | [Manjot's father]: Be calm, child. => සන්සුන් වෙන්න දරුවෝ.
+  Delhi 2021 (2026)        | [Vikrant]: Look, we somehow survived the first lockdown with great difficulty. => බලන්න, අපි කොහොමහරි පළමු ලොක්ඩවුන් එකෙන් බොහොම අමාරුවෙන් බේරුණා.
+  Delhi 2021 (2026)        | [Vishu's father]: Dear Lord... => ආදරණීය දෙවියනි...
+  Delhi 2021 (2026)        | [Miriam]: They seem erratic. [Manjot]: Yes. => එයාලා ටිකක් අස්ථාවරයි වගේ.
+  Delhi 2021 (2026)        | [man 2]: Guddu, my brother! [man 1]: Doctor! => ගුඩ්ඩු, මගේ සහෝදරයා!
+  Delhi 2021 (2026)        | [Afsana]: Manjot, haven't you left yet? => මන්ජෝත්, ඔයා තාම ගිහින් නැද්ද?
+  Delhi 2021 (2026)        | (ambulance siren wailing) [Manjot]: You're awake? => ඔයා ඇහැරිලාද?
+  Delhi 2021 (2026)        | [Vishu's father]: Oh, God... - (Vishu's father breathing heavily) => දෙවියනේ... - (විෂුගේ තාත්තා හුස්ම ගන්නවා)
+  Delhi 2021 (2026)        | [Mukti]: Really... This COVID is completely unpredictable. => ඇත්තටම... මේ කොවිඩ් සම්පූර්ණයෙන්ම අනපේක්ෂිතයි.
+
+=== D16 watermark (1XBET): 60 cues in 1 titles ===
+  Scene (2026)             | 1XBET Iaskedyou not => 1XBET මම ඔයාගෙන් අහලා නෑ
+  Scene (2026)             | 1XBET Catch him and run an acid test to check if there are blood stains on his h => 1XBET එයාව අල්ලාගෙන එයාගේ අත් වල ලේ පැල්ලම් තියෙනවද කියලා පරීක්ෂා කරන්න.
+  Scene (2026)             | 1XBET => 1XBET
+  Scene (2026)             | 1XBET => 1XBET
+  Scene (2026)             | 1XBET get paid for being someone's eyes? => 1XBETට ගෙවන්නේ කාගෙ හරි ඇස් වෙන්නද?
+  Scene (2026)             | CXBET => සීඑක්ස්බීටී
+  Scene (2026)             | 1XBET => 1XBET
+  Scene (2026)             | 1XBET => 1XBET
+  Scene (2026)             | CXBET A man in a blue shirt on your left. => නිල් පාට කමිසයක් ඇඳපු මිනිහෙක් වම් පැත්තේ.
+  Scene (2026)             | 1XBET Tell me what I must watch out for => කියලා. මට කියන්න බලන්න ඕනේ මොකක්ද
+  Scene (2026)             | 1XBET Whyjust 20%? Take 25% as your cut. => 1XBET ඇයි 20% විතරක්? ඔයාගේ කොටස හැටියට 25% ගන්න.
+  Scene (2026)             | 1XBET Fine, lead him to my house. => 1XBET හොදයි, එයාව මගේ ගෙදරට ගෙනියන්න.
