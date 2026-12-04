@@ -3,14 +3,20 @@
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\PC\Desktop\subs\scripts\auto-run.ps1
 #   ... -Criteria "2025 korean series"     scan something specific (default: latest releases)
+#   ... -Limit 10                          downloads per run (default 5; 0 = the whole free allowance)
+#   ... -Engine modal | nllb               convert with NLLB instead of the Claude translator agent
 #   ... -SkipScan / -SkipConvert / -SkipUpload
+#
+# Every Claude step is its own headless "claude -p" process: a brand-new context each time (like /clear),
+# nothing carried over from earlier steps or earlier runs. The translator agents it launches are fresh too.
 #
 # Priorities (owner's rules):
 #   scan    : searchfirst.txt first (site searches that found nothing), then IMDb latest releases (last ~3 months), most-rated first, unless -Criteria says otherwise;
 #             theatre-copy movies (even "HD" cam/TC) also get the original WEB/BluRay subtitle when it exists;
-#             use ALL remaining free OpenSubtitles downloads
-#   convert : NLLB on a Modal cloud T4 GPU (-ModalGpu), this PC's NLLB as fallback (no Google Translate);
-#             -LocalOnly converts on this PC only
+#             at most -Limit downloads per run (default 5), OpenSubtitles first, then SubDL
+#   convert : Claude "translator" agent (Haiku, inside the Claude plan) by default (-Engine claude);
+#             -Engine modal = NLLB on a Modal cloud T4 GPU (-ModalGpu) with this PC's NLLB as fallback,
+#             -Engine nllb (or -LocalOnly) = this PC's NLLB only. Never Google Translate.
 #   upload  : hosted site first, local dev server (http://localhost:3000) only as fallback
 #   posters : every title gets a poster/banner image if one can be found
 #
@@ -22,6 +28,9 @@ param(
     [string]$LocalSite = "http://localhost:3000",
     [string]$NllbModel = "D:\nllb\nllb-1.3B-int8",
     [string]$ModalGpu = "T4",          # GPU for the Modal engine ("" = Modal CPU machines)
+    [int]$Limit = 5,                   # max subtitle downloads per run (each movie / episode = 1); 0 = no limit
+    [ValidateSet("claude", "modal", "nllb")]
+    [string]$Engine = "claude",        # claude = translator agent; modal = NLLB on Modal (+ local fallback); nllb = this PC
     [switch]$SkipScan,
     [switch]$SkipConvert,
     [switch]$SkipUpload,
@@ -29,6 +38,7 @@ param(
 )
 
 $ErrorActionPreference = "Continue"
+if ($LocalOnly) { $Engine = "nllb" }   # old switch, same as -Engine nllb
 $Repo     = Split-Path -Parent $PSScriptRoot
 $Docs     = "C:\Users\PC\Documents\subtitle"
 $English  = Join-Path $Docs "english"
@@ -94,7 +104,10 @@ End with the skill's report.
             "Read", "Write", "Edit", "Glob", "Grep", "WebSearch", "WebFetch",
             "Bash(node scripts/opensubtitles.mjs:*)", "Bash(node scripts/subdl.mjs:*)", "Bash(node scripts/subtitle-tools.mjs:*)",
             "Bash(node scripts/sync-films.mjs:*)", "Bash(npm run sync-films:*)", "Bash(node scripts/search-first.mjs:*)",
-            "Bash(python -I scripts/translate_subs.py:*)", "Bash(curl.exe -sSfL -o:*)",
+            "Bash(python -I scripts/translate_subs.py:*)", "Bash(python -I scripts/claude_batches.py:*)",
+            "Bash(curl.exe -sSfL -o:*)",
+            # The convert step launches the "translator" agent (.claude/agents/translator.md).
+            "Agent", "Task",
             "Bash(ls:*)", "Bash(cat:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(wc:*)", "Bash(find:*)",
             "Bash(grep:*)", "Bash(mkdir:*)", "Bash(unzip:*)", "Bash(tasklist:*)",
         "--disallowedTools", "AskUserQuestion", "PowerShell", "Bash(rm:*)", "Bash(git:*)",
@@ -104,7 +117,7 @@ End with the skill's report.
         # One JSON result at the end: the skill's report plus token usage for the summary.
         "--output-format", "json"
     )
-    Write-Log "claude: $skill --auto $arguments  (log: $logFile)"
+    Write-Log "claude: $skill --auto $arguments  (new session, fresh context; log: $logFile)"
     "`n>>> claude $($argList -join ' ')`n" | Out-File -FilePath $logFile -Append -Encoding utf8
     $lines = @(& claude @argList 2>&1 | ForEach-Object { "$_" })
     $code = $LASTEXITCODE
@@ -204,7 +217,8 @@ $PID | Out-File -FilePath $Lock -Encoding ascii
 
 $devServer = $null
 try {
-    Write-Log "=== auto-run start (criteria: '$Criteria', host: $HostSite) ==="
+    $limitText = if ($Limit -gt 0) { "limit $Limit" } else { "limit all" }
+    Write-Log "=== auto-run start (criteria: '$Criteria', $limitText, convert engine: $Engine, host: $HostSite) ==="
 
     # --- 1. scan ------------------------------------------------------------------
     if ($SkipScan) {
@@ -214,21 +228,29 @@ try {
         $code = Invoke-Step (Join-Path $RunDir "search-first.log") "node" @("scripts/search-first.mjs", "export", "--site", $HostSite)
         Write-Log "search-first: exit code $code (list: $(Join-Path $Docs 'searchfirst.txt'))"
         Write-Log "1/3 scan"
-        $null = Invoke-Skill "scan-skill" $Criteria ""
+        # The limit goes into the criteria unless they already name one ("... limit 3").
+        $scanArgs = if ($Criteria -match '\blimit\b') { $Criteria } else { "$Criteria $limitText" }
+        $null = Invoke-Skill "scan-skill" $scanArgs ""
     }
 
-    # --- 2. convert (NLLB: Modal cloud GPU first, this PC as fallback) --------------------------------------------
+    # --- 2. convert (default: Claude translator agent; or NLLB on Modal / this PC) --------------------
     if ($SkipConvert) {
         Write-Log "2/3 convert: skipped (-SkipConvert)"
     } elseif ((Get-PendingSrt).Count -eq 0) {
         Write-Log "2/3 convert: nothing waiting in $English"
     } elseif (Get-CimInstance Win32_Process -Filter "Name like 'python%'" | Where-Object { $_.CommandLine -match "translate_subs" }) {
         Write-Log "2/3 convert: a translate_subs conversion is already running; skipped"
+    } elseif ($Engine -eq "claude") {
+        $n = (Get-PendingSrt).Count
+        Write-Log "2/3 convert: $n English file(s) with the Claude translator agent"
+        $null = Invoke-Skill "convert-skill" "--engine claude" "Use the Claude method (step 2C) with the translator agent for every waiting file, then the check and report steps. Never use NLLB or Google Translate in this run."
+        $left = (Get-PendingSrt).Count
+        Write-Log "convert: $left English file(s) still waiting in english\ after the Claude conversion"
     } elseif (-not (Test-Path $NllbModel)) {
         Write-Log "2/3 convert: local NLLB model not found at $NllbModel; skipped (Google is not used in auto runs)"
     } else {
         $n = (Get-PendingSrt).Count
-        $engines = if ($LocalOnly) { "nllb" } else { "modal,nllb" }
+        $engines = if ($Engine -eq "nllb") { "nllb" } else { "modal,nllb" }
         Write-Log "2/3 convert: $n English file(s), NLLB engines $engines ($NllbModel)"
         $convertLog = Join-Path $RunDir "convert.log"
         # Fixed path for watching live progress (scripts\watch-convert.ps1); local python output, no credits.
