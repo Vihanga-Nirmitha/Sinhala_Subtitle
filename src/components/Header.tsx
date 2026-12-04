@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { CATEGORIES } from "@/lib/categories";
 import { SITE_NAME } from "@/lib/site";
+import LogoMark from "./LogoMark";
 
 export default function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-white/5 bg-zinc-950/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
-        <Link href="/" className="shrink-0 text-xl font-extrabold tracking-tight text-white">
-          <span className="text-brand">සිං</span>
-          {SITE_NAME}
+        <Link href="/" className="flex shrink-0 items-center gap-2 text-xl font-extrabold tracking-tight text-white">
+          <LogoMark />
+          <span>
+            <span className="text-brand">සිං</span>
+            {SITE_NAME}
+          </span>
         </Link>
         <form action="/search" method="get" role="search" className="ml-auto flex w-full max-w-md">
           <label htmlFor="q" className="sr-only">

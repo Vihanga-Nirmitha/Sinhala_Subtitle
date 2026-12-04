@@ -1,5 +1,6 @@
 import Link from "next/link";
 import NewArrivals from "@/components/NewArrivals";
+import Poster from "@/components/Poster";
 import Section from "@/components/Section";
 import { CATEGORIES } from "@/lib/categories";
 import { getLatestTitles, getPopularTitles, getTitlesByCategory } from "@/lib/data";
@@ -14,26 +15,34 @@ export default async function HomePage() {
     getTitlesByCategory("movies", 12),
     getTitlesByCategory("tv-series", 12),
   ]);
+  const heroPosters = popular.filter((t) => t.poster && !t.adult).slice(0, 6);
 
   return (
     <>
-      <section className="mt-6 overflow-hidden rounded-2xl bg-gradient-to-br from-amber-500/20 via-zinc-900 to-zinc-950 px-6 py-8 ring-1 ring-white/5 sm:px-10 sm:py-10">
-        <h1 className="max-w-3xl text-3xl font-extrabold leading-tight text-white sm:text-4xl">
-          {SITE_TAGLINE_SI}
-        </h1>
-        <p className="mt-3 max-w-2xl text-zinc-300">
-          Download free Sinhala subtitles for the latest English, Hindi, Tamil, Telugu and Korean movies and TV series.
-        </p>
-        <form action="/search" method="get" className="mt-6 flex max-w-xl">
-          <input
-            name="q"
-            type="search"
-            aria-label="Search subtitles"
-            placeholder="චිත්‍රපටයේ හෝ කතාමාලාවේ නම…"
-            className="w-full rounded-l-lg border border-white/10 bg-zinc-950/80 px-4 py-3 text-white placeholder:text-zinc-500 focus:border-brand focus:outline-none"
-          />
-          <button className="rounded-r-lg bg-brand px-6 font-semibold text-black hover:bg-amber-300">සොයන්න</button>
-        </form>
+      <section className="relative mt-6 overflow-hidden rounded-2xl bg-zinc-900 ring-1 ring-white/5">
+        {heroPosters.length >= 3 && (
+          // Decorative collage of popular posters, faded behind the text.
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <div className="absolute -right-10 top-1/2 flex -translate-y-1/2 -rotate-6 gap-3 sm:right-0">
+              {heroPosters.map((t, i) => (
+                <div
+                  key={t.slug}
+                  className={`h-48 w-32 shrink-0 overflow-hidden rounded-lg ring-1 ring-white/10 sm:h-56 sm:w-36 ${i % 2 ? "translate-y-8" : "-translate-y-4"}`}
+                >
+                  <Poster src={t.poster} alt="" eager className="h-full w-full" />
+                </div>
+              ))}
+            </div>
+            <div className="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/85 to-zinc-950/30" />
+            <div className="absolute inset-0 bg-gradient-to-br from-amber-500/20 via-transparent to-transparent" />
+          </div>
+        )}
+        <div className="relative px-6 py-10 sm:px-10 sm:py-14">
+          <h1 className="max-w-2xl text-3xl font-extrabold leading-tight text-white sm:text-4xl">{SITE_TAGLINE_SI}</h1>
+          <p className="mt-3 max-w-xl text-zinc-300">
+            Download free Sinhala subtitles for the latest English, Hindi, Tamil, Telugu and Korean movies and TV series.
+          </p>
+        </div>
       </section>
 
       <NewArrivals titles={latest} />
