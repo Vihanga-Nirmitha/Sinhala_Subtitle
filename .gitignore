@@ -13,3 +13,6 @@ next-env.d.ts
 # translation cache
 scripts/.cache/
 __pycache__/
+
+# subtitle review runs (/review-skill): keep counts and notes, not the big line-pair files
+nllb-defects/runs/*/pairs*.jsonl

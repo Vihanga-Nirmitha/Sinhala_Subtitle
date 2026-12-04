@@ -2,9 +2,12 @@
 import { cache } from "react";
 import {
   collection,
+  count,
   doc,
+  getAggregateFromServer,
   getDoc,
   getDocs,
+  sum,
   increment,
   limit,
   orderBy,
@@ -66,6 +69,28 @@ async function safe<T>(label: string, fn: () => Promise<T>, fallback: T): Promis
     console.error(`[data] ${label} failed:`, err);
     return fallback;
   }
+}
+
+export interface DownloadTotals {
+  /** Sum of every subtitle's download counter. */
+  totalDownloads: number;
+  /** Number of subtitle files counted. */
+  subtitles: number;
+}
+
+/** Total downloads across all subtitles, summed by Firestore on the server (no documents are read). */
+export async function getDownloadTotals(): Promise<DownloadTotals | null> {
+  if (!isFirebaseConfigured) {
+    return { totalDownloads: SAMPLE_SUBTITLES.reduce((n, s) => n + (s.downloads ?? 0), 0), subtitles: SAMPLE_SUBTITLES.length };
+  }
+  return safe("download totals", async () => {
+    const snap = await getAggregateFromServer(collection(getDb(), "subtitles"), {
+      totalDownloads: sum("downloads"),
+      subtitles: count(),
+    });
+    const d = snap.data();
+    return { totalDownloads: d.totalDownloads ?? 0, subtitles: d.subtitles };
+  }, null);
 }
 
 const byUpdated = (a: Title, b: Title) => b.updatedAt - a.updatedAt;

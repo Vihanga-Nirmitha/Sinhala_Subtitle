@@ -1,0 +1,88 @@
+{"id":"D1-01","defect":"D1","context":"Do you have the original ticket?","en":"Yes.","bad":"ඔව්, මම දන්නවා.","good":"ඔව්, තියෙනවා."}
+{"id":"D1-02","defect":"D1","context":"","en":"Yes.","bad":"ඔව්, මම දන්නවා.","good":"ඔව්."}
+{"id":"D1-03","defect":"D1","context":"","en":"Yeah.","bad":"ඔව්, මම දන්නවා.","good":"ඔව්."}
+{"id":"D1-04","defect":"D1","context":"","en":"Okay.","bad":"හරි, මම යනවා.","good":"හරි."}
+{"id":"D1-05","defect":"D1","context":"Dear.","en":"Yes?","bad":"ඔව්, ඔයා දන්නවද?","good":"ඇයි?"}
+{"id":"D1-06","defect":"D1","context":"","en":"Wait.","bad":"ඉන්න, මම එන්නම්.","good":"ඉන්න."}
+{"id":"D1-07","defect":"D1","context":"","en":"Mm.","bad":"මම දන්නවා.","good":"හ්ම්."}
+{"id":"D1-08","defect":"D1","context":"","en":"huh?","bad":"- ඔව්, මම දන්නවා.","good":"ආ?"}
+{"id":"D1-09","defect":"D1","context":"Yo, Spider-Man, you okay?","en":"Yeah. I'm just trying out some new tech.","bad":"ඔව්, මම දන්නවා. මම අලුත් තාක්ෂණයක් උත්සාහ කරනවා.","good":"ඔව්. මම අලුත් තාක්ෂණයක් අත්හදා බලනවා."}
+{"id":"D1-10","defect":"D1","context":"","en":"Okay. I knew this was gonna happen.","bad":"හරි, මම යනවා. මම දැනගෙන හිටියා මේක වෙයි කියලා.","good":"හරි. මම දැනගෙන හිටියා මේක වෙයි කියලා."}
+{"id":"D1-11","defect":"D1","context":"","en":"Oh… Oh, whoa.","bad":"ඔහ්... මම දන්නවා. ඔහ්, හේයි.","good":"ඔහ්... අම්මෝ."}
+{"id":"D1-12","defect":"D1","context":"Can I have another drink?","en":"Yeah. I'll be right back with that.","bad":"ඔව්, මම දන්නවා. මම ඒක අරගෙන එන්නම්.","good":"හා. මම ඒක දැන්ම අරන් එන්නම්."}
+{"id":"D1-13","defect":"D1","context":"","en":"No!","bad":"එපා! එපා!","good":"එපා!"}
+{"id":"D2-01","defect":"D2","context":"Mr. White, are you a smoker?","en":"No, never.","bad":"නැහැ, කවදාවත්.","good":"නැහැ, කවදාවත්."}
+{"id":"D2-02","defect":"D2","context":"who fled from Delhi and came here.","en":"No, no! You must be mistaken.","bad":"එපා එපා! ඔයා වැරදියි.","good":"නෑ නෑ! ඔයාට වැරදිලා."}
+{"id":"D2-03","defect":"D2","context":"","en":"No, no! She's a Queen, but the husband is not a King.","bad":"එපා එපා! එයා රැජිනක්, ඒත් සැමියා රජෙක් නෙවෙයි.","good":"නෑ නෑ! එයා රැජිනක්, ඒත් මහත්තයා රජෙක් නෙවෙයි."}
+{"id":"D2-04","defect":"D2","context":"Mom, no! No! No!","en":"No!","bad":"එපා!","good":"එපා!"}
+{"id":"D2-05","defect":"D2","context":"So, I'm really sorry about last night.","en":"No.","bad":"නැහැ.","good":"නෑ, කමක් නෑ."}
+{"id":"D2-06","defect":"D2","context":"Stop fighting, you two! Want some roti?","en":"No, I want rice.","bad":"නෑ, මට රයිස් ඕන.","good":"එපා, මට බත් ඕනේ."}
+{"id":"D2-07","defect":"D2","context":"I'm sorry. We don't really do that.","en":"No?","bad":"නෑ නේද?","good":"නැද්ද?"}
+{"id":"D2-08","defect":"D2","context":"Is that a crime?","en":"No, it's not, but...","bad":"නෑ, ඒක එහෙම නෙවෙයි.","good":"නෑ, එහෙම නෙවෙයි, ඒත්..."}
+{"id":"D2-09","defect":"D2","context":"This won't make it right.","en":"Come on. You're not a killer, Jean.","bad":"එන්න, අපි යමු. ඔයා මිනීමරුවෙක් නෙවෙයි, ජීන්.","good":"අනේ, ඔයා මිනීමරුවෙක් නෙවෙයි, ජීන්."}
+{"id":"D2-10","defect":"D2","context":"Oh, give me a break!","en":"Come on, dipshit!","bad":"එන්න, මෝඩයා!","good":"ඉක්මන් කරපන්, මෝඩයා!"}
+{"id":"D2-11","defect":"D2","context":"-What? -He can't breathe.","en":"Come on.","bad":"එන්න, අපි යමු.","good":"අනේ, ඉක්මන් කරන්න."}
+{"id":"D2-12","defect":"D2","context":"","en":"Sure. When I got my tattoos.","bad":"අනිවාර්යෙන්ම. මම මගේ පච්ච කොටා ගත්තම.","good":"ඔව්. මම පච්ච කොටපු වෙලාවේ."}
+{"id":"D2-13","defect":"D2","context":"","en":"Hey, watch that tone, Geronimo.","bad":"ඒයි, ඔය කටහඬ බලාගෙන, ජෙරොනිමෝ.","good":"ඒයි, කට පරිස්සමෙන් ජෙරොනිමෝ."}
+{"id":"D2-14","defect":"D2","context":"","en":"Deal.","bad":"ගනුදෙනුවක්.","good":"හරි, එකඟයි."}
+{"id":"D2-15","defect":"D2","context":"","en":"Cheers!","bad":"සුභ පැතුම්!","good":"චියර්ස්!"}
+{"id":"D2-16","defect":"D2","context":"","en":"Oh my God... what a bunch of idiots!","bad":"ඔහ්, මගේ දෙවියනේ... මොන තරම් මෝඩයන් පිරිසක්ද!","good":"අනේ දෙයියනේ... මොන මෝඩ රැළක්ද!"}
+{"id":"D2-17","defect":"D2","context":"Keep your phone switched on.","en":"Yes.","bad":"ඔව්, මම දන්නවා.","good":"හරි."}
+{"id":"D4-01","defect":"D4","context":"","en":"Keep your phone switched on.","bad":"ඔයාගේ ෆෝන් එක ඕෆ් කරලා තියාගන්න.","good":"ඔයාගේ ෆෝන් එක ඕන් කරලා තියාගන්න."}
+{"id":"D4-02","defect":"D4","context":"","en":"Just make sure you don't run out.","bad":"ඔයා දුවන්නේ නැති බවට වග බලා ගන්න.","good":"ඉවර වෙන්න දෙන්න එපා, හරිද?"}
+{"id":"D4-03","defect":"D4","context":"","en":"that performs as advertised. No adulterants.","bad":"කරන ආකාරයට ක් රියාත්මක වන. කාමමිථ් යාචාරය කරන්න එපා.","good":"කියන විදිහටම වැඩ කරන. කිසිම මිශ්‍රණයක් නෑ."}
+{"id":"D4-04","defect":"D4","context":"","en":"Smash the layoffs!","bad":"සේවකයන්ව විනාශ කරන්න!","good":"සේවක දොට්ට දැමීම් නවත්වපල්ලා!"}
+{"id":"D4-05","defect":"D4","context":"","en":"Lock him up and break his legs! Do it now!","bad":"එයාව හිරකරලා කකුල් දෙක කැඩුවා! දැන්ම ඒක කරන්න!","good":"එයාව හිරකරලා කකුල් දෙක කඩපල්ලා! දැන්ම කරපල්ලා!"}
+{"id":"D4-06","defect":"D4","context":"They take jobs in random houses","en":"and strike as soon as there's money to steal.","bad":"සොරකම් කිරීමට මුදල් ඇති වහාම වැඩ වර්ජනය කරනවා.","good":"හොරකම් කරන්න සල්ලි තියෙනවා දැක්ක ගමන් ගහනවා."}
+{"id":"D4-07","defect":"D4","context":"","en":"Byeol. Kim Byeol.","bad":"බායි. කිම් බියෝල්.","good":"බියෝල්. කිම් බියෝල්."}
+{"id":"D4-08","defect":"D4","context":"","en":"Now, the Starks are feasting us at sundown.","bad":"දැන් ස්ටාර්ක්ලා අපිව සූර්ය බසින්න කලින් මුණගැහෙන්න හදනවා.","good":"අද ඉර බහින වෙලාවේ ස්ටාර්ක්ලා අපිට මංගල්‍ය භෝජනයක් දෙනවා."}
+{"id":"D5-01","defect":"D5","context":"","en":"Sir, every single song released by this Gaana Gang has been a massive hit this year!","bad":"සර්, මේ අවුරුද්දේ ගනා කල්ලිය නිකුත් කරපු හැම ගීතයක්ම ලොකු පහරක්!","good":"සර්, මේ අවුරුද්දේ ගානා ගෑන්ග් එක දාපු හැම සින්දුවක්ම සුපිරි හිට්!"}
+{"id":"D5-02","defect":"D5","context":"Shall I come too, Richie?","en":"You have a shot to finish, right? Stay.","bad":"ඔයාට ඉවර කරන්න වෙඩිල්ලක් තියෙනවා නේද? ඉන්න.","good":"ඔයාට ඉවර කරන්න ෂොට් එකක් තියෙනවා නේද? ඉන්න."}
+{"id":"D5-03","defect":"D5","context":"","en":"Is it possible we're no longer the cool guys in our own story?","bad":"අපි අපේම කතාවේ ඉන්න සීතල මිනිස්සු නෙවෙයිද?","good":"අපේම කතාවේ කූල් කොල්ලෝ දැන් අපි නෙවෙයිද?"}
+{"id":"D5-04","defect":"D5","context":"","en":"Port side, port side.","bad":"වරාය පැත්ත, වරාය පැත්ත.","good":"වම් පැත්ත, වම් පැත්ත."}
+{"id":"D5-05","defect":"D5","context":"","en":"But the footage is too blurry. So, we couldn't do it.","bad":"ඒත් ෆිල්ම් එක ගොඩක් අඳුරුයි. ඉතින් අපිට ඒක කරන්න බැරිවුනා.","good":"ඒත් වීඩියෝ එක ගොඩක් බොඳයි. ඒ නිසා අපිට බැරි වුණා."}
+{"id":"D5-06","defect":"D5","context":"","en":"But you will wear a wire when you go on the date.","bad":"ඒත් ඔයා රැස්වීමට යනකොට කම්බි එකක් දාගෙන යන්න.","good":"ඒත් ඔයා ඩේට් එකට යනකොට රහස් මයික් එකක් දාගෙන යන්න ඕනේ."}
+{"id":"D5-07","defect":"D5","context":"","en":"We cross-checked all the numbers from the cyber cell's report.","bad":"අපි සයිබර් ජංගම දුරකථන වාර්තාවේ තියෙන සියලුම අංක හරස් කරලා බැලුවා.","good":"සයිබර් අංශයේ වාර්තාවේ තියෙන හැම නම්බර් එකක්ම අපි චෙක් කළා."}
+{"id":"D5-08","defect":"D5","context":"","en":"I'll sustain it and strike counsel's remarks.","bad":"මම ඒක තහවුරු කරනවා සහ නීතිඥයාගේ අදහස් ප්‍රතික්ෂේප කරනවා.","good":"විරෝධය පිළිගන්නවා. නීතිඥවරයාගේ ප්‍රකාශය වාර්තාවෙන් ඉවත් කරනවා."}
+{"id":"D5-09","defect":"D5","context":"","en":"What are they, bites?","bad":"මොනවද ඒවා, දෂ්ට කරනවද?","good":"මොනවද ඒ, හපාපු තුවාලද?"}
+{"id":"D5-10","defect":"D5","context":"","en":"Hello, sir. I from...","bad":"හායි සර්. මම ආවේ...","good":"ආයුබෝවන් සර්. මම ආවේ..."}
+{"id":"D6-01","defect":"D6","context":"","en":"Any robbery committed by more than four people is called dacoity.","bad":"පුද්ගලයන් හතර දෙනෙකුට වැඩි පිරිසක් විසින් සිදුකරන ලද ඕනෑම මංකොල්ලකෑමක් සොරකම ලෙස හැඳින්වේ.","good":"හතර දෙනෙකුට වැඩි පිරිසක් එකතු වෙලා කරන ඕනම මංකොල්ලයකට ඩැකොයිටි කියලා කියනවා."}
+{"id":"D6-02","defect":"D6","context":"","en":"Dad, I agreed to marry him so he wouldn't kill you.","bad":"තාත්තේ, මම ඔහුත් එක්ක විවාහ වෙන්න එකඟ වුනා ඒ නිසා එයා ඔයාව මරන්නේ නැහැ.","good":"තාත්තේ, එයා ඔයාව මරන එක නවත්තන්න තමයි මම එයාව බඳින්න එකඟ වුණේ."}
+{"id":"D6-03","defect":"D6","context":"","en":"I was with her.","bad":"මම ඇයත් එක්ක හිටියා.","good":"මම එයත් එක්ක හිටියා."}
+{"id":"D6-04","defect":"D6","context":"","en":"In fact, they were in a hurry.","bad":"ඇත්තෙන්ම, එයාලා ඉක්මන් විය.","good":"ඇත්තටම, එයාලා හදිස්සියෙන් හිටියේ."}
+{"id":"D6-05","defect":"D6","context":"","en":"Cheese, and to the oven.","bad":"චීස්, සහ උඳුන වෙත.","good":"චීස් දාලා, අවන් එකට."}
+{"id":"D6-06","defect":"D6","context":"","en":"It's a lot of jump cuts, but we were still able to save a few minutes.","bad":"ඒක ගොඩක් පැනීම්, නමුත් අපි තවමත් විනාඩි කිහිපයක් ඉතිරි කර ගැනීමට හැකි විය.","good":"ජම්ප් කට්ස් ගොඩක් තියෙනවා, ඒත් අපිට විනාඩි කීපයක් ඉතුරු කරගන්න පුළුවන් වුණා."}
+{"id":"D6-07","defect":"D6","context":"","en":"Shankar Goud will come and knock on the door.","bad":"ශංකර් ගුඩ් ඇවිත් දොරට තට්ටු කරයි.","good":"ශංකර් ගවුඩ් ඇවිත් දොරට තට්ටු කරාවි."}
+{"id":"D6-08","defect":"D6","context":"","en":"They want it converted into gold for easier transport.","bad":"එයාලට අවශ්‍යයි ඒක රත්‍රන් බවට පරිවර්තනය කිරීමට පහසු ප්‍රවාහනය සඳහා.","good":"ගෙනියන්න ලේසි වෙන්න එයාලට ඒක රත්තරන් කරලා ඕනේ."}
+{"id":"D7-01","defect":"D7","context":"","en":"Take a Dolo, brother!","bad":"ඩොලෝ එකක් ගන්න, සහෝදරයා!","good":"ඩොලෝ එකක් ගන්න, අයියේ!"}
+{"id":"D7-02","defect":"D7","context":"","en":"I've searched everywhere, sister.","bad":"මම හැමතැනම හෙව්වා, සහෝදරිය.","good":"මම හැමතැනම හෙව්වා, අක්කේ."}
+{"id":"D7-03","defect":"D7","context":"","en":"So, my dear Be in bed by six!","bad":"ඉතින්, මගේ ආදරණීයයා හය වෙනකොට ඇඳට යන්න!","good":"ඉතින් පැටියෝ, හයට කලින් ඇඳට යන්න!"}
+{"id":"D7-04","defect":"D7","context":"","en":"- Careful. - Where's Dad, Mom?","bad":"- පරිස්සමින්. - තාත්තා කොහෙද, අම්මා?","good":"- පරිස්සමෙන්. - තාත්තා කෝ අම්මේ?"}
+{"id":"D7-05","defect":"D7","context":"","en":"Please do not misunderstand me, great sage.","bad":"කරුණාකරලා මාව වැරදියට තේරුම් ගන්න එපා, ශ්‍රේෂ්ඨ ප්‍රඥාවන්තයා.","good":"කරුණාකර මාව වරදවා තේරුම් ගන්න එපා, මහා ඍෂිතුමනි."}
+{"id":"D7-06","defect":"D7","context":"","en":"Welcome, Mr. Bhargav.","bad":"සාදරයෙන් පිලිගන්නවා, බර්ගාව් මහත්මයා.","good":"සාදරයෙන් පිළිගන්නවා, භාර්ගව් මහත්තයා."}
+{"id":"D8-01","defect":"D8","context":"","en":"Go.","bad":"යනවා.","good":"යන්න."}
+{"id":"D8-02","defect":"D8","context":"","en":"Get out!","bad":"එලියට යනවා!","good":"එළියට පලයන්!"}
+{"id":"D8-03","defect":"D8","context":"","en":"Shut up!","bad":"කට වහගන්නවා!","good":"කට වහගන්න!"}
+{"id":"D8-04","defect":"D8","context":"- It'll be fun. - You gotta do it.","en":"No, fuck off!","bad":"නෑ, කෙලවගන්නවා!","good":"නෑ, පලයන් යන්න!"}
+{"id":"D9-01","defect":"D9","context":"","en":"Who the hell are you?","bad":"ඔයා කවුද?","good":"උඹ කවුද යකෝ?"}
+{"id":"D9-02","defect":"D9","context":"","en":"How the hell did he get this classified information?","bad":"එයාට කොහොමද මේ රහස් ය තොරතුරු ලැබුනේ?","good":"මේ රහස් තොරතුරු මූට කොහොමද යකෝ ලැබුණේ?"}
+{"id":"D9-03","defect":"D9","context":"","en":"You whore!","bad":"බැල්ලිගෙ පුතා!","good":"වේසි!"}
+{"id":"D9-04","defect":"D9","context":"","en":"Bloody perv!","bad":"බැල්ලිගෙ පුතා!","good":"කාමුක බල්ලා!"}
+{"id":"D9-05","defect":"D9","context":"","en":"Fuck, she's my big sister.","bad":"ෂික්, එයා මගේ ලොකු අක්කා.","good":"ඡෑ, එයා මගේ අක්කා."}
+{"id":"D9-06","defect":"D9","context":"","en":"Oh, shit.","bad":"ඔහ්, කෙලවනවා.","good":"අයියෝ, ජරා වැඩේ."}
+{"id":"D9-07","defect":"D9","context":"Green Light, Red Light.","en":"Hey, you're eliminated, you idiot.","bad":"හේයි, ඔයා අයින් වෙලා, මෝඩයෝ.","good":"ඒයි, උඹ අවුට්, මෝඩයා."}
+{"id":"D10-01","defect":"D10","context":"You've got an upset tummy now.","en":"Hey, I might be shitting bricks here…","bad":"හේයි, මම මෙතන ගඩොල් කනවා වෙන්නත්","good":"ඒයි, මම මෙතන බයේ මැරෙනවා..."}
+{"id":"D10-02","defect":"D10","context":"","en":"As in dig for dirt?","bad":"පොළොව හාරනවද?","good":"කියන්නේ, කුණු හොයනවද?"}
+{"id":"D10-03","defect":"D10","context":"You are very funny, Babu brother!","en":"Come on, give me a break and stop joking...","bad":"එන්න, මට විවේකයක් දීලා විහිළු කරන එක නවත්තන්න...","good":"අනේ යන්න බං, විහිළු කරන එක නවත්තපන්..."}
+{"id":"D10-04","defect":"D10","context":"","en":"You make me sick.","bad":"ඔයා මාව අසනීප කරනවා.","good":"ඔයා ගැන මට පිළිකුලයි."}
+{"id":"D11-01","defect":"D11","context":"","en":"She is in awe of your performance, as villagers were praising you.","bad":"ගමේ අය ඔයාව අගය කරනවා.","good":"ගමේ අය ඔයාට ප්‍රශංසා කරන නිසා, එයා ඔයාගේ රංගනය ගැන පුදුම වෙලා."}
+{"id":"D11-02","defect":"D11","context":"","en":"The next day, the forest officials came home and seized my guns.","bad":"මගේ ආයුධ අත්අඩංගුවට","good":"පහුවදා වන නිලධාරීන් ගෙදර ඇවිත් මගේ තුවක්කු අරන් ගියා."}
+{"id":"D11-03","defect":"D11","context":"","en":"Sheetal, you are alive? oh my god!","bad":"ශීතාල්, ඔයා පණපිටින්ද?","good":"ශීතල්, ඔයා පණපිටින්ද? අනේ දෙයියනේ!"}
+{"id":"D11-04","defect":"D11","context":"","en":"Coming through, coming through, coming through.","bad":"එන්න, එන්න, යන්න.","good":"පොඩ්ඩක් ඉඩ දෙන්න, ඉඩ දෙන්න, ඉඩ දෙන්න."}
+{"id":"D12-01","defect":"D12","context":"","en":"What?","bad":"- මොකක්ද?","good":"මොකක්ද?"}
+{"id":"D13-01","defect":"D13","context":"","en":"As liaison to Stark Industries,","bad":"ස්ටාක් කර්මාන්තශාලාව සමග සම්බන්ධතාවයක් ලෙස,","good":"ස්ටාර්ක් ඉන්ඩස්ට්‍රීස් එක්ක සම්බන්ධීකරණ නිලධාරියා විදිහට,"}
+{"id":"D13-02","defect":"D13","context":"","en":"but the war left Middle-earth in ruin.","bad":"නමුත් යුද්ධය නිසා මධ්‍යම පෘථිවිය විනාශයට පත්වුනා.","good":"ඒත් යුද්ධය නිසා මිඩ්ල්-අර්ත් විනාශ වුණා."}
+{"id":"D13-03","defect":"D13","context":"","en":"-Get your taffy here! -Buy some taffy!","bad":"- ඔයාගේ ටොෆි එක මෙහාට ගන්න! - චැෆි ටිකක් ගන්න!","good":"- ටැෆි මෙතනින් ගන්න! - ටැෆි ටිකක් ගන්න!"}
+{"id":"D14-01","defect":"D14","context":"","en":"It's not allowed, but video-call me in ten minutes, okay?","bad":"ඒක කරන්න බෑ, ඒත් විනාඩි 10න් මට වීඩියෝ කෝල් එකක් දෙන්න.","good":"ඒකට අවසර නෑ, ඒත් විනාඩි 10කින් මට වීඩියෝ කෝල් එකක් දෙන්න, හරිද?"}
+{"id":"D14-02","defect":"D14","context":"","en":"Everything's going well, I assume?","bad":"හැමදේම හොදින් යනවා කියලා මම හිතනවා.","good":"හැමදේම හොඳින් යනවා නේද?"}
+{"id":"D14-03","defect":"D14","context":"","en":"Dude, this isn't even seven grand, all right?","bad":"යාළුවා, මේක 7ක්වත් නෙවෙයි.","good":"මචං, මේක හත්දාහක්වත් නෑ, තේරුණාද?"}

@@ -1,0 +1,84 @@
+{
+ "cues": 69374,
+ "titles": 49,
+ "bad_source_cues": 1234,
+ "bad_source_titles": [
+  "Basic Instinct (1992)"
+ ],
+ "D1 added 'මම දන්නවා' (I know)": {
+  "cues": 1113,
+  "titles": 47
+ },
+ "D1 added 'මම යනවා' (I'm going)": {
+  "cues": 340,
+  "titles": 32
+ },
+ "D1 added 'අපි යමු' (let's go)": {
+  "cues": 331,
+  "titles": 45
+ },
+ "D1 added 'මම එන්නම්' (I'll come)": {
+  "cues": 39,
+  "titles": 22
+ },
+ "D1 added 'ඔයා දන්නවද' (do you know)": {
+  "cues": 303,
+  "titles": 43
+ },
+ "D3 space-split conjunct (any, incl. real word pairs)": {
+  "cues": 3207,
+  "titles": 49
+ },
+ "D3 space before hal sign": {
+  "cues": 10,
+  "titles": 9
+ },
+ "D6 formal pronoun (ඔහු/ඔබ/ඇය forms)": {
+  "cues": 107,
+  "titles": 35
+ },
+ "D6 written verb form (විය/යුතුය/හැඳින්වේ/ලද)": {
+  "cues": 181,
+  "titles": 45
+ },
+ "D7 formal kinship (සහෝදරයා/සහෝදරිය)": {
+  "cues": 701,
+  "titles": 42
+ },
+ "D9 'the hell/fuck' intensity dropped": {
+  "cues": 141,
+  "titles": 29
+ },
+ "D11 output < 40% of a 40+ char line": {
+  "cues": 42,
+  "titles": 20
+ },
+ "D11 numbers changed/lost": {
+  "cues": 398,
+  "titles": 39
+ },
+ "D12 stray leading dash": {
+  "cues": 389,
+  "titles": 44
+ },
+ "D13 Latin words left": {
+  "cues": 489,
+  "titles": 44
+ },
+ "D14 question mark lost": {
+  "cues": 67,
+  "titles": 26
+ },
+ "D15 repetition loop": {
+  "cues": 7,
+  "titles": 5
+ },
+ "D16 speaker labels [Name]: in English": {
+  "cues": 844,
+  "titles": 1
+ },
+ "D16 watermark (1XBET)": {
+  "cues": 60,
+  "titles": 1
+ }
+}

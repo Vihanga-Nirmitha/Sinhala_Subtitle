@@ -145,15 +145,31 @@ AD = re.compile(
 def clean_line(line: str) -> str:
     s = re.sub(r"\{[^}]*\}", "", line)  # {\an8}
     s = re.sub(r"<[^>]+>", "", s)  # <i> <font>
+    s = re.sub(r"\b[0-9C]X(?:BET)?\b", "", s)  # betting-site watermark burnt into theatre-copy OCR ("1XBET")
     s = re.sub(r"\[[^\]]*\]", "", s)  # [music]
     s = re.sub(r"\([A-Z0-9 ,.'!?-]+\)", "", s)  # (LAUGHS)
     s = re.sub(r"^\s*(-?)\s*[A-Z][A-Z0-9 .'&-]{1,30}:\s*", lambda m: "- " if m.group(1) else "", s)  # JOHN:
+    s = re.sub(r"^\s*:\s*", "", s)  # ": text" left over from a "[Name]: text" label
     if re.fullmatch(r"\s*\(.*\)\s*", s):
         s = ""
     if re.search(r"[♪♫#]", s):
         s = ""  # lyrics / music
     s = re.sub(r"\s+", " ", s).strip()
     return "" if s == "-" else s
+
+
+_LABEL = re.compile(r"\[[^\]\n]{1,40}\]\s*:\s*")
+
+
+def split_speakers(line: str) -> str:
+    """SDH speaker labels: "[Munna]: Ajju. [Ajju]: Yes?" -> "- Ajju.\\n- Yes?" (two speakers), and
+    "[Munna]: Ajju." -> "Ajju.". Removing the brackets alone lost the 2nd speaker (audit D16)."""
+    if not _LABEL.search(line):
+        return line
+    parts = [p.strip() for p in _LABEL.split(line) if p.strip()]
+    if len(_LABEL.findall(line)) >= 2 and len(parts) >= 2:
+        return "\n".join("- " + p for p in parts)
+    return " ".join(parts)
 
 
 def clean_cues(cues: list[Cue]) -> tuple[list[Cue], dict]:
@@ -163,7 +179,7 @@ def clean_cues(cues: list[Cue]) -> tuple[list[Cue], dict]:
         if AD.search(" ".join(c.lines)):
             stats["ads"] += 1
             continue
-        joined = "\n".join(c.lines)
+        joined = "\n".join(split_speakers(l) for l in c.lines)
         joined = re.sub(r"\[[^\]]*\]", "", joined)  # brackets spanning lines
         joined = re.sub(r"(?m)\[[^\]\n]*$", "", joined)  # unclosed "[music"
         joined = re.sub(r"(?m)^[^\[\n]*\]", "", joined)  # orphan "continues]"
@@ -274,14 +290,27 @@ class NLLBTranslator:
         return out or [("", text)]
 
     def translate(self, texts: list[str], progress: str = "") -> dict[str, str]:
-        pending = [t for t in dict.fromkeys(texts) if t not in self.cache]
-        parts = {t: self.split(t) for t in pending}
-        self._translate_segments([s for ps in parts.values() for _, s in ps], progress)
+        parts = {t: self.split(t) for t in dict.fromkeys(texts)}
+        # Sentences in SHORT_LINES never go to the model (it pads them: "Yes." -> "Yes, I know.").
+        todo = []
         for t, ps in parts.items():
-            self.cache[t] = " ".join(pre + self.seg_cache[s] for pre, s in ps).strip()
-        if pending:
+            missing = [s for _, s in ps if short_line(s) is None and s not in self.seg_cache]
+            if missing and t not in self.cache:
+                todo += missing
+        self._translate_segments(todo, progress)
+        out: dict[str, str] = {}
+        for t, ps in parts.items():
+            if all(short_line(s) is not None or s in self.seg_cache for _, s in ps):
+                # Rebuilt from the sentences every time, so post-processing changes reach cached lines too.
+                # The speaker dash comes from the English (pre): drop any dash the model added (D12).
+                out[t] = " ".join(pre + (short_line(s) or re.sub(r"^[-–—]+\s*", "", self.seg_cache[s]))
+                                  for pre, s in ps).strip()
+                self.cache[t] = out[t]
+            else:  # an old cached line whose sentences weren't stored: keep it
+                out[t] = self.cache[t]
+        if todo:
             self.save()
-        return {t: self.cache[t] for t in texts}
+        return {t: out[t] for t in texts}
 
     def _translate_segments(self, segments: list[str], progress: str) -> None:
         todo = [s for s in dict.fromkeys(segments) if s not in self.seg_cache]
@@ -535,12 +564,44 @@ ZWJ = "‍"
 CONSONANT = "[ක-ෆ]"
 
 
+# NLLB writes many conjuncts with a space instead of a ZWJ: "සාමාන් ය", "රාත් රියක්", "ක් රියාත්මක"
+# (~1,500 cues in the Dec 2026 audit, nllb-defects/sinhala-defects.md D3). Not every "...් ය/ර..." is
+# broken: "දැන් යන්න", "මෙහෙන් යමු", "කලින් රෑ" are two real words. A split is rejoined when
+#  - the left part is one letter ("ක්", "ට්", "ව්"): never a word on its own;
+#  - the left part is a stem that isn't a word without its ය / ර (SPLIT_STEMS); or
+#  - the right part is only a word ending ("ය", "රය", "රියක්"...), never a word on its own (SPLIT_TAIL).
+SPLIT_STEMS = {
+    "සාමාන්", "රාත්", "චිත්", "ඊර්ෂ්", "උපක්", "අනුක්", "ආක්", "ශල්", "නීත්", "ජාත්", "සත්", "මනුෂ්",
+    "මිත්", "මාත්", "ශුන්", "නාට්", "වික්", "මන්ත්", "යන්ත්", "තන්ත්", "ස්ත්", "ක්ෂේත්", "අයිස්ක්",
+    "ප්\u200dරතික්", "ඉන්ද්", "වෛද්", "විද්", "අවශ්", "මූල්", "සෞඛ්", "ආරෝග්", "භාග්", "වාක්", "ධෛර්",
+    "ද්\u200dරව්", "මත්ද්\u200dරව්", "වාණිජ්", "නිත්", "අත්\u200dයවශ්", "යාත්", "පුත්", "මංගල්", "අනන්",
+    "දිව්", "ශිෂ්", "ප්\u200dරතිව්", "ඉලෙක්ට්", "ශුක්", "අක්",
+}
+_STEMS = {x.replace(ZWJ, "") for x in SPLIT_STEMS}
+_LONG_STEMS = tuple(x for x in _STEMS if len(x) >= 5)  # also at a word's end: "අසාමාන්" ends in "සාමාන්"
+SPLIT_TAIL = re.compile(
+    r"(?:ය|යේ|යෙන්|යයෙන්|යක්|යකට|යකින්|යකි|ර|රය|රයේ|රයක්|රයට|රයෙන්|රී|රියක්|රියේ|රියට|රියෙන්|රියේදී)$"
+)
+_SPLIT = re.compile(r"(?<![\w\u0D80-\u0DFF\u200d])([\u0D80-\u0DFF\u200d]+\u0DCA) +(?=([\u0DBA\u0DBB][\u0D80-\u0DFF\u200d]*))")
+
+
+def _rejoin(m: re.Match) -> str:
+    left, right = m.group(1), m.group(2)
+    bare = left.replace(ZWJ, "")
+    if re.fullmatch(f"{CONSONANT}\u0DCA", left) or bare in _STEMS or bare.endswith(_LONG_STEMS) \
+            or SPLIT_TAIL.fullmatch(right):
+        return left + ZWJ  # ZWJ: it is a conjunct for sure (also word-final: "සාමාන්‍ය")
+    return m.group(0)
+
+
 def fix_zwj(s: str) -> str:
     """Google drops the zero-width joiner, so ප්‍ර / ක්‍ය render as broken 'ප්ර' / 'ක්ය' on many devices."""
     s = s.replace(ZWJ, "")
-    # NLLB sometimes splits a conjunct with a space ("ධ් රැවය" for ධ්‍රැවය). Rejoin only after consonants
-    # that practically never end a Sinhala word (not ත් / න් / ක් / ම් / ස්, which do).
+    s = re.sub(r"(?<=[ක-ෆ])\s+\u0DCA", "\u0DCA", s)  # "වික ් රන්ට්": a space before the hal sign
+    # NLLB sometimes splits a conjunct with a space ("ධ් රැවය" for ධ්‍රැවය). After these consonants
+    # practically no Sinhala word ends, so always rejoin; after the others (ත් / න් / ක් ...) see _rejoin.
     s = re.sub(r"([පධබදශගඩභඛඵෆ])\u0DCA\s+(?=[\u0DBA\u0DBB])", "\\1\u0DCA", s)
+    s = _SPLIT.sub(_rejoin, s)
     # rakaransaya (ප්‍ර): always. Not after ර (ර්ර doesn't occur; ර් + C is a repaya).
     s = re.sub(rf"((?!ර){CONSONANT})්(?=ර)", rf"\1්{ZWJ}", s)
     # yansaya (ව්‍යා, විද්‍යා): only inside a word. A word-final "ත්ය" is the copula ending
@@ -557,14 +618,100 @@ COLLOQUIAL = {
     "ඔවුන්": "එයාලා", "ඔවුන්ට": "එයාලට", "ඔවුන්ව": "එයාලව", "ඔවුන්ගේ": "එයාලගේ", "ඔවුන්ගෙන්": "එයාලගෙන්",
     "එය": "ඒක", "එයට": "ඒකට", "එයින්": "ඒකෙන්", "මෙය": "මේක", "මෙයට": "මේකට",
     "නොවේ": "නෙවෙයි", "නැත": "නෑ", "ඔව්": "ඔව්", "සමඟ": "එක්ක",
+    # forms with a suffix (audit D6: "ඔහුත් එක්ක", "ඇයත් එක්ක" were left formal)
+    "ඔහුත්": "එයත්", "ඇයත්": "එයත්", "ඔහුටත්": "එයාටත්", "ඇයටත්": "එයාටත්", "ඔහුවත්": "එයාවත්",
+    "ඇයවත්": "එයාවත්", "ඔබටත්": "ඔයාටත්", "ඔබවත්": "ඔයාවත්", "ඔවුන්ත්": "එයාලත්", "ඔවුන්ටත්": "එයාලටත්",
+    # written-only words
+    "නමුත්": "ඒත්", "එම": "ඒ", "මෙම": "මේ", "කුමක්ද": "මොකක්ද", "කුමක්": "මොකක්",
+    "සිටියා": "හිටියා", "සිටියේ": "හිටියේ", "සිටිනවා": "ඉන්නවා",
+    "කිරීමට": "කරන්න", "ගැනීමට": "ගන්න", "යාමට": "යන්න", "වීමට": "වෙන්න", "දීමට": "දෙන්න",
+    "ඒමට": "එන්න", "බැලීමට": "බලන්න", "කීමට": "කියන්න",
 }
 _COLLOQ_RE = re.compile(
     r"(?<![඀-෿‍])(" + "|".join(sorted(map(re.escape, COLLOQUIAL), key=len, reverse=True)) + r")(?![඀-෿‍])"
 )
+_W = r"(?![඀-෿‍])"  # end of a Sinhala word
+# Written verb forms -> spoken (audit D6). Applied before the word table, in this order.
+SPOKEN_PHRASES = [
+    (r"ලෙස හැඳින්වේ" + _W, "කියලා කියනවා"), (r"හැඳින්වේ" + _W, "කියනවා"),
+    (r"විය හැකි(?:යි|ය)?" + _W, "වෙන්න පුළුවන්"), (r"හැකි විය" + _W, "පුළුවන් වුණා"),
+    (r"(?:කළ|කල) යුතු(?:යි|ය)" + _W, "කරන්න ඕනේ"), (r"විය යුතු(?:යි|ය)" + _W, "වෙන්න ඕනේ"),
+    (r"දිය යුතු(?:යි|ය)" + _W, "දෙන්න ඕනේ"), (r"ගත යුතු(?:යි|ය)" + _W, "ගන්න ඕනේ"),
+    (r"යා යුතු(?:යි|ය)" + _W, "යන්න ඕනේ"), (r"යුතුය" + _W, "යුතුයි"),
+    (r"(?:සිදු ?)?කරන ලද" + _W, "කරපු"), (r"කියන ලද" + _W, "කියපු"), (r"ලියන ලද" + _W, "ලියපු"),
+    (r"හදන ලද" + _W, "හදපු"),
+    (r"(?<![඀-෿‍])විය" + _W, "වුණා"),
+    # common misspelling: හොදයි, හොදින්, හොදට -> හොඳයි, හොඳින්, හොඳට (not හොදි, the curry)
+    (r"(?<![඀-෿‍])හොද(?=යි|ින්|ට|ම|ක්|" + _W + ")", "හොඳ"),
+]
+SPOKEN_PHRASES = [(re.compile(p), r) for p, r in SPOKEN_PHRASES]
+# Kinship / endearment words used to call someone (audit D7): only when the word stands alone
+# between punctuation, e.g. "හේයි, සහෝදරයා!" -> "හේයි, අයියේ!"; "තාත්තා කොහෙද, අම්මා?" -> "..., අම්මේ?"
+_ADDR = r"(^|[,!?.]\s*|(?:ඔව්|හරි|නෑ|නැහැ|හේයි|ඒයි|අනේ),?\s+)({})(?=\s*(?:[,!?.…]|$))"
+ADDRESS = [
+    (re.compile(_ADDR.format("සහෝදරයා|සහෝදරයෝ")), "අයියේ"),
+    (re.compile(_ADDR.format("සහෝදරිය|සහෝදරියනි")), "අක්කේ"),
+    (re.compile(_ADDR.format(r"(?:මගේ )?ආදරණීය(?:යා|යිය|යනි)?")), "ඩියර්"),
+    (re.compile(r"([,!?]\s*)අම්මා(?=\s*(?:[!?.…]|$))"), "අම්මේ"),
+    (re.compile(r"([,!?]\s*)තාත්තා(?=\s*(?:[!?.…]|$))"), "තාත්තේ"),
+]
 
 
 def colloquial(s: str) -> str:
-    return _COLLOQ_RE.sub(lambda m: COLLOQUIAL[m.group(1)], s)
+    for pat, rep in SPOKEN_PHRASES:
+        s = pat.sub(rep, s)
+    s = _COLLOQ_RE.sub(lambda m: COLLOQUIAL[m.group(1)], s)
+    for pat, word in ADDRESS:
+        s = pat.sub(lambda m: m.group(1) + word, s)
+    return s
+
+
+# Short lines NLLB pads with words that were never said ("Yes." -> "ඔව්, මම දන්නවා." = "Yes, I know.",
+# "Okay." -> "හරි, මම යනවා." = "Okay, I'm leaving") or turns from a command into a statement
+# ("Go." -> "යනවා."): audit D1 / D8, ~2,500 cues in 50 films. A sentence made only of these words
+# (one, or several separated by commas: "Okay, okay.") is taken from this table and never sent to the
+# model. A value is the Sinhala, or {end punctuation: Sinhala} when "!" / "?" change the meaning.
+SHORT_LINES: dict[str, str | dict[str, str]] = {
+    "yes": "ඔව්", "yeah": "ඔව්", "yep": "ඔව්", "yup": "ඔව්", "yea": "ඔව්",
+    "no": {"": "නෑ", "!": "එපා", "?": "නැද්ද"}, "nope": "නෑ",
+    "okay": {"": "හරි", "?": "හරිද"}, "ok": {"": "හරි", "?": "හරිද"}, "all right": {"": "හරි", "?": "හරිද"},
+    "alright": {"": "හරි", "?": "හරිද"}, "right": {"": "හරි", "?": "නේද"},
+    "fine": "හරි", "good": "හොඳයි", "great": "නියමයි", "nice": "නියමයි", "cool": "නියමයි",
+    "awesome": "නියමයි", "perfect": "නියමයි", "sure": "හා", "really": {"": "ඇත්තටම", "?": "ඇත්තද"},
+    "deal": "හරි, ඩීල්", "cheers": "චියර්ස්",
+    "wait": "ඉන්න", "hang on": "පොඩ්ඩක් ඉන්න", "hold on": "පොඩ්ඩක් ඉන්න", "wait a minute": "පොඩ්ඩක් ඉන්න",
+    "wait a second": "පොඩ්ඩක් ඉන්න", "come on": "එන්න", "come": "එන්න", "come here": "මෙහාට එන්න",
+    "go": "යන්න", "get out": "එළියට යන්න", "get out of here": "මෙතනින් යන්න", "shut up": "කට වහගන්න",
+    "run": "දුවන්න", "hurry": "ඉක්මන් කරන්න", "hurry up": "ඉක්මන් කරන්න", "sit": "වාඩි වෙන්න",
+    "sit down": "වාඩි වෙන්න", "stop": "නවතින්න", "look": "බලන්න", "listen": "අහන්න",
+    "mm": "හ්ම්", "mmm": "හ්ම්", "hmm": "හ්ම්", "hm": "හ්ම්", "mm-hmm": "හ්ම්", "uh-huh": "හ්ම්", "mhm": "හ්ම්",
+    "huh": "ආ", "eh": "ආ", "ugh": "අහ්", "um": "අ", "uh": "අ", "er": "අ", "erm": "අ",
+    "oh": "ඔහ්", "ah": "ආ", "whoa": "අම්මෝ", "wow": "වාව්", "oops": "අයියෝ", "ouch": "අයියෝ", "ow": "අයියෝ",
+    "oh my god": "අනේ දෙයියනේ", "my god": "දෙයියනේ", "oh god": "අනේ දෙයියනේ", "god": {"!": "දෙයියනේ"},
+    "oh my gosh": "අනේ දෙයියනේ", "my gosh": "දෙයියනේ", "gosh": "දෙයියනේ", "jeez": "දෙයියනේ", "geez": "දෙයියනේ",
+    "shit": "ඡෑ", "damn": "ඡෑ", "damn it": "ඡෑ", "dammit": "ඡෑ",
+    "hello": "හලෝ", "hi": "හායි", "bye": "බායි", "thanks": "ස්තුතියි", "thank you": "ස්තුතියි", "sorry": "සමාවෙන්න",
+}
+
+
+def short_line(sentence: str) -> str | None:
+    """Sinhala for a sentence made only of SHORT_LINES words, keeping its end punctuation; else None."""
+    s = sentence.strip().replace("’", "'")
+    m = re.fullmatch(r"(.*?)\s*([.!?…]*)", s)
+    body, end = m.group(1), m.group(2)
+    parts = [p.strip().strip(".…").strip().lower() for p in body.split(",")]
+    if not parts or not all(parts):
+        return None
+    key = "?" if "?" in end else "!" if "!" in end else ""
+    out = []
+    for i, p in enumerate(parts):
+        v = SHORT_LINES.get(p)
+        if isinstance(v, dict):
+            v = v.get(key if i == len(parts) - 1 else "", v.get(""))
+        if v is None:
+            return None
+        out.append(v)
+    return ", ".join(out) + end
 
 
 def looks_untranslated(text: str) -> bool:
@@ -673,7 +820,9 @@ def split_proportional(s: str, weights: list[int]) -> list[str] | None:
 
 
 def translate_cues(cues: list[Cue], tr: Translator, label: str, spoken: bool = True) -> tuple[list[Cue], list[int]]:
-    def finish(raw: str) -> str:
+    def finish(src: str, raw: str) -> str:
+        if not src.lstrip().startswith(("-", "–")):  # a dash the model added (audit D12)
+            raw = re.sub(r"^\s*[-–—]+\s*", "", raw)
         s = fix_zwj(tidy(raw))
         return colloquial(s) if spoken else s
 
@@ -683,13 +832,13 @@ def translate_cues(cues: list[Cue], tr: Translator, label: str, spoken: bool = T
     # (the cue-by-cue version is the fallback when the joined one loses words or can't be split).
     texts: list[str] = [t for group in items for t in group]
     texts += [join_group([items[j][0] for j in g]) for g in groups if len(g) > 1]
-    translated = iter(tr.translate(texts, label))
+    pairs = iter(zip(texts, tr.translate(texts, label)))
 
-    si_per_cue: dict[int, list[str]] = {i: [finish(next(translated)) for _ in items[i]] for i in range(len(cues))}
+    si_per_cue: dict[int, list[str]] = {i: [finish(*next(pairs)) for _ in items[i]] for i in range(len(cues))}
     for g in groups:
         if len(g) == 1:
             continue
-        joined = finish(next(translated))
+        joined = finish(*next(pairs))
         per_cue = sum(len(si_per_cue[j][0]) for j in g)
         if len(joined) < MIN_JOINED_RATIO * per_cue:
             continue
@@ -896,6 +1045,13 @@ def convert(src: Path, dst: Path, tr: Translator, do_clean: bool, spoken: bool =
     cues = parse_srt(decode(src.read_bytes()))
     if not cues:
         raise ValueError("no subtitle cues found - is this an SRT file?")
+    # A subtitle in another language saved in the wrong encoding (an Arabic one read as cp1252:
+    # "ÇáÈÏÇíå...") turns into nonsense loops in NLLB (audit D16: Basic Instinct). Refuse it.
+    text = " ".join(" ".join(c.lines) for c in cues)
+    letters = re.findall(r"[^\W\d_]", text)
+    if letters and sum(1 for ch in letters if "a" <= ch.lower() <= "z") < 0.7 * len(letters):
+        raise ValueError("this doesn't look like an English subtitle (another language, or a wrong text "
+                         "encoding) - download an English one")
     stats = {"input": len(cues)}
     if do_clean:
         cues, stats = clean_cues(cues)
