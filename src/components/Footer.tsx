@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CATEGORIES } from "@/lib/categories";
-import { SITE_NAME, SITE_TAGLINE_SI } from "@/lib/site";
+import { CONTACT_EMAIL, SITE_NAME, SITE_TAGLINE_SI } from "@/lib/site";
 
 export default function Footer() {
   return (
@@ -28,9 +28,16 @@ export default function Footer() {
           </ul>
         </nav>
       </div>
-      <p className="border-t border-white/5 py-4 text-center text-xs text-zinc-500">
+      <div className="border-t border-white/5 py-4 text-center text-xs text-zinc-500">
+        <nav aria-label="Site information" className="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
+          <Link href="/about" className="hover:text-brand">අප ගැන / About</Link>
+          <Link href="/contact" className="hover:text-brand">අප අමතන්න / Contact</Link>
+          <Link href="/privacy" className="hover:text-brand">Privacy Policy</Link>
+          <Link href="/dmca" className="hover:text-brand">DMCA</Link>
+          <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-brand">{CONTACT_EMAIL}</a>
+        </nav>
         © {new Date().getFullYear()} {SITE_NAME}
-      </p>
+      </div>
     </footer>
   );
 }

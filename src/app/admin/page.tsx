@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, type User } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import {
+  deleteContactMessages,
   deleteSubtitle,
+  listContactMessages,
   deleteTitle,
   listSubtitles,
   loadSearchIndex,
@@ -12,6 +14,7 @@ import {
   MAX_FILE_BYTES,
   saveTitle,
   uploadSubtitles,
+  type ContactMessageItem,
   type UploadItem,
 } from "@/lib/admin-api";
 import { buildCategories, LANGUAGES } from "@/lib/categories";
@@ -137,6 +140,8 @@ function Dashboard({ user }: { user: User }) {
         Changes appear on the public site within ~10 minutes (page cache).
       </p>
 
+      <MessagesPanel />
+
       <div className="mt-6 grid gap-6 lg:grid-cols-[280px_1fr]">
         <aside className={`${card} h-fit`}>
           <button className={`${btn} w-full`} onClick={() => setSelected("")}>
@@ -176,6 +181,86 @@ function Dashboard({ user }: { user: User }) {
         </div>
       </div>
     </div>
+  );
+}
+
+const TOPIC_LABELS: Record<ContactMessageItem["topic"], string> = {
+  copyright: "Copyright / DMCA",
+  request: "Request",
+  fix: "Wrong subtitle",
+  other: "Other",
+};
+
+/** Messages sent with the public /contact form. Copyright notices are listed first. */
+function MessagesPanel() {
+  const [items, setItems] = useState<ContactMessageItem[] | null>(null);
+  const [error, setError] = useState("");
+  const [open, setOpen] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      setItems(await listContactMessages());
+      setError("");
+    } catch (err) {
+      setError(String((err as Error).message ?? err));
+    }
+  }, []);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function remove(id: string) {
+    if (!confirm("Delete this message?")) return;
+    try {
+      await deleteContactMessages([id]);
+      await load();
+    } catch (err) {
+      setError(String((err as Error).message ?? err));
+    }
+  }
+
+  const sorted = [...(items ?? [])].sort(
+    (a, b) => Number(b.topic === "copyright") - Number(a.topic === "copyright") || b.createdAt - a.createdAt,
+  );
+  const copyright = sorted.filter((m) => m.topic === "copyright").length;
+
+  return (
+    <section className={`${card} mt-6`}>
+      <button className="flex w-full items-center justify-between text-left" onClick={() => setOpen(!open)}>
+        <h2 className="text-lg font-bold text-white">
+          Contact messages ({items?.length ?? "…"})
+          {copyright > 0 && <span className="ml-2 rounded bg-red-500/20 px-2 py-0.5 text-sm text-red-300">{copyright} copyright</span>}
+        </h2>
+        <span className="text-sm text-zinc-400">{open ? "Hide" : "Show"}</span>
+      </button>
+      {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
+      {open && (
+        <ul className="mt-4 space-y-3">
+          {sorted.map((m) => (
+            <li key={m.id} className="rounded-lg border border-white/5 bg-zinc-950 p-3 text-sm">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+                <span className={m.topic === "copyright" ? "font-semibold text-red-300" : "font-semibold text-brand"}>
+                  {TOPIC_LABELS[m.topic] ?? m.topic}
+                </span>
+                <span>{new Date(m.createdAt).toLocaleString()}</span>
+                {m.name && <span>{m.name}</span>}
+                {m.email && (
+                  <a className="text-brand hover:underline" href={`mailto:${m.email}`}>
+                    {m.email}
+                  </a>
+                )}
+                <button className="ml-auto text-zinc-500 hover:text-red-400" onClick={() => remove(m.id)}>
+                  Delete
+                </button>
+              </div>
+              {m.page && <p className="mt-1 break-all text-xs text-zinc-500">{m.page}</p>}
+              <p className="mt-2 whitespace-pre-wrap text-zinc-200">{m.message}</p>
+            </li>
+          ))}
+          {items && !items.length && <li className="text-zinc-500">No messages.</li>}
+        </ul>
+      )}
+    </section>
   );
 }
 

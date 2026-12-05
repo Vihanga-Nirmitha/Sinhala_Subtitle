@@ -193,3 +193,36 @@ export async function deleteTitle(slug: string): Promise<void> {
   await updateSearchIndex((items) => items.filter((i) => i.slug !== slug));
   await refreshSite(slug);
 }
+
+// ---- Contact form messages (server API: /api/admin/contact-messages) ----
+
+export interface ContactMessageItem {
+  id: string;
+  topic: "copyright" | "request" | "fix" | "other";
+  name: string;
+  email: string;
+  page: string;
+  message: string;
+  createdAt: number;
+}
+
+async function contactApi(method: "GET" | "DELETE", body?: unknown) {
+  const token = await getAuth().currentUser?.getIdToken();
+  if (!token) throw new Error("Not signed in");
+  const res = await fetch("/api/admin/contact-messages", {
+    method,
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`);
+  return data;
+}
+
+export async function listContactMessages(): Promise<ContactMessageItem[]> {
+  return (await contactApi("GET")).items ?? [];
+}
+
+export async function deleteContactMessages(ids: string[]): Promise<void> {
+  await contactApi("DELETE", { ids });
+}

@@ -42,6 +42,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Contact form messages: written and read only by the server (Admin SDK).
+    match /contactMessages/{id} {
+      allow read, write: if false;
+    }
+
     match /admins/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow write: if false;
