@@ -14,6 +14,7 @@
 # skills need, medium effort.
 #
 # Priorities (owner's rules):
+#   quota   : when OpenSubtitles and SubDL both have 0 downloads left, the scan (a Claude session) is skipped
 #   scan    : searchfirst.txt first (site searches that found nothing), then IMDb latest releases (last ~3 months), most-rated first, unless -Criteria says otherwise;
 #             theatre-copy movies (even "HD" cam/TC) also get the original WEB/BluRay subtitle when it exists;
 #             at most -Limit downloads per run (default 20), OpenSubtitles first, then SubDL
@@ -72,6 +73,27 @@ function Write-Log([string]$msg) {
     $line = "[{0}] {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $msg
     Write-Host $line
     $line | Out-File -FilePath $RunLog -Append -Encoding utf8
+}
+
+# Downloads left today on each source. OsLeft / SdlLeft are $null when unknown (then the scan runs).
+# Neither check uses a download: OpenSubtitles has a quota call, SubDL's state is saved by subdl.mjs.
+function Get-DownloadQuota {
+    $r = [ordered]@{ OsLeft = $null; OsText = "unknown"; SdlLeft = $null; SdlText = "unknown" }
+    try {
+        $os = (& node scripts/opensubtitles.mjs quota 2>$null | Out-String) | ConvertFrom-Json
+        if ($os.ok) {
+            $r.OsLeft = [int]$os.remaining_downloads
+            $r.OsText = "$($os.remaining_downloads) left (reset in $($os.reset_time))"
+        }
+    } catch {}
+    try {
+        $sd = (& node scripts/subdl.mjs quota 2>$null | Out-String) | ConvertFrom-Json
+        if ($sd.ok -and $sd.known -and $null -ne $sd.remaining) {
+            $r.SdlLeft = [int]$sd.remaining
+            $r.SdlText = if ($sd.reset_in) { "$($sd.remaining) left (reset in $($sd.reset_in))" } else { "$($sd.remaining) left" }
+        } elseif ($sd.ok) { $r.SdlText = "not known yet" }
+    } catch {}
+    [pscustomobject]$r
 }
 
 # Runs a native command, streams its output to the console and to $logFile, returns the exit code.
@@ -254,10 +276,16 @@ try {
         # Searches on the site that found nothing -> searchfirst.txt (plain script, no Claude).
         $code = Invoke-Step (Join-Path $RunDir "search-first.log") "node" @("scripts/search-first.mjs", "export", "--site", $HostSite)
         Write-Log "search-first: exit code $code (list: $(Join-Path $Docs 'searchfirst.txt'))"
-        Write-Log "1/3 scan"
-        # The limit goes into the criteria unless they already name one ("... limit 3").
-        $scanArgs = if ($Criteria -match '\blimit\b') { $Criteria } else { "$Criteria $limitText" }
-        $null = Invoke-Skill "scan-skill" $scanArgs ""
+        $quota = Get-DownloadQuota
+        Write-Log "quota: OpenSubtitles $($quota.OsText), SubDL $($quota.SdlText)"
+        if ($quota.OsLeft -eq 0 -and $quota.SdlLeft -eq 0) {
+            Write-Log "1/3 scan: skipped, no downloads left on OpenSubtitles or SubDL (no Claude session started)"
+        } else {
+            Write-Log "1/3 scan"
+            # The limit goes into the criteria unless they already name one ("... limit 3").
+            $scanArgs = if ($Criteria -match '\blimit\b') { $Criteria } else { "$Criteria $limitText" }
+            $null = Invoke-Skill "scan-skill" $scanArgs ""
+        }
     }
 
     # --- 2. convert (default: Claude translator agent; or NLLB on Modal / this PC) --------------------
