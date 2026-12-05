@@ -9,32 +9,23 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
-    // Anyone may bump the public download counter by exactly 1 - nothing else.
-    function isDownloadIncrement() {
-      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['downloads'])
-        && request.resource.data.downloads == resource.data.downloads + 1;
-    }
+    // Public pages and downloads read through the server (Firebase Admin SDK, which bypasses these
+    // rules), so browsers get no direct access: only a signed-in admin (the /admin page) can read or write.
 
     match /titles/{slug} {
-      allow read: if true;
-      allow create, delete: if isAdmin();
-      allow update: if isAdmin() || isDownloadIncrement();
+      allow read, write: if isAdmin();
     }
 
     match /subtitles/{id} {
-      allow read: if true;
-      allow create, delete: if isAdmin();
-      allow update: if isAdmin() || isDownloadIncrement();
+      allow read, write: if isAdmin();
     }
 
     match /subtitleContents/{id} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow read, write: if isAdmin();
     }
 
     match /meta/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow read, write: if isAdmin();
     }
 
     // Searches that found nothing: written and read only by the server (Admin SDK).

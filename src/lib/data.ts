@@ -1,27 +1,18 @@
-// Server-side data access. Falls back to sample data when Firebase isn't configured.
+// Server-side data access, through the Firebase Admin SDK: browsers have no read access to
+// Firestore (see firestore.rules), so every public read and the download counter go through here.
+// Falls back to sample data when the service account key isn't set.
 import { cache } from "react";
-import {
-  collection,
-  count,
-  doc,
-  documentId,
-  getAggregateFromServer,
-  getDoc,
-  getDocs,
-  sum,
-  increment,
-  limit,
-  orderBy,
-  query,
-  updateDoc,
-  where,
-  type DocumentSnapshot,
-} from "firebase/firestore";
-import { getDb, isFirebaseConfigured } from "./firebase";
+import { AggregateField, FieldPath, type DocumentData } from "firebase-admin/firestore";
+import { adminDb, FieldValue } from "./server/admin";
 import { SAMPLE_SRT, SAMPLE_SUBTITLES, SAMPLE_TITLES } from "./sample-data";
 import type { SearchEntry, Subtitle, Title } from "./types";
 
-function toTitle(snap: DocumentSnapshot): Title {
+const isFirebaseConfigured = Boolean(process.env.FIREBASE_SERVICE_ACCOUNT_KEY?.trim());
+
+/** What toTitle / toSubtitle need from a Firestore document. */
+type Snap = { id: string; data(): DocumentData | undefined };
+
+function toTitle(snap: Snap): Title {
   const d = snap.data() ?? {};
   return {
     slug: snap.id,
@@ -46,7 +37,7 @@ function toTitle(snap: DocumentSnapshot): Title {
   };
 }
 
-function toSubtitle(snap: DocumentSnapshot): Subtitle {
+function toSubtitle(snap: Snap): Subtitle {
   const d = snap.data() ?? {};
   return {
     id: snap.id,
@@ -85,10 +76,10 @@ export async function getDownloadTotals(): Promise<DownloadTotals | null> {
     return { totalDownloads: SAMPLE_SUBTITLES.reduce((n, s) => n + (s.downloads ?? 0), 0), subtitles: SAMPLE_SUBTITLES.length };
   }
   return safe("download totals", async () => {
-    const snap = await getAggregateFromServer(collection(getDb(), "subtitles"), {
-      totalDownloads: sum("downloads"),
-      subtitles: count(),
-    });
+    const snap = await adminDb()
+      .collection("subtitles")
+      .aggregate({ totalDownloads: AggregateField.sum("downloads"), subtitles: AggregateField.count() })
+      .get();
     const d = snap.data();
     return { totalDownloads: d.totalDownloads ?? 0, subtitles: d.subtitles };
   }, null);
@@ -100,8 +91,8 @@ const byDownloads = (a: Title, b: Title) => b.downloads - a.downloads;
 export const getLatestTitles = cache(async (n = 12): Promise<Title[]> => {
   if (!isFirebaseConfigured) return SAMPLE_TITLES.filter((t) => !t.adult).sort(byUpdated).slice(0, n);
   return safe("latest", async () => {
-    const q = query(collection(getDb(), "titles"), where("adult", "==", false), orderBy("updatedAt", "desc"), limit(n));
-    return (await getDocs(q)).docs.map(toTitle);
+    const q = adminDb().collection("titles").where("adult", "==", false).orderBy("updatedAt", "desc").limit(n);
+    return (await q.get()).docs.map(toTitle);
   }, []);
 });
 
@@ -115,8 +106,8 @@ const POPULAR_SCAN = 150;
 export const getPopularTitles = cache(async (n = 12): Promise<Title[]> => {
   if (!isFirebaseConfigured) return SAMPLE_TITLES.filter((t) => !t.adult).sort(byDownloads).slice(0, n);
   return safe("popular", async () => {
-    const db = getDb();
-    const subs = await getDocs(query(collection(db, "subtitles"), orderBy("downloads", "desc"), limit(POPULAR_SCAN)));
+    const db = adminDb();
+    const subs = await db.collection("subtitles").orderBy("downloads", "desc").limit(POPULAR_SCAN).get();
     const totals = new Map<string, number>();
     for (const d of subs.docs) {
       const { titleSlug, downloads } = d.data();
@@ -125,7 +116,7 @@ export const getPopularTitles = cache(async (n = 12): Promise<Title[]> => {
     // Firestore "in" takes at most 30 ids; extra candidates make up for adult titles filtered out.
     const top = [...totals].sort((a, b) => b[1] - a[1]).slice(0, 30);
     if (!top.length) return [];
-    const snap = await getDocs(query(collection(db, "titles"), where(documentId(), "in", top.map(([slug]) => slug))));
+    const snap = await db.collection("titles").where(FieldPath.documentId(), "in", top.map(([slug]) => slug)).get();
     const bySlug = new Map(snap.docs.map((d) => [d.id, toTitle(d)]));
     return top
       .map(([slug, total]) => bySlug.get(slug) && { ...bySlug.get(slug)!, downloads: total })
@@ -141,21 +132,20 @@ export const getTitlesByCategory = cache(async (category: string, n = 60): Promi
     return SAMPLE_TITLES.filter((t) => t.categories.includes(category) && keep(t)).sort(byUpdated).slice(0, n);
   }
   return safe(`category:${category}`, async () => {
-    const q = query(
-      collection(getDb(), "titles"),
-      where("categories", "array-contains", category),
-      orderBy("updatedAt", "desc"),
-      limit(n),
-    );
-    return (await getDocs(q)).docs.map(toTitle).filter(keep);
+    const q = adminDb()
+      .collection("titles")
+      .where("categories", "array-contains", category)
+      .orderBy("updatedAt", "desc")
+      .limit(n);
+    return (await q.get()).docs.map(toTitle).filter(keep);
   }, []);
 });
 
 export const getTitle = cache(async (slug: string): Promise<Title | null> => {
   if (!isFirebaseConfigured) return SAMPLE_TITLES.find((t) => t.slug === slug) ?? null;
   return safe(`title:${slug}`, async () => {
-    const snap = await getDoc(doc(getDb(), "titles", slug));
-    return snap.exists() ? toTitle(snap) : null;
+    const snap = await adminDb().doc(`titles/${slug}`).get();
+    return snap.exists ? toTitle(snap) : null;
   }, null);
 });
 
@@ -168,8 +158,8 @@ function sortSubtitles(list: Subtitle[]): Subtitle[] {
 export const getSubtitles = cache(async (slug: string): Promise<Subtitle[]> => {
   if (!isFirebaseConfigured) return sortSubtitles(SAMPLE_SUBTITLES.filter((s) => s.titleSlug === slug));
   return safe(`subtitles:${slug}`, async () => {
-    const q = query(collection(getDb(), "subtitles"), where("titleSlug", "==", slug));
-    return sortSubtitles((await getDocs(q)).docs.map(toSubtitle));
+    const q = adminDb().collection("subtitles").where("titleSlug", "==", slug);
+    return sortSubtitles((await q.get()).docs.map(toSubtitle));
   }, []);
 });
 
@@ -181,7 +171,7 @@ export const getSearchIndex = cache(async (): Promise<SearchEntry[]> => {
     }));
   }
   return safe("searchIndex", async () => {
-    const snap = await getDoc(doc(getDb(), "meta", "searchIndex"));
+    const snap = await adminDb().doc("meta/searchIndex").get();
     return (snap.data()?.items as SearchEntry[] | undefined) ?? [];
   }, []);
 });
@@ -194,16 +184,16 @@ export async function getSubtitleFileForDownload(
     const meta = SAMPLE_SUBTITLES.find((s) => s.id === id);
     return meta ? { meta, content: SAMPLE_SRT } : null;
   }
-  const db = getDb();
+  const db = adminDb();
   const [metaSnap, contentSnap] = await Promise.all([
-    getDoc(doc(db, "subtitles", id)),
-    getDoc(doc(db, "subtitleContents", id)),
+    db.doc(`subtitles/${id}`).get(),
+    db.doc(`subtitleContents/${id}`).get(),
   ]);
-  if (!metaSnap.exists() || !contentSnap.exists()) return null;
+  if (!metaSnap.exists || !contentSnap.exists) return null;
   const meta = toSubtitle(metaSnap);
 
   // Only the file's own counter: titles' totals are added up from these when needed (getPopularTitles).
-  await updateDoc(doc(db, "subtitles", id), { downloads: increment(1) }).catch((err) =>
+  await db.doc(`subtitles/${id}`).update({ downloads: FieldValue.increment(1) }).catch((err) =>
     console.error("[data] download counter failed:", err),
   );
   return { meta, content: String(contentSnap.data()?.content ?? "") };
