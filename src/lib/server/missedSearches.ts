@@ -18,16 +18,23 @@ export function normalizeSearch(text: string): string {
 export const missedSearchId = (normalized: string) => createHash("sha1").update(normalized).digest("hex").slice(0, 24);
 
 
+/** True when a search text looks like a real title request (the ones logMissedSearch keeps). */
+export function isRequestableSearch(raw: string): boolean {
+  const text = raw.trim().replace(/\s+/g, " ");
+  if (text.length < 2 || text.length > 60) return false;
+  if (/https?:|www\.|\.(com|net|org|lk)\b|[<>{}]/i.test(text)) return false;
+  const normalized = normalizeSearch(text);
+  return normalized.length >= 2 && /\p{L}/u.test(normalized);
+}
+
 /** Saves (or counts again) a search that returned no results. Never throws. */
 export async function logMissedSearch(raw: string, userAgent: string) {
   try {
     if (!process.env.FIREBASE_SERVICE_ACCOUNT_KEY) return;
     if (isBot(userAgent)) return;
+    if (!isRequestableSearch(raw)) return;
     const text = raw.trim().replace(/\s+/g, " ");
-    if (text.length < 2 || text.length > 60) return;
-    if (/https?:|www\.|\.(com|net|org|lk)\b|[<>{}]/i.test(text)) return;
     const normalized = normalizeSearch(text);
-    if (normalized.length < 2 || !/\p{L}/u.test(normalized)) return;
 
     const now = Date.now();
     const ref = adminDb().collection("missedSearches").doc(missedSearchId(normalized));

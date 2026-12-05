@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { after } from "next/server";
 import { TitleGrid } from "@/components/TitleCard";
 import { getSearchIndex } from "@/lib/data";
-import { logMissedSearch } from "@/lib/server/missedSearches";
+import { isRequestableSearch, logMissedSearch } from "@/lib/server/missedSearches";
 import type { Title } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -67,7 +67,23 @@ export default async function SearchPage({ searchParams }: Props) {
         {results.length ? (
           <TitleGrid titles={results} />
         ) : (
-          term && <p className="py-16 text-center text-zinc-400">කිසිවක් හමු නොවීය. / Nothing found.</p>
+          term && (
+            <div className="py-16 text-center">
+              <p className="text-zinc-400">කිසිවක් හමු නොවීය. / Nothing found.</p>
+              {isRequestableSearch(q) && (
+                <div className="mx-auto mt-6 max-w-xl rounded-lg border border-brand/30 bg-brand/5 px-5 py-4 text-sm leading-relaxed text-zinc-200">
+                  <p>
+                    &ldquo;{q.trim()}&rdquo; සඳහා ඔබගේ ඉල්ලීම පරිපාලකට දැනුම් දී ඇත. චිත්‍රපටය දැනටමත් නිකුත් වී
+                    ඇත්නම්, සාමාන්‍යයෙන් දිනයක් ඇතුළත සිංහල උපසිරැසි මෙහි ලබා ගත හැකි වනු ඇත.
+                  </p>
+                  <p className="mt-2 text-zinc-400">
+                    Your request for &ldquo;{q.trim()}&rdquo; has been sent to the admin. If it&rsquo;s already
+                    released, its Sinhala subtitle will usually be available here within a day. Check back soon!
+                  </p>
+                </div>
+              )}
+            </div>
+          )
         )}
       </div>
     </>
