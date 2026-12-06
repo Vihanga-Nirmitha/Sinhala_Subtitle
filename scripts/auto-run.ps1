@@ -265,6 +265,10 @@ try {
         "{0},{1},{2}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $stats.totalDownloads, $stats.subtitles |
             Out-File -FilePath $countsFile -Append -Encoding utf8
         Write-Log "downloads: $($stats.totalDownloads) total across $($stats.subtitles) subtitles (saved to $countsFile)"
+        # Same data as a script for index.html in that folder: a page opened from disk may load a .js file but not read a .csv.
+        # ReadAllText, not Get-Content: PowerShell 5.1 would put Get-Content's file properties into the JSON.
+        $csvJson = ConvertTo-Json -InputObject ([System.IO.File]::ReadAllText($countsFile))
+        "window.DOWNLOAD_COUNTS_CSV = $csvJson;" | Out-File -FilePath (Join-Path $Docs "download-counts.js") -Encoding utf8
     } catch {
         Write-Log "downloads: could not read $HostSite/api/stats/downloads ($($_.Exception.Message)); the next run tries again"
     } }
