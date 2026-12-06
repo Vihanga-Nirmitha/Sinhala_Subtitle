@@ -58,6 +58,10 @@ function saveQuota(res) {
   const retry = Number(h("retry-after"));
   if (!reset && Number.isFinite(retry) && retry > 0) reset = new Date(Date.now() + retry * 1000).toISOString();
   if (!Number.isFinite(limit) && !Number.isFinite(remaining) && !reset) return null;
+  // A successful download sometimes carries "limit: 0, remaining: 0" and no reset time, while the
+  // account still has downloads left (2026-12-06: 49 left on the SubDL site). Don't save that, or the
+  // quota would read 0 forever; only a 429 or a real limit counts.
+  if (res.ok && limit === 0) return null;
   const q = {
     limit: Number.isFinite(limit) ? limit : null,
     remaining: Number.isFinite(remaining) ? remaining : (res.status === 429 ? 0 : null),

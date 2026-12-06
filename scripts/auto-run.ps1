@@ -3,7 +3,7 @@
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\PC\Desktop\subs\scripts\auto-run.ps1
 #   ... -Criteria "2025 korean series"     scan something specific (default: latest releases)
-#   ... -Limit 3                           downloads per run (default 20; 0 = the whole free allowance)
+#   ... -Limit 3                           downloads per run (default 10; 0 = the whole free allowance)
 #   ... -Engine modal | nllb               convert with NLLB instead of the Claude translator agent
 #   ... -SkipScan / -SkipConvert / -SkipUpload
 #
@@ -17,8 +17,8 @@
 #   quota   : when OpenSubtitles and SubDL both have 0 downloads left, the scan (a Claude session) is skipped
 #   scan    : searchfirst.txt first (site searches that found nothing), then IMDb latest releases (last ~3 months), most-rated first, unless -Criteria says otherwise;
 #             theatre-copy movies (even "HD" cam/TC) also get the original WEB/BluRay subtitle when it exists;
-#             at most -Limit downloads per run (default 20), OpenSubtitles first, then SubDL
-#   convert : Claude "translator" agent (Haiku, inside the Claude plan) by default (-Engine claude);
+#             at most -Limit downloads per run (default 10), OpenSubtitles first, then SubDL
+#   convert : Claude "translator" agent (Sonnet 5.5, inside the Claude plan) by default (-Engine claude);
 #             -Engine modal = NLLB on a Modal cloud T4 GPU (-ModalGpu) with this PC's NLLB as fallback,
 #             -Engine nllb (or -LocalOnly) = this PC's NLLB only. Never Google Translate.
 #   upload  : hosted site first, local dev server (http://localhost:3000) only as fallback
@@ -36,7 +36,7 @@ param(
     [string]$LocalSite = "http://localhost:3000",
     [string]$NllbModel = "D:\nllb\nllb-1.3B-int8",
     [string]$ModalGpu = "T4",          # GPU for the Modal engine ("" = Modal CPU machines)
-    [int]$Limit = 20,                  # max subtitle downloads per run (each movie / episode = 1); 0 = no limit
+    [int]$Limit = 10,                  # max subtitle downloads per run (each movie / episode = 1); 0 = no limit
     [ValidateSet("claude", "modal", "nllb")]
     [string]$Engine = "claude",        # claude = translator agent; modal = NLLB on Modal (+ local fallback); nllb = this PC
     [switch]$SkipScan,
