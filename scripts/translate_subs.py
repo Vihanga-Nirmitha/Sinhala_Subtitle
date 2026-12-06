@@ -141,7 +141,10 @@ AD = re.compile(
         r"opensubtitles", r"subscene", r"yify", r"yts\.", r"addic7ed", r"podnapisi", r"subdl", r"subtitlecat",
         r"www\.", r"https?:", r"\.(com|org|net|io|tv)\b",
         r"subtitles? (by|from|created|downloaded|ripped|synced|edited)", r"sync(ed|hronized)? (and|&) correct",
-        r"synced by", r"sync by", r"resync", r"corrected by", r"ripped by", r"encoded by", r"translated by",
+        r"synced by", r"sync by", r"resync", r"corrected by", r"sync(ed|hronized)? (corrections?|fix)",
+        r"corrections? by", r"(re-?)?timed by", r"timing by",
+        r"episode (title|name)\s*:", r"aired on\s*:", r"original air ?date",  # on-screen episode cards
+        r"\bplaying\s*(\.\.\.|…)\s*$",  # '"Que Sera, Sera" playing...' song notes r"ripped by", r"encoded by", r"translated by",
         r"captioning", r"captions? by", r"advertise your product", r"support us and become vip",
         r"remove all ads", r"@\w{3,}",
     ]),
@@ -155,6 +158,8 @@ def clean_line(line: str) -> str:
     s = re.sub(r"\b[0-9C]X(?:BET)?\b", "", s)  # betting-site watermark burnt into theatre-copy OCR ("1XBET")
     s = re.sub(r"\[[^\]]*\]", "", s)  # [music]
     s = re.sub(r"\([A-Z0-9 ,.'!?-]+\)", "", s)  # (LAUGHS)
+    s = re.sub(r"\(\s*[A-Z][A-Z0-9 ,.'!?-]+$", "", s)  # "(ROCK MUSIC PLAYING" split over two lines
+    s = re.sub(r"^\s*[A-Z][A-Z0-9 ,.'!?-]+\)", "", s)  # ... and its closing "LOUDLY)"
     s = re.sub(r"^\s*(-?)\s*[A-Z][A-Z0-9 .'&-]{1,30}:\s*", lambda m: "- " if m.group(1) else "", s)  # JOHN:
     s = re.sub(r"^\s*:\s*", "", s)  # ": text" left over from a "[Name]: text" label
     if re.fullmatch(r"\s*\(.*\)\s*", s):
@@ -183,7 +188,8 @@ def clean_cues(cues: list[Cue]) -> tuple[list[Cue], dict]:
     stats = {"input": len(cues), "ads": 0, "empty": 0}
     out: list[Cue] = []
     for c in cues:
-        if AD.search(" ".join(c.lines)):
+        # Tags stripped first: "<font>Sync corrections</font> by <font>name</font>" must still match.
+        if AD.search(re.sub(r"<[^>]+>|\{[^}]*\}", "", " ".join(c.lines))):
             stats["ads"] += 1
             continue
         joined = "\n".join(split_speakers(l) for l in c.lines)
