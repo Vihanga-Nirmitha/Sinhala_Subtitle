@@ -60,7 +60,7 @@ const norm = (s) =>
 // Words people add to a search that aren't part of the title.
 const NOISE = new Set(
   ("sinhala sinhalen subtitle subtitles sub subs film films movie movies tv series season episode ep " +
-    "full hd download new latest english hindi tamil telugu malayalam korean japanese chinese spanish " +
+    "full hd download new latest english hindi tamil telugu malayalam kannada korean japanese chinese spanish " +
     "kdrama drama anime part").split(" "),
 );
 

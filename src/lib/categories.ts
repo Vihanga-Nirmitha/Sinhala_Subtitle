@@ -15,6 +15,7 @@ export const CATEGORIES: Category[] = [
   { slug: "tamil", label: "Tamil", labelSi: "දෙමළ", group: "language" },
   { slug: "telugu", label: "Telugu", labelSi: "තෙළිඟු", group: "language" },
   { slug: "malayalam", label: "Malayalam", labelSi: "මලයාලම්", group: "language" },
+  { slug: "kannada", label: "Kannada", labelSi: "කන්නඩ", group: "language" },
   { slug: "korean", label: "Korean", labelSi: "කොරියානු", group: "language" },
   { slug: "japanese", label: "Japanese", labelSi: "ජපන්", group: "language" },
   { slug: "chinese", label: "Chinese", labelSi: "චීන", group: "language" },
