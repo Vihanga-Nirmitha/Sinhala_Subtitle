@@ -20,6 +20,8 @@ export const CATEGORIES: Category[] = [
   { slug: "japanese", label: "Japanese", labelSi: "ජපන්", group: "language" },
   { slug: "chinese", label: "Chinese", labelSi: "චීන", group: "language" },
   { slug: "spanish", label: "Spanish", labelSi: "ස්පාඤ්ඤ", group: "language" },
+  // Any language without its own category above (French, Thai, Turkish...).
+  { slug: "other", label: "Other", labelSi: "වෙනත්", group: "language" },
   { slug: "anime", label: "Anime", labelSi: "ඇනිමේ", group: "special" },
   { slug: "adult", label: "18+", labelSi: "වැඩිහිටියන්ට", group: "special" },
 ];
