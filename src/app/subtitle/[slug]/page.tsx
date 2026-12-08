@@ -5,7 +5,7 @@ import AgeGate from "@/components/AgeGate";
 import SubtitleRow from "@/components/SubtitleRow";
 import JsonLd from "@/components/JsonLd";
 import Poster from "@/components/Poster";
-import { getCategory, typeCategory } from "@/lib/categories";
+import { getCategory, kindLabel, typeCategory } from "@/lib/categories";
 import { getSubtitles, getTitle } from "@/lib/data";
 import { episodeSlug, pad2 } from "@/lib/format";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -31,10 +31,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getTitle(slug);
   if (!t) return { title: "Not found", robots: { index: false } };
   const name = displayName(t);
-  const title = `${name} Sinhala Subtitles | සිංහල උපසිරැසි`;
-  const description = `${name} ${t.type === "tv" ? "TV series" : "movie"} සඳහා සිංහල උපසිරැසි නොමිලේ බාගත කරන්න. ${t.description}`.slice(0, 160);
+  const kind = kindLabel(t);
+  // Matches how people search: "<name> <language> movie sinhala sub".
+  const title = `${name} ${kind} Sinhala Sub | සිංහල උපසිරැසි`;
+  const description = `${name} ${kind.toLowerCase()} Sinhala sub free download.${t.titleSi ? ` ${t.titleSi}` : ""} සිංහල උපසිරැසි නොමිලේ බාගත කරන්න. ${t.description}`.slice(0, 160);
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: `/subtitle/${t.slug}` },
     openGraph: {
@@ -125,7 +127,7 @@ export default async function TitlePage({ params }: Props) {
         <div>
           <h1 className="text-3xl font-extrabold text-white sm:text-4xl">
             {name}
-            <span className="mt-1 block text-lg font-semibold text-brand">සිංහල උපසිරැසි</span>
+            <span className="mt-1 block text-lg font-semibold text-brand">{kindLabel(title)} Sinhala Sub · සිංහල උපසිරැසි</span>
           </h1>
           {title.titleSi && <p className="mt-1 text-zinc-300">{title.titleSi}</p>}
 

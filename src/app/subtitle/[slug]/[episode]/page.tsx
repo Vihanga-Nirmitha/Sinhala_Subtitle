@@ -5,7 +5,7 @@ import AgeGate from "@/components/AgeGate";
 import JsonLd from "@/components/JsonLd";
 import Poster from "@/components/Poster";
 import SubtitleRow from "@/components/SubtitleRow";
-import { getCategory, typeCategory } from "@/lib/categories";
+import { getCategory, kindLabel, typeCategory } from "@/lib/categories";
 import { getSubtitles, getTitle } from "@/lib/data";
 import { episodeCode, episodeSlug, parseEpisodeSlug } from "@/lib/format";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -55,11 +55,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!data) return { title: "Not found", robots: { index: false } };
   const { title: t, ep } = data;
   const name = `${t.title} ${ep.code}`;
-  const pageTitle = `${name} Sinhala Subtitles | සිංහල උපසිරැසි`;
-  const description = `${t.title} Season ${ep.season} Episode ${ep.episode} (${ep.code}) සඳහා සිංහල උපසිරැසි නොමිලේ බාගත කරන්න. ${t.description}`.slice(0, 160);
+  const pageTitle = `${name} Sinhala Sub | ${kindLabel(t)} සිංහල උපසිරැසි`;
+  const description = `${t.title} Season ${ep.season} Episode ${ep.episode} (${ep.code}) Sinhala sub free download. සිංහල උපසිරැසි නොමිලේ බාගත කරන්න. ${t.description}`.slice(0, 160);
   const url = `/subtitle/${t.slug}/${ep.slug}`;
   return {
-    title: pageTitle,
+    title: { absolute: pageTitle },
     description,
     alternates: { canonical: url },
     openGraph: { title: pageTitle, description, type: "video.episode", url, images: t.poster ? [{ url: t.poster }] : undefined },
@@ -99,7 +99,7 @@ export default async function EpisodePage({ params }: Props) {
           <h1 className="text-3xl font-extrabold text-white sm:text-4xl">
             {title.title} {ep.code}
             <span className="mt-1 block text-lg font-semibold text-brand">
-              සිංහල උපසිරැසි - Season {ep.season} Episode {ep.episode} (කථාංගය {ep.episode})
+              Sinhala Sub · සිංහල උපසිරැසි - Season {ep.season} Episode {ep.episode} (කථාංගය {ep.episode})
             </span>
           </h1>
           <p className="mt-2 text-sm text-zinc-400">

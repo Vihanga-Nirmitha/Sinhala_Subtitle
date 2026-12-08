@@ -47,3 +47,10 @@ export function buildCategories(input: {
   if (input.adult) cats.push("adult");
   return Array.from(new Set(cats.filter(Boolean)));
 }
+
+/** "Malayalam Movie", "Korean TV Series"; just "Movie" / "TV Series" when the language is unknown or "other". */
+export function kindLabel(t: { type: TitleType; language: string }): string {
+  const lang = t.language && t.language !== "other" ? getCategory(t.language)?.label : undefined;
+  const kind = t.type === "tv" ? "TV Series" : "Movie";
+  return lang ? `${lang} ${kind}` : kind;
+}
