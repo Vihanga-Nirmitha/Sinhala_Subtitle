@@ -20,6 +20,7 @@
 import { cpSync, existsSync, mkdirSync, openAsBlob, readdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, copyFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
+import { fetchDetails, mergeDetails } from "./title-details.mjs";
 
 const SUB_EXT = /\.(srt|vtt|ass|ssa|sub|txt)$/i;
 const IMG_EXT = /\.(jpe?g|png|webp)$/i;
@@ -95,6 +96,18 @@ async function postTitle(meta) {
   });
 }
 
+/** meta with director / cast / released / episodeInfo filled in; the same object when nothing new. */
+async function withDetails(meta) {
+  if (!meta?.imdbId) return meta;
+  try {
+    const next = mergeDetails(meta, await fetchDetails(meta.imdbId, meta.type));
+    return JSON.stringify(next) === JSON.stringify(meta) ? meta : next;
+  } catch (err) {
+    log(`  ! details lookup failed: ${err?.message ?? err}`);
+    return meta;
+  }
+}
+
 async function postPoster(slug, imagePath) {
   let quality = 85;
   let buf;
@@ -123,7 +136,7 @@ async function postSub(slug, path, name, meta) {
 async function processNew(name, src, dest) {
   const r = { folder: name, mode: "new", status: "failed", slug: null, poster: null, subs: { created: [], skipped: [], failed: [] }, notes: [] };
   const metaPath = join(src, "film.json");
-  const meta = readJson(metaPath);
+  let meta = readJson(metaPath);
   if (!meta?.title) {
     r.status = "needs-metadata";
     r.notes.push("film.json missing or has no \"title\"");
@@ -134,6 +147,13 @@ async function processNew(name, src, dest) {
   const subs = files(join(src, "subs"), SUB_EXT);
   log(`  create title "${meta.title}"${meta.year ? ` (${meta.year})` : ""}, poster: ${image ?? "none"}, subtitles: ${subs.length}`);
   if (DRY) return { ...r, status: "dry-run", slug: meta.slug ?? null, poster: image ?? null, subs: { ...r.subs, created: subs } };
+
+  // Director, cast, release date, episode names for the page (best effort; never blocks the upload).
+  const details = await withDetails(meta);
+  if (details !== meta) {
+    meta = details;
+    writeFileSync(metaPath, JSON.stringify(meta, null, 2) + "\n", "utf8");
+  }
 
   const t = await postTitle(meta);
   if (t.status !== 200 && t.status !== 201) {
@@ -224,7 +244,20 @@ async function processExisting(name, src, dest) {
     }
   }
 
-  const meta = { ...oldMeta, ...newMeta };
+  let meta = { ...oldMeta, ...newMeta };
+  // New episodes of a series: refresh the episode names / air dates shown on the episode pages.
+  let detailsChanged = false;
+  if (meta.type === "tv" && fresh.length) {
+    const next = await withDetails(meta);
+    if (next !== meta) {
+      const t = await postTitle({ ...next, slug: r.slug });
+      if (t.status === 200 || t.status === 201) {
+        meta = next;
+        detailsChanged = true;
+        log("  ✓ episode names / details refreshed");
+      } else r.notes.push(`details refresh: ${t.status} ${t.body.error ?? ""} (subtitles still uploaded)`);
+    }
+  }
   mkdirSync(join(dest, "subs"), { recursive: true });
   for (const f of fresh) {
     const s = await postSub(r.slug, join(src, "subs", f), f, meta);
@@ -244,6 +277,7 @@ async function processExisting(name, src, dest) {
     return r;
   }
   // Keep the latest image / film.json in old\ too.
+  if (detailsChanged && !otherRoot.includes("film.json")) writeFileSync(join(dest, "film.json"), JSON.stringify({ ...meta, slug: r.slug }, null, 2) + "\n", "utf8");
   for (const f of otherRoot) {
     if (f === "film.json") writeFileSync(join(dest, f), JSON.stringify({ ...meta, slug: r.slug }, null, 2) + "\n", "utf8");
     else copyFileSync(join(src, f), join(dest, f));

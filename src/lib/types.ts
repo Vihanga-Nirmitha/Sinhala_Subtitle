@@ -20,10 +20,22 @@ export interface Title {
   imdbId?: string;
   imdbRating?: number;
   runtime?: string;
+  /** Director(s) and main cast, in billing order (from Wikidata / TVmaze) */
+  director?: string[];
+  cast?: string[];
+  /** First release / premiere date, "YYYY-MM-DD" */
+  released?: string;
+  /** TV: episode names and air dates, "s01e03" -> { n: name, d: "YYYY-MM-DD" } */
+  episodeInfo?: Record<string, EpisodeInfo>;
   downloads: number;
   subtitleCount: number;
   createdAt: number;
   updatedAt: number;
+}
+
+export interface EpisodeInfo {
+  n?: string;
+  d?: string;
 }
 
 export interface Subtitle {

@@ -7,9 +7,11 @@ import JsonLd from "@/components/JsonLd";
 import Poster from "@/components/Poster";
 import { getCategory, kindLabel, typeCategory } from "@/lib/categories";
 import { getSubtitles, getTitle } from "@/lib/data";
-import { episodeSlug, pad2 } from "@/lib/format";
+import { episodeSlug, formatDate, pad2 } from "@/lib/format";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import type { Subtitle, Title } from "@/lib/types";
+import { isoDuration, siDate, titleSummary, versionKinds } from "@/lib/title-text";
+import HowToUse from "@/components/HowToUse";
 
 // No timed refresh: rebuilt only when an upload or admin edit changes this page (revalidatePath),
 // so visitors see new uploads on their next page load without repeated Firestore reads.
@@ -33,8 +35,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const name = displayName(t);
   const kind = kindLabel(t);
   // Matches how people search: "<name> <language> movie sinhala sub".
-  const title = `${name} ${kind} Sinhala Sub | සිංහල උපසිරැසි`;
-  const description = `${name} ${kind.toLowerCase()} Sinhala sub free download.${t.titleSi ? ` ${t.titleSi}` : ""} සිංහල උපසිරැසි නොමිලේ බාගත කරන්න. ${t.description}`.slice(0, 160);
+  const title = `${name} ${kind} Sinhala Sub | Sinhala Subtitles${t.titleSi ? ` ${t.titleSi}` : ""} සිංහල උපසිරැසි`;
+  const description = `${name} ${kind.toLowerCase()} Sinhala sub (Sinhala subtitles) free download.${t.titleSi ? ` ${t.titleSi}` : ""} සිංහල උපසිරැසි නොමිලේ බාගත කරන්න. ${t.description}`.slice(0, 160);
   return {
     title: { absolute: title },
     description,
@@ -85,7 +87,14 @@ function SubtitleList({ title, subs }: { title: Title; subs: Subtitle[] }) {
           <ul className="divide-y divide-white/5 border-t border-white/5">
             {list.map((s) => {
               const ep = episodeSlug(s.season, s.episode);
-              return <SubtitleRow key={s.id} sub={s} episodeHref={ep ? `/subtitle/${title.slug}/${ep}` : undefined} />;
+              return (
+                <SubtitleRow
+                  key={s.id}
+                  sub={s}
+                  episodeHref={ep ? `/subtitle/${title.slug}/${ep}` : undefined}
+                  episodeName={ep ? title.episodeInfo?.[ep]?.n : undefined}
+                />
+              );
             })}
           </ul>
         </details>
@@ -102,6 +111,18 @@ export default async function TitlePage({ params }: Props) {
   const name = displayName(title);
   const lang = getCategory(title.language);
   const typeCat = getCategory(typeCategory(title.type))!;
+  const kinds = versionKinds(subs);
+  const episodeCount = new Set(subs.filter((s) => s.episode != null).map((s) => `${s.season}-${s.episode}`)).size;
+  const lastUpload = subs.reduce((m, s) => Math.max(m, s.createdAt), 0);
+  const details: [string, string][] = [
+    ...(title.director?.length ? [["අධ්‍යක්ෂණය", title.director.join(", ")] as [string, string]] : []),
+    ...(title.cast?.length ? [["රංගනය", title.cast.join(", ")] as [string, string]] : []),
+    ...(title.released ? [[title.type === "tv" ? "මුල් විකාශය" : "නිකුත් දිනය", siDate(title.released)] as [string, string]] : []),
+    ...(title.runtime ? [["ධාවන කාලය", title.runtime] as [string, string]] : []),
+    ["උපසිරැසි", subs.length ? (title.type === "tv" ? `කථාංග ${episodeCount} · ගොනු ${subs.length}` : `ගොනු ${subs.length}`) : "ඉක්මනින්"],
+    ...(kinds.length ? [["ගැලපෙන පිටපත්", kinds.join(", ")] as [string, string]] : []),
+    ...(lastUpload ? [["අවසන් යාවත්කාලීනය", formatDate(lastUpload)] as [string, string]] : []),
+  ];
 
   const content = (
     <article>
@@ -127,7 +148,7 @@ export default async function TitlePage({ params }: Props) {
         <div>
           <h1 className="text-3xl font-extrabold text-white sm:text-4xl">
             {name}
-            <span className="mt-1 block text-lg font-semibold text-brand">{kindLabel(title)} Sinhala Sub · සිංහල උපසිරැසි</span>
+            <span className="mt-1 block text-lg font-semibold text-brand">{kindLabel(title)} Sinhala Sub · Sinhala Subtitles Download · සිංහල උපසිරැසි</span>
           </h1>
           {title.titleSi && <p className="mt-1 text-zinc-300">{title.titleSi}</p>}
 
@@ -148,6 +169,15 @@ export default async function TitlePage({ params }: Props) {
             {title.adult && <li className="rounded-full bg-red-600 px-3 py-1 font-bold text-white">18+</li>}
           </ul>
 
+          <dl className="mt-5 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
+            {details.map(([k, v]) => (
+              <div key={k} className="contents">
+                <dt className="text-zinc-400">{k}</dt>
+                <dd className="text-zinc-100">{v}</dd>
+              </div>
+            ))}
+          </dl>
+
           <section className="mt-6">
             <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-zinc-400">කතාව</h2>
             <p className="whitespace-pre-line leading-8 text-zinc-200">{title.description || "විස්තරයක් නැත."}</p>
@@ -162,6 +192,13 @@ export default async function TitlePage({ params }: Props) {
               උපසිරැසි නොගැලපේ නම්, ඔබේ වීඩියෝවේ release නමට ගැලපෙන ගොනුව තෝරන්න.
             </p>
           </section>
+
+          <section className="mt-8" aria-labelledby="about-heading">
+            <h2 id="about-heading" className="mb-2 text-lg font-bold text-white">{name} Sinhala Sub ගැන</h2>
+            <p className="leading-8 text-zinc-300">{titleSummary(title, subs, name)}</p>
+          </section>
+
+          {subs.length > 0 && <HowToUse name={name} />}
         </div>
       </div>
     </article>
@@ -177,6 +214,10 @@ export default async function TitlePage({ params }: Props) {
           ...(title.year ? { dateCreated: String(title.year) } : {}),
           ...(title.poster ? { image: title.poster.startsWith("/") ? `${SITE_URL}${title.poster}` : title.poster } : {}),
           description: title.description,
+          ...(title.director?.length ? { director: title.director.map((n) => ({ "@type": "Person", name: n })) } : {}),
+          ...(title.cast?.length ? { actor: title.cast.map((n) => ({ "@type": "Person", name: n })) } : {}),
+          ...(title.released ? { datePublished: title.released } : {}),
+          ...(title.type !== "tv" && isoDuration(title.runtime) ? { duration: isoDuration(title.runtime) } : {}),
           inLanguage: title.language,
           genre: title.genres,
           url: `${SITE_URL}/subtitle/${title.slug}`,

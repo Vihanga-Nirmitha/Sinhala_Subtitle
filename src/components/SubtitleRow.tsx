@@ -4,12 +4,12 @@ import { episodeCode, formatBytes, formatCount, formatDate } from "@/lib/format"
 import type { Subtitle } from "@/lib/types";
 
 /** One downloadable subtitle file. For TV episodes the heading links to the episode page. */
-export default function SubtitleRow({ sub, episodeHref }: { sub: Subtitle; episodeHref?: string }) {
+export default function SubtitleRow({ sub, episodeHref, episodeName }: { sub: Subtitle; episodeHref?: string; episodeName?: string }) {
   const code = episodeCode(sub.season, sub.episode);
   const heading = (
     <>
       {code && <span className="mr-2 rounded bg-brand/15 px-1.5 py-0.5 text-xs font-bold text-brand">{code}</span>}
-      {sub.episode != null ? `කථාංගය ${sub.episode}` : sub.release || "Sinhala Subtitle"}
+      {sub.episode != null ? `කථාංගය ${sub.episode}${episodeName ? ` · ${episodeName}` : ""}` : sub.release || "Sinhala Subtitle"}
     </>
   );
   return (

@@ -10,6 +10,8 @@ import { getSubtitles, getTitle } from "@/lib/data";
 import { episodeCode, episodeSlug, parseEpisodeSlug } from "@/lib/format";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import type { Subtitle, Title } from "@/lib/types";
+import { filesSi, languageSi, siDate, versionKinds } from "@/lib/title-text";
+import HowToUse from "@/components/HowToUse";
 
 // No timed refresh: rebuilt only when an upload or admin edit changes this page (revalidatePath),
 // so visitors see new uploads on their next page load without repeated Firestore reads.
@@ -54,9 +56,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await load(slug, episode);
   if (!data) return { title: "Not found", robots: { index: false } };
   const { title: t, ep } = data;
-  const name = `${t.title} ${ep.code}`;
-  const pageTitle = `${name} Sinhala Sub | ${kindLabel(t)} සිංහල උපසිරැසි`;
-  const description = `${t.title} Season ${ep.season} Episode ${ep.episode} (${ep.code}) Sinhala sub free download. සිංහල උපසිරැසි නොමිලේ බාගත කරන්න. ${t.description}`.slice(0, 160);
+  const info = t.episodeInfo?.[ep.slug];
+  const name = `${t.title} ${ep.code}${info?.n ? ` - ${info.n}` : ""}`;
+  const pageTitle = `${name} Sinhala Sub | ${kindLabel(t)} Sinhala Subtitles${t.titleSi ? ` ${t.titleSi}` : ""} සිංහල උපසිරැසි`;
+  const description = `${t.title} Season ${ep.season} Episode ${ep.episode} (${ep.code})${info?.n ? ` "${info.n}"` : ""} Sinhala sub / Sinhala subtitles free download. සිංහල උපසිරැසි නොමිලේ බාගත කරන්න. ${t.description}`.slice(0, 160);
   const url = `/subtitle/${t.slug}/${ep.slug}`;
   return {
     title: { absolute: pageTitle },
@@ -80,6 +83,16 @@ export default async function EpisodePage({ params }: Props) {
   const typeCat = getCategory(typeCategory(title.type))!;
   const seriesUrl = `/subtitle/${title.slug}`;
   const pageUrl = `${seriesUrl}/${ep.slug}`;
+  const info = title.episodeInfo?.[ep.slug];
+  const nameOf = (e: Ep) => title.episodeInfo?.[e.slug]?.n;
+  const kinds = versionKinds(subs);
+  const lang = languageSi(title);
+  const about = [
+    `${title.title}${lang ? ` ${lang}` : ""} කතාමාලාවේ Season ${ep.season} හි ${ep.episode} වන කථාංගය${info?.n ? ` වන "${info.n}"` : ""}${info?.d ? ` ${siDate(info.d)} දින විකාශය විය` : " මෙයයි"}.`,
+    `මෙම කථාංගය සඳහා සිංහල උපසිරැසි (Sinhala subtitles) ${filesSi(subs.length)} මෙහි ඇත${kinds.length ? `; ${subs.length === 1 ? "එය" : "ඒවා"} ${kinds.join(", ")} පිටපත් වලට ගැලපේ` : ""}.`,
+    `Season ${ep.season} හි කථාංග ${seasonEpisodes.length}ක් සඳහාම සිංහල උපසිරැසි මෙම වෙබ් අඩවියේ නොමිලේ ලබා ගත හැක.`,
+    prev ? `පෙර කථාංගය ${prev.code}${nameOf(prev) ? ` (${nameOf(prev)})` : ""}${next ? `, ඊළඟ කථාංගය ${next.code}${nameOf(next) ? ` (${nameOf(next)})` : ""}` : ""}.` : next ? `ඊළඟ කථාංගය ${next.code}${nameOf(next) ? ` (${nameOf(next)})` : ""}.` : "",
+  ].filter(Boolean).join(" ");
 
   const content = (
     <article>
@@ -99,8 +112,9 @@ export default async function EpisodePage({ params }: Props) {
           <h1 className="text-3xl font-extrabold text-white sm:text-4xl">
             {title.title} {ep.code}
             <span className="mt-1 block text-lg font-semibold text-brand">
-              Sinhala Sub · සිංහල උපසිරැසි - Season {ep.season} Episode {ep.episode} (කථාංගය {ep.episode})
+              Sinhala Sub · Sinhala Subtitles · සිංහල උපසිරැසි - Season {ep.season} Episode {ep.episode} (කථාංගය {ep.episode})
             </span>
+            {info?.n && <span className="mt-1 block text-base font-medium text-zinc-300">“{info.n}”</span>}
           </h1>
           <p className="mt-2 text-sm text-zinc-400">
             <Link href={seriesUrl} className="text-brand hover:underline">{showName(title)}</Link> කතාමාලාවේ සියලුම කථාංග සඳහා සිංහල උපසිරැසි
@@ -120,10 +134,16 @@ export default async function EpisodePage({ params }: Props) {
             </p>
           </section>
 
+          <section className="mt-6" aria-labelledby="about-heading">
+            <h2 id="about-heading" className="mb-2 text-lg font-bold text-white">{title.title} {ep.code} Sinhala Sub ගැන</h2>
+            <p className="leading-8 text-zinc-300">{about}</p>
+            {info?.d && <p className="mt-1 text-sm text-zinc-400">විකාශය වූ දිනය: {siDate(info.d)}</p>}
+          </section>
+
           <nav aria-label="Episodes" className="mt-6 flex flex-wrap gap-3 text-sm">
             {prev && (
               <Link href={`${seriesUrl}/${prev.slug}`} className="rounded-md border border-white/10 px-3 py-1.5 text-zinc-200 hover:border-brand hover:text-brand">
-                ← {prev.code}
+                ← {prev.code}{nameOf(prev) ? ` · ${nameOf(prev)}` : ""}
               </Link>
             )}
             <Link href={seriesUrl} className="rounded-md border border-white/10 px-3 py-1.5 text-zinc-200 hover:border-brand hover:text-brand">
@@ -131,7 +151,7 @@ export default async function EpisodePage({ params }: Props) {
             </Link>
             {next && (
               <Link href={`${seriesUrl}/${next.slug}`} className="rounded-md border border-white/10 px-3 py-1.5 text-zinc-200 hover:border-brand hover:text-brand">
-                {next.code} →
+                {next.code}{nameOf(next) ? ` · ${nameOf(next)}` : ""} →
               </Link>
             )}
           </nav>
@@ -153,7 +173,7 @@ export default async function EpisodePage({ params }: Props) {
                   {e.slug === ep.slug ? (
                     <span className="block rounded bg-brand px-2.5 py-1 font-semibold text-black">{e.code}</span>
                   ) : (
-                    <Link href={`${seriesUrl}/${e.slug}`} className="block rounded bg-white/5 px-2.5 py-1 text-zinc-200 hover:bg-brand hover:text-black">
+                    <Link href={`${seriesUrl}/${e.slug}`} title={nameOf(e)} className="block rounded bg-white/5 px-2.5 py-1 text-zinc-200 hover:bg-brand hover:text-black">
                       {e.code}
                     </Link>
                   )}
@@ -161,6 +181,8 @@ export default async function EpisodePage({ params }: Props) {
               ))}
             </ul>
           </section>
+
+          <HowToUse name={`${title.title} ${ep.code}`} />
         </div>
       </div>
     </article>
@@ -172,8 +194,9 @@ export default async function EpisodePage({ params }: Props) {
         data={{
           "@context": "https://schema.org",
           "@type": "TVEpisode",
-          name: `${title.title} ${ep.code}`,
+          name: info?.n ? `${title.title} ${ep.code}: ${info.n}` : `${title.title} ${ep.code}`,
           episodeNumber: ep.episode,
+          ...(info?.d ? { datePublished: info.d } : {}),
           url: `${SITE_URL}${pageUrl}`,
           inLanguage: title.language,
           partOfSeason: { "@type": "TVSeason", seasonNumber: ep.season },
