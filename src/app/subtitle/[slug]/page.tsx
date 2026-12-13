@@ -7,7 +7,7 @@ import JsonLd from "@/components/JsonLd";
 import Poster from "@/components/Poster";
 import { getCategory, kindLabel, typeCategory } from "@/lib/categories";
 import { getSubtitles, getTitle } from "@/lib/data";
-import { episodeSlug, formatDate, pad2 } from "@/lib/format";
+import { episodeCode, episodeSlug, formatDate, pad2 } from "@/lib/format";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import type { Subtitle, Title } from "@/lib/types";
 import { isoDuration, siDate, titleSummary, versionKinds } from "@/lib/title-text";
@@ -69,36 +69,96 @@ function SubtitleList({ title, subs }: { title: Title; subs: Subtitle[] }) {
       </ul>
     );
   }
-  const seasons = new Map<number, Subtitle[]>();
+  // TV: a table of episodes per season; each row opens that episode's page, where the files are downloaded.
+  type EpRow = { slug: string; season: number; episode: number; files: number };
+  const seasons = new Map<number, Map<string, EpRow>>();
+  const loose: Subtitle[] = []; // files with no episode number (e.g. season packs) stay downloadable here
   for (const s of subs) {
-    const k = s.season ?? 0;
-    seasons.set(k, [...(seasons.get(k) ?? []), s]);
+    const slug = episodeSlug(s.season, s.episode);
+    if (!slug) {
+      loose.push(s);
+      continue;
+    }
+    const eps = seasons.get(s.season!) ?? new Map<string, EpRow>();
+    seasons.set(s.season!, eps);
+    const row = eps.get(slug) ?? { slug, season: s.season!, episode: s.episode!, files: 0 };
+    row.files += 1;
+    eps.set(slug, row);
   }
+  const ordered = [...seasons.entries()].sort((a, b) => a[0] - b[0]);
   return (
     <div className="space-y-3">
-      {[...seasons.entries()].map(([season, list], i) => (
-        <details key={season} open={i === seasons.size - 1} className="group rounded-lg border border-white/5 bg-zinc-900">
+      {ordered.map(([season, eps], i) => {
+        const rows = [...eps.values()].sort((a, b) => a.episode - b.episode);
+        return (
+          <details key={season} open={i === ordered.length - 1} className="group rounded-lg border border-white/5 bg-zinc-900">
+            <summary className="flex cursor-pointer items-center justify-between px-4 py-3 font-semibold text-white">
+              <span>Season {pad2(season)}</span>
+              <span className="text-xs font-normal text-zinc-400">
+                කථාංග {rows.length} <span className="ml-1 inline-block transition group-open:rotate-180">▾</span>
+              </span>
+            </summary>
+            <div className="overflow-x-auto border-t border-white/5">
+              <table className="w-full text-left text-sm">
+                <thead className="text-xs uppercase tracking-wider text-zinc-500">
+                  <tr>
+                    <th scope="col" className="px-4 py-2 font-medium">කථාංගය</th>
+                    <th scope="col" className="px-4 py-2 font-medium">නම</th>
+                    <th scope="col" className="hidden px-4 py-2 font-medium sm:table-cell">විකාශය</th>
+                    <th scope="col" className="hidden px-4 py-2 text-right font-medium sm:table-cell">ගොනු</th>
+                    <th scope="col" className="px-4 py-2"><span className="sr-only">විවෘත කරන්න</span></th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {rows.map((r) => {
+                    const info = title.episodeInfo?.[r.slug];
+                    const href = `/subtitle/${title.slug}/${r.slug}`;
+                    const code = episodeCode(r.season, r.episode);
+                    return (
+                      <tr key={r.slug} className="group/row hover:bg-white/5">
+                        <td className="whitespace-nowrap px-4 py-3">
+                          <Link href={href} className="rounded bg-brand/15 px-1.5 py-0.5 text-xs font-bold text-brand">{code}</Link>
+                        </td>
+                        <td className="px-4 py-3">
+                          <Link href={href} className="text-white group-hover/row:text-brand">
+                            {info?.n || `කථාංගය ${r.episode}`}
+                          </Link>
+                        </td>
+                        <td className="hidden whitespace-nowrap px-4 py-3 text-zinc-400 sm:table-cell">{siDate(info?.d) || "—"}</td>
+                        <td className="hidden px-4 py-3 text-right text-zinc-400 sm:table-cell">{r.files}</td>
+                        <td className="whitespace-nowrap px-4 py-3 text-right">
+                          <Link
+                            href={href}
+                            aria-label={`${code} සිංහල උපසිරැසි`}
+                            className="rounded-md border border-white/10 px-2.5 py-1 text-xs text-zinc-200 hover:border-brand hover:text-brand"
+                          >
+                            බාගන්න →
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        );
+      })}
+      {loose.length > 0 && (
+        <details open={!ordered.length} className="group rounded-lg border border-white/5 bg-zinc-900">
           <summary className="flex cursor-pointer items-center justify-between px-4 py-3 font-semibold text-white">
-            <span>{season ? `Season ${pad2(season)}` : "Other"}</span>
+            <span>Other</span>
             <span className="text-xs font-normal text-zinc-400">
-              කථාංග {list.length} <span className="ml-1 inline-block transition group-open:rotate-180">▾</span>
+              ගොනු {loose.length} <span className="ml-1 inline-block transition group-open:rotate-180">▾</span>
             </span>
           </summary>
           <ul className="divide-y divide-white/5 border-t border-white/5">
-            {list.map((s) => {
-              const ep = episodeSlug(s.season, s.episode);
-              return (
-                <SubtitleRow
-                  key={s.id}
-                  sub={s}
-                  episodeHref={ep ? `/subtitle/${title.slug}/${ep}` : undefined}
-                  episodeName={ep ? title.episodeInfo?.[ep]?.n : undefined}
-                />
-              );
-            })}
+            {loose.map((s) => (
+              <SubtitleRow key={s.id} sub={s} />
+            ))}
           </ul>
         </details>
-      ))}
+      )}
     </div>
   );
 }
@@ -185,11 +245,14 @@ export default async function TitlePage({ params }: Props) {
 
           <section className="mt-8" aria-labelledby="subs-heading">
             <h2 id="subs-heading" className="mb-3 text-xl font-bold text-white">
-              සිංහල උපසිරැසි ගොනු <span className="text-sm font-normal text-zinc-400">({subs.length})</span>
+              {title.type === "tv" ? "කථාංග සිංහල උපසිරැසි" : "සිංහල උපසිරැසි ගොනු"}{" "}
+              <span className="text-sm font-normal text-zinc-400">({title.type === "tv" ? episodeCount : subs.length})</span>
             </h2>
             <SubtitleList title={title} subs={subs} />
             <p className="mt-3 text-xs text-zinc-500">
-              උපසිරැසි නොගැලපේ නම්, ඔබේ වීඩියෝවේ release නමට ගැලපෙන ගොනුව තෝරන්න.
+              {title.type === "tv"
+                ? "කථාංගයක් තෝරා එහි පිටුවෙන් ඔබේ වීඩියෝවේ release නමට ගැලපෙන උපසිරැසි ගොනුව බාගන්න."
+                : "උපසිරැසි නොගැලපේ නම්, ඔබේ වීඩියෝවේ release නමට ගැලපෙන ගොනුව තෝරන්න."}
             </p>
           </section>
 
