@@ -9,6 +9,8 @@
 //        older than 60 days, write searchfirst.txt; --check N: check OpenSubtitles for the top N (default 30)
 //   node scripts/search-first.mjs done <tt id> [...]      original (WEB / BluRay) subtitle downloaded: remove
 //   node scripts/search-first.mjs theatre <tt id> [...]   only a theatre-copy subtitle so far: keep, mark it
+//   node scripts/search-first.mjs wrong <tt id> [...]     matched to the wrong title: mark those searches junk
+//        (so the next export doesn't bring them back) and remove them from the list
 //   node scripts/search-first.mjs resolve "<search text>" [...]   test the title lookup
 
 import { execFileSync } from "node:child_process";
@@ -217,7 +219,7 @@ if (cmd === "resolve") {
   entries.slice(0, checkTop).forEach((e) => (e.subs = availability(e)));
   writeList(entries);
   console.log(JSON.stringify({ ok: true, file: OUT, titles: entries.length, newlyResolved: resolved, junk, removed: remove.length }));
-} else if (cmd === "done" || cmd === "theatre") {
+} else if (cmd === "done" || cmd === "theatre" || cmd === "wrong") {
   const ids = rest.filter((a) => /^tt\d+$/.test(a));
   if (!ids.length) {
     console.error(`usage: ${cmd} <tt id> [...]`);
@@ -227,13 +229,13 @@ if (cmd === "resolve") {
   const docs = items.filter((it) => ids.includes(it.imdbId)).map((it) => it.id);
   if (docs.length) {
     if (cmd === "done") await api("DELETE", { ids: docs });
-    else await api("PATCH", { updates: docs.map((id) => ({ id, status: "theatre" })) });
+    else await api("PATCH", { updates: docs.map((id) => ({ id, status: cmd === "wrong" ? "junk" : "theatre" })) });
   }
   // Keep searchfirst.txt in step without a full export.
   if (existsSync(OUT)) {
     const lines = readFileSync(OUT, "utf8").split(/\r?\n/).filter(Boolean);
     const next = lines
-      .filter((l) => cmd !== "done" || l.startsWith("#") || !ids.includes(l.split(" | ")[4]))
+      .filter((l) => cmd === "theatre" || l.startsWith("#") || !ids.includes(l.split(" | ")[4]))
       .map((l) => {
         const p = l.split(" | ");
         if (cmd === "theatre" && !l.startsWith("#") && ids.includes(p[4])) p[7] = "have theatre copy, need original";
@@ -243,6 +245,6 @@ if (cmd === "resolve") {
   }
   console.log(JSON.stringify({ ok: true, [cmd]: ids, documents: docs.length }));
 } else {
-  console.error("commands: export [--site URL] [--check N] | done <tt id...> | theatre <tt id...>");
+  console.error("commands: export [--site URL] [--check N] | done <tt id...> | theatre <tt id...> | wrong <tt id...>");
   process.exit(1);
 }

@@ -4,6 +4,7 @@
 //   node scripts/subdl.mjs search --query "Leo" [--year 2023] [--type movie|tv]
 //                                 [--season 1] [--episode 2] [--imdb tt15108574] [--limit 10]
 //   node scripts/subdl.mjs download <url> <output-path> [--season 1 --episode 2]
+//   node scripts/subdl.mjs download <url> <folder> --all   (season pack: every .srt into <folder>, one download)
 //   node scripts/subdl.mjs quota
 //
 // <url> is the "url" from search (e.g. /subtitle/3197651-3213944.zip). SubDL delivers a .zip; the
@@ -90,7 +91,7 @@ const fail = (msg, extra) => {
 function args(list) {
   const o = { _: [] };
   for (let i = 0; i < list.length; i++) {
-    if (list[i].startsWith("--")) o[list[i].slice(2)] = list[++i];
+    if (list[i].startsWith("--")) o[list[i].slice(2)] = list[i + 1] == null || list[i + 1].startsWith("--") ? true : list[++i];
     else o._.push(list[i]);
   }
   return o;
@@ -232,6 +233,22 @@ if (cmd === "search") {
   if (!files) fail("Could not read the downloaded archive (not a zip?)");
   files = files.filter((f) => /\.srt$/i.test(f.name));
   if (!files.length) fail("No .srt file inside the download");
+  if (o.all) {
+    // --all: save every .srt of the archive (a season pack) into <output-path> as a folder: one
+    // download for the whole season. File names come from the archive, so only the base name is
+    // kept and anything outside [\w .()-] is replaced.
+    mkdirSync(outArg, { recursive: true });
+    const saved = [];
+    for (const f of files) {
+      if (f.data.length > MAX_FILE) continue;
+      const name = basename(String(f.name).replace(/\\/g, "/")).replace(/[^\w .()-]/g, "_").replace(/^\.+/, "");
+      if (!name || !/\.srt$/i.test(name)) continue;
+      writeFileSync(`${outArg}/${name}`, f.data);
+      saved.push(name);
+    }
+    console.log(JSON.stringify({ ok: true, saved_dir: outArg, files: saved, subdl_remaining: q?.remaining ?? null }));
+    process.exit(0);
+  }
   let pick = files[0];
   if (files.length > 1) {
     if (!o.episode) fail("The archive has several .srt files - pass --season/--episode", { files: files.map((f) => f.name) });
