@@ -2,7 +2,7 @@ import Link from "next/link";
 import NewArrivals from "@/components/NewArrivals";
 import Poster from "@/components/Poster";
 import Section from "@/components/Section";
-import { CATEGORIES } from "@/lib/categories";
+import { NAV_CATEGORIES } from "@/lib/categories";
 import { getLatestTitles, getPopularTitles, getTitlesByCategory } from "@/lib/data";
 import { SITE_TAGLINE_SI } from "@/lib/site";
 
@@ -54,7 +54,7 @@ export default async function HomePage() {
           කාණ්ඩ <span className="text-sm font-normal text-zinc-400">/ Categories</span>
         </h2>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-          {CATEGORIES.map((c) => (
+          {NAV_CATEGORIES.map((c) => (
             <Link
               key={c.slug}
               href={`/category/${c.slug}`}

@@ -54,3 +54,9 @@ export function kindLabel(t: { type: TitleType; language: string }): string {
   const kind = t.type === "tv" ? "TV Series" : "Movie";
   return lang ? `${lang} ${kind}` : kind;
 }
+
+/**
+ * Categories linked from the header, homepage and footer. The 18+ category is left out of the links
+ * (for Google AdSense review); /category/adult still works by URL. To show it again, use CATEGORIES.
+ */
+export const NAV_CATEGORIES = CATEGORIES.filter((c) => c.slug !== "adult");
