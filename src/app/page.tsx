@@ -11,13 +11,16 @@ import { SITE_TAGLINE_SI } from "@/lib/site";
 export const revalidate = false;
 
 export default async function HomePage() {
-  const [latest, popular, movies, tv] = await Promise.all([
-    getLatestTitles(12),
-    getPopularTitles(12),
-    getTitlesByCategory("movies", 12),
-    getTitlesByCategory("tv-series", 12),
-  ]);
-  const heroPosters = popular.filter((t) => t.poster && !t.adult).slice(0, 6);
+  // 18+ titles are left off the homepage (Google AdSense review), so fetch extra and keep 12.
+  const [latest, popular, movies, tv] = (
+    await Promise.all([
+      getLatestTitles(24),
+      getPopularTitles(24),
+      getTitlesByCategory("movies", 24),
+      getTitlesByCategory("tv-series", 24),
+    ])
+  ).map((list) => list.filter((t) => !t.adult).slice(0, 12));
+  const heroPosters = popular.filter((t) => t.poster).slice(0, 6);
 
   return (
     <>
