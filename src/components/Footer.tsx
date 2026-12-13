@@ -33,6 +33,7 @@ export default function Footer() {
           <Link href="/about" className="hover:text-brand">අප ගැන / About</Link>
           <Link href="/contact" className="hover:text-brand">අප අමතන්න / Contact</Link>
           <Link href="/privacy" className="hover:text-brand">Privacy Policy</Link>
+          <Link href="/terms" className="hover:text-brand">Terms of Use</Link>
           <Link href="/dmca" className="hover:text-brand">DMCA</Link>
           <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-brand">{CONTACT_EMAIL}</a>
         </nav>

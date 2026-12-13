@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <InfoPage title="Privacy policy" titleSi="රහස්‍යතා ප්‍රතිපත්තිය" updated="5 December 2026">
+    <InfoPage title="Privacy policy" titleSi="රහස්‍යතා ප්‍රතිපත්තිය" updated="13 December 2026">
       <p>
         අපි හැකි තරම් අඩු තොරතුරු ප්‍රමාණයක් එකතු කරමු. උපසිරැසි බාගත කිරීමට ගිණුමක් සෑදීම අවශ්‍ය නැත.
       </p>
@@ -43,9 +43,11 @@ export default function PrivacyPage() {
 
       <h2>Cookies and local storage</h2>
       <p>
-        We do not use advertising or tracking cookies, and we do not use analytics services. If you confirm that you are
-        18 or older to see an 18+ title, that choice is remembered in your browser&apos;s local storage only. You can clear
-        it at any time in your browser settings.
+        We use Google AdSense to show ads, and Google and its partners use cookies for this (see{" "}
+        <a href="#advertising">Advertising</a> below). We do not set any tracking cookies ourselves and we do not use
+        analytics services. If you confirm that you are 18 or older to see an 18+ title, that choice is remembered in
+        your browser&apos;s local storage only. You can clear cookies and local storage at any time in your browser
+        settings.
       </p>
 
       <h2>Where the data is kept</h2>
@@ -55,10 +57,43 @@ export default function PrivacyPage() {
         with anyone else.
       </p>
 
-      <h2>Advertising</h2>
+      <h2 id="advertising">Advertising / දැන්වීම්</h2>
       <p>
-        The site shows no ads today. If we add advertising in the future, advertisers such as Google may use cookies to
-        show ads, and we will update this policy and ask for consent where the law requires it before that happens.
+        මෙම වෙබ් අඩවිය නොමිලේ පවත්වාගෙන යාමට අපි Google AdSense දැන්වීම් පෙන්වමු. ඔබට ගැළපෙන දැන්වීම් පෙන්වීමට Google සහ එහි
+        හවුල්කරුවන් cookies භාවිත කරයි.
+      </p>
+      <p>We show ads from Google AdSense to keep this site free. In particular:</p>
+      <ul>
+        <li>
+          Third-party vendors, including Google, use cookies to serve ads based on your previous visits to this website
+          and other websites.
+        </li>
+        <li>
+          Google&apos;s use of advertising cookies enables it and its partners to serve ads to you based on your visits
+          to this site and/or other sites on the Internet.
+        </li>
+        <li>
+          You can opt out of personalised advertising in Google&apos;s{" "}
+          <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">
+            Ads Settings
+          </a>
+          , or opt out of other vendors&apos; cookies for personalised advertising at{" "}
+          <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">
+            www.aboutads.info
+          </a>
+          .
+        </li>
+        <li>
+          Learn more about{" "}
+          <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">
+            how Google uses information from sites that use its services
+          </a>
+          .
+        </li>
+      </ul>
+      <p>
+        Visitors in the European Economic Area, the UK and Switzerland are asked for consent before personalised ads
+        are shown, and can change that choice at any time. Ads are not shown on pages with 18+ titles.
       </p>
 
       <h2>Children</h2>
