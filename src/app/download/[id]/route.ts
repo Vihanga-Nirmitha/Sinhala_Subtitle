@@ -1,5 +1,6 @@
 import { isBot } from "@/lib/bots";
 import { getSubtitleFileForDownload } from "@/lib/data";
+import { clientIp, rateLimit } from "@/lib/server/rateLimit";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,20 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   // download counts: refuse them before touching Firestore.
   if (isBot(req.headers.get("user-agent"))) {
     return new Response("Downloads are for people, not bots.", { status: 403, headers: { "X-Robots-Tag": "noindex" } });
+  }
+  // At most 30 downloads per IP every 5 minutes: enough for a whole TV season, too few for a script
+  // copying the library. Checked before Firestore, so blocked requests cost nothing.
+  const limited = rateLimit("download", clientIp(req), 30, 5 * 60_000);
+  if (!limited.ok) {
+    return new Response("Too many downloads. Please wait a few minutes and try again. / කරුණාකර විනාඩි කිහිපයකින් නැවත උත්සාහ කරන්න.", {
+      status: 429,
+      headers: {
+        "Retry-After": String(limited.retryAfterSeconds),
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex",
+      },
+    });
   }
   const { id } = await params;
   // Firestore ids: 20-char auto ids or 32-hex ids from the admin API. Rejects "a/b" style paths.
