@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ComingSoon from "@/components/ComingSoon";
 import NewArrivals from "@/components/NewArrivals";
 import Poster from "@/components/Poster";
 import Section from "@/components/Section";
@@ -78,6 +79,7 @@ export default async function HomePage() {
       <Section heading="ජනප්‍රියම" subheading="Most popular" titles={popular} />
       <Section heading="චිත්‍රපට" subheading="Movies" href="/category/movies" titles={movies} />
       <Section heading="ටීවී කතාමාලා" subheading="TV series" href="/category/tv-series" titles={tv} />
+      <ComingSoon />
 
       {!latest.length && !popular.length && (
         <p className="mt-16 text-center text-zinc-400">තවම කිසිදු චිත්‍රපටයක් එක් කර නැත. / No titles yet.</p>
