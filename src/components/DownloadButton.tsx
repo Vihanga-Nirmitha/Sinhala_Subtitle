@@ -40,7 +40,7 @@ export default function DownloadButton({ id, fileName }: { id: string; fileName:
       onClick={onClick}
       aria-disabled={busy}
       aria-busy={busy}
-      className={`inline-flex shrink-0 items-center gap-2 rounded-md bg-brand px-3 py-1.5 text-sm font-semibold text-black hover:bg-amber-300 ${
+      className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-base font-bold text-black shadow-lg shadow-brand/30 ring-2 ring-brand/40 ring-offset-2 ring-offset-zinc-900 transition hover:scale-[1.03] hover:bg-amber-300 hover:shadow-brand/50 sm:min-w-44 ${
         busy ? "pointer-events-none cursor-wait opacity-70" : ""
       }`}
     >

@@ -130,7 +130,7 @@ function SubtitleList({ title, subs }: { title: Title; subs: Subtitle[] }) {
                           <Link
                             href={href}
                             aria-label={`${code} සිංහල උපසිරැසි`}
-                            className="rounded-md border border-white/10 px-2.5 py-1 text-xs text-zinc-200 hover:border-brand hover:text-brand"
+                            className="inline-flex items-center gap-1 rounded-md bg-brand px-3 py-1.5 text-xs font-bold text-black shadow-md shadow-brand/30 transition hover:bg-amber-300 group-hover/row:bg-amber-300"
                           >
                             බාගන්න →
                           </Link>
