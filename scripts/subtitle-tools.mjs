@@ -31,6 +31,8 @@ const normTime = (t) => {
 /** Returns [{ start, end, lines[] }] */
 export function parseSrt(text) {
   const cues = [];
+  // Invisible text-direction marks hide "(sound)" cues and "NAME:" labels from the cleaner.
+  text = text.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "");
   const rows = text.replace(/^﻿/, "").replace(/\r\n?/g, "\n").split("\n");
   let cur = null;
   for (const row of rows) {

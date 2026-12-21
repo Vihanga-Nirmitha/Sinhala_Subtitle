@@ -116,6 +116,8 @@ def norm_time(t: str) -> str:
 def parse_srt(text: str) -> list[Cue]:
     cues: list[Cue] = []
     cur: Cue | None = None
+    # Invisible text-direction marks (Disney+ files start every line with one) hide "(sound)" cues and "NAME:" labels.
+    text = re.sub("[\u200e\u200f\u202a-\u202e\u2066-\u2069]", "", text)
     for row in text.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n").split("\n"):
         m = TIME.match(row)
         if m:
