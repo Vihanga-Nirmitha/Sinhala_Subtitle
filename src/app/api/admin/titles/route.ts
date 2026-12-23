@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { buildCategories, getCategory, LANGUAGES } from "@/lib/categories";
 import { slugify } from "@/lib/format";
-import { adminDb, assertNotTakenDown, handle, HttpError, json, requireAdmin, upsertSearchEntry } from "@/lib/server/admin";
+import { adminDb, assertNotTakenDown, handle, HttpError, json, requireAdmin, upsertSearchEntry, revalidateTitle } from "@/lib/server/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -136,7 +136,7 @@ export const POST = handle(async (req: Request) => {
 
   // Show the change on the public site immediately instead of waiting for the cache.
   revalidatePath("/");
-  revalidatePath(`/subtitle/${slug}`, "layout");
+  revalidateTitle(slug);
   for (const c of fields.categories as string[]) revalidatePath(`/category/${c}`);
   revalidatePath("/sitemap.xml");
 

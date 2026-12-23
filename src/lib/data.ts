@@ -2,8 +2,9 @@
 // Firestore (see firestore.rules), so every public read and the download counter go through here.
 // Falls back to sample data when the service account key isn't set.
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { AggregateField, FieldPath, type DocumentData } from "firebase-admin/firestore";
-import { adminDb, FieldValue } from "./server/admin";
+import { adminDb, FieldValue, titleTag } from "./server/admin";
 import { SAMPLE_SRT, SAMPLE_SUBTITLES, SAMPLE_TITLES } from "./sample-data";
 import type { SearchEntry, Subtitle, Title } from "./types";
 
@@ -159,12 +160,23 @@ function sortSubtitles(list: Subtitle[]): Subtitle[] {
   );
 }
 
+/**
+ * All subtitles of a title. Every episode page of a series needs this list, so it is kept in Next's
+ * data cache: a series with 300 files costs 300 reads once, not 300 reads for each of its 300 pages.
+ * Cleared by revalidateTitle() on uploads and edits. The download counts in it are as old as the entry.
+ */
 export const getSubtitles = cache(async (slug: string): Promise<Subtitle[]> => {
   if (!isFirebaseConfigured) return sortSubtitles(SAMPLE_SUBTITLES.filter((s) => s.titleSlug === slug));
-  return safe(`subtitles:${slug}`, async () => {
-    const q = adminDb().collection("subtitles").where("titleSlug", "==", slug);
-    return sortSubtitles((await q.get()).docs.map(toSubtitle));
-  }, []);
+  // safe() stays outside the cache, so a failed query is never stored as an empty list.
+  const load = unstable_cache(
+    async () => {
+      const q = adminDb().collection("subtitles").where("titleSlug", "==", slug);
+      return sortSubtitles((await q.get()).docs.map(toSubtitle));
+    },
+    ["subtitles", slug],
+    { tags: [titleTag(slug)], revalidate: false },
+  );
+  return safe(`subtitles:${slug}`, load, []);
 });
 
 export const getSearchIndex = cache(async (): Promise<SearchEntry[]> => {

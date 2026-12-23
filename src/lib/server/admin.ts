@@ -1,6 +1,7 @@
 // Server-only helpers for the admin API (/api/admin/*).
 // Uses the Firebase Admin SDK, which bypasses Firestore security rules, so every
 // route must call requireAdmin() first.
+import { revalidatePath, revalidateTag } from "next/cache";
 import { timingSafeEqual } from "node:crypto";
 import { cert, getApps, initializeApp, type App } from "firebase-admin/app";
 import { FieldValue, getFirestore, type Firestore } from "firebase-admin/firestore";
@@ -86,6 +87,15 @@ export function handle<A extends unknown[]>(fn: (req: Request, ...args: A) => Pr
       return json({ error: "Internal error" }, 500);
     }
   };
+}
+
+/** Cache tag of a title's subtitle list, and so of every page built from it (title + episode pages). */
+export const titleTag = (slug: string) => `title:${slug}`;
+
+/** Something about a title changed: rebuild its page and its episode pages on their next visit. */
+export function revalidateTitle(slug: string) {
+  revalidateTag(titleTag(slug));
+  revalidatePath(`/subtitle/${slug}`); // also when the page was a cached "not found" (no tag)
 }
 
 /** Adds/updates a title in meta/searchIndex (used by search and the sitemap). Keeps its episode list. */

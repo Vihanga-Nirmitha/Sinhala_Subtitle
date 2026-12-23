@@ -4,7 +4,7 @@
 // (scripts/sync-films.mjs resizes images automatically).
 // Auth: Authorization: Bearer <ADMIN_API_KEY>
 import { revalidatePath } from "next/cache";
-import { adminDb, assertSlug, handle, HttpError, json, requireAdmin } from "@/lib/server/admin";
+import { adminDb, assertSlug, handle, HttpError, json, requireAdmin, revalidateTitle } from "@/lib/server/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -62,7 +62,7 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ slug: s
   });
 
   revalidatePath("/");
-  revalidatePath(`/subtitle/${slug}`, "layout");
+  revalidateTitle(slug);
   for (const c of (title.data()?.categories ?? []) as string[]) revalidatePath(`/category/${c}`);
 
   return json({ status: "uploaded", slug, poster, size: file.size }, 201);

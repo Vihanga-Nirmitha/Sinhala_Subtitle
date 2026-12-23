@@ -8,7 +8,7 @@
 // notice when the title is already gone.
 import { revalidatePath } from "next/cache";
 import type { DocumentReference } from "firebase-admin/firestore";
-import { adminDb, assertSlug, handle, HttpError, json, requireAdmin } from "@/lib/server/admin";
+import { adminDb, assertSlug, handle, HttpError, json, requireAdmin, revalidateTitle } from "@/lib/server/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -81,7 +81,7 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ slug: s
   });
 
   revalidatePath("/");
-  revalidatePath(`/subtitle/${slug}`, "layout");
+  revalidateTitle(slug);
   for (const c of (t.categories ?? []) as string[]) revalidatePath(`/category/${c}`);
   revalidatePath("/category/[category]", "page");
   revalidatePath("/sitemap.xml");

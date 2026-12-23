@@ -9,7 +9,7 @@
 import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { episodeSlug, parseEpisode } from "@/lib/format";
-import { adminDb, assertSlug, FieldValue, handle, HttpError, json, requireAdmin, touchSearchEntry } from "@/lib/server/admin";
+import { adminDb, assertSlug, FieldValue, handle, HttpError, json, requireAdmin, touchSearchEntry, revalidateTitle } from "@/lib/server/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -64,7 +64,10 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ slug: s
   }
 
   // Duplicate check, also covering files uploaded earlier from the /admin page (random ids).
-  const existing = await db.collection("subtitles").where("titleSlug", "==", slug).get();
+  // TV: only this episode's files are read, not the whole series, on every upload.
+  let sameSlot = db.collection("subtitles").where("titleSlug", "==", slug);
+  if (isTv) sameSlot = sameSlot.where("season", "==", season).where("episode", "==", episode);
+  const existing = await sameSlot.get();
   const dup = existing.docs.find((d) => {
     const s = d.data();
     return (
@@ -110,9 +113,9 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ slug: s
   await touchSearchEntry(slug, now, episodeSlug(season, episode));
 
   // Pages are only rebuilt on changes like this one (no timed refresh): the title page and its
-  // episode pages ("layout"), the home page, its categories and the sitemap.
+  // episode pages, the home page, its categories and the sitemap.
   revalidatePath("/");
-  revalidatePath(`/subtitle/${slug}`, "layout");
+  revalidateTitle(slug);
   for (const c of (title.data()?.categories ?? []) as string[]) revalidatePath(`/category/${c}`);
   revalidatePath("/sitemap.xml");
 

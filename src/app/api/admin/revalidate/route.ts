@@ -3,7 +3,7 @@
 // so it can't rebuild pages itself). Public pages have no timed refresh: they change only on
 // uploads and edits. Auth: Authorization: Bearer <Firebase ID token of an admin>.
 import { revalidatePath } from "next/cache";
-import { handle, HttpError, isValidSlug, json, requireSignedInAdmin } from "@/lib/server/admin";
+import { handle, HttpError, isValidSlug, json, requireSignedInAdmin, revalidateTitle } from "@/lib/server/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ export const POST = handle(async (req: Request) => {
   if (!isValidSlug(slug)) throw new HttpError(400, "Invalid slug");
 
   revalidatePath("/");
-  revalidatePath(`/subtitle/${slug}`, "layout");
+  revalidateTitle(slug);
   revalidatePath("/category/[category]", "page");
   revalidatePath("/sitemap.xml");
   return json({ status: "revalidated", slug });
