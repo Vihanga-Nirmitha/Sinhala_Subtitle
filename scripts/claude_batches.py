@@ -73,7 +73,7 @@ def problem(en: str, si: str) -> str | None:
     return None
 
 
-def export(size: int) -> int:
+def export(size: int, only: list[str] | None = None, max_batches: int = 0) -> int:
     pending: dict[str, list[str]] = load(PENDING, {})
     cache: dict[str, str] = load(CACHE, {})
     if WORK.exists() and any(WORK.glob("batch-*.si.txt")):
@@ -85,11 +85,25 @@ def export(size: int) -> int:
     for label, lines in pending.items():
         todo = [t for t in lines if t not in cache and t not in seen]
         seen.update(todo)
-        if todo:
+        if todo and (not only or any(o.lower() in label.lower() for o in only)):
             files.append((label, todo))
     if not files:
         print("Nothing to translate: no pending lines (run translate_subs.py --scan --engine claude first).")
         return 0
+    if max_batches > 0:
+        # Whole files only, in order, until they would need more than max_batches batches: a file
+        # cut in half can't be built, and its finished part would wait for another 5-hour window.
+        # At least the first file is always taken.
+        kept, lines_total = [], 0
+        for label, todo in files:
+            if kept and -(-(lines_total + len(todo)) // size) > max_batches:
+                break
+            kept.append((label, todo))
+            lines_total += len(todo)
+        if len(kept) < len(files):
+            print(f"--max-batches {max_batches}: {len(kept)} of {len(files)} file(s) this time; "
+                  f"the rest stay pending for a later run.")
+        files = kept
 
     index: dict[str, str] = {}
     batches: list[list[str]] = [[]]
@@ -188,11 +202,16 @@ def main() -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     e = sub.add_parser("export", help="write the pending lines as batch files for the agent")
     e.add_argument("--size", type=int, default=250, help="lines per batch (default 250)")
+    e.add_argument("--only", action="append", metavar="TEXT",
+                   help="only files whose name contains TEXT (case ignored; repeat for more)")
+    e.add_argument("--max-batches", type=int, default=0, metavar="N",
+                   help="only as many whole files as fit in N batches (0 = all), e.g. what is left of "
+                        "the Claude plan's 5-hour limit (auto-run.ps1 works it out)")
     sub.add_parser("import", help="check the agent's answers and add them to the cache")
     sub.add_parser("status", help="show pending, exported and answered work")
     a = ap.parse_args()
     if a.cmd == "export":
-        return export(a.size)
+        return export(a.size, a.only, a.max_batches)
     if a.cmd == "import":
         return do_import()
     return status()

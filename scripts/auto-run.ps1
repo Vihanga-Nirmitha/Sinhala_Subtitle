@@ -4,7 +4,8 @@
 #   powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\PC\Desktop\subs\scripts\auto-run.ps1
 #   ... -Criteria "2025 korean series"     scan something specific (default: latest releases)
 #   ... -Limit 3                           downloads per run (default 12; 0 = the whole free allowance)
-#   ... -Engine modal | nllb               convert with NLLB instead of the Claude translator agent
+#   ... -Engine claude | nllb              convert with the Claude translator agent / this PC's NLLB instead of Modal
+#   ... -WindowBudget 10.5 -BatchCost 0.40 how much of the Claude plan's 5-hour limit the Claude convert may use
 #   ... -SkipScan / -SkipConvert / -SkipUpload
 #
 # Every Claude step is its own headless "claude -p" process: a brand-new context each time (like /clear),
@@ -18,8 +19,10 @@
 #   scan    : searchfirst.txt first (site searches that found nothing), then IMDb 2026 releases only, most-rated first, unless -Criteria says otherwise;
 #             theatre-copy movies (even "HD" cam/TC) also get the original WEB/BluRay subtitle when it exists;
 #             at most -Limit downloads per run (default 12), OpenSubtitles first, then SubDL
-#   convert : Claude "translator" agent (Sonnet 5.5, inside the Claude plan) by default (-Engine claude);
-#             -Engine modal = NLLB on a Modal cloud T4 GPU (-ModalGpu) with this PC's NLLB as fallback,
+#   convert : NLLB-1.3B (Meta's original) on a Modal cloud T4 GPU (-ModalGpu) by default (-Engine modal),
+#             with the same model on this PC as fallback (owner's choice, 2026-12-18);
+#             -Engine claude = Claude "translator" agent (Sonnet 5.5, inside the Claude plan), only as many
+#             whole files as fit in what is left of the plan's 5-hour limit (see Get-ClaudeBudget);
 #             -Engine nllb (or -LocalOnly) = this PC's NLLB only. Never Google Translate.
 #   upload  : hosted site first, local dev server (http://localhost:3000) only as fallback
 #             folders with new\<film>\HOLD.txt (or a word from scripts\sinhala-blocklist.txt) are held back
@@ -38,7 +41,12 @@ param(
     [string]$ModalGpu = "T4",          # GPU for the Modal engine ("" = Modal CPU machines)
     [int]$Limit = 12,                  # max subtitle downloads per run (each movie / episode = 1); 0 = no limit
     [ValidateSet("claude", "modal", "nllb")]
-    [string]$Engine = "claude",        # claude = translator agent; modal = NLLB on Modal (+ local fallback); nllb = this PC
+    [string]$Engine = "modal",         # modal = NLLB-1.3B on Modal (+ local fallback); claude = translator agent; nllb = this PC
+    # Claude plan's 5-hour limit, in the API-price-equivalent dollars that "claude -p" reports.
+    # Measured 2026-12-16: the limit was hit after $10.68 (scan $0.90 + convert $9.78 for 24 batches).
+    [double]$WindowBudget = 10.5,
+    [double]$BatchCost = 0.40,         # one 250-line batch through the translator agent (~$0.38-0.41 measured)
+    [double]$ConvertOverhead = 0.8,    # the convert session itself (collect, export, import, build, checks)
     [switch]$SkipScan,
     [switch]$SkipConvert,
     [switch]$SkipUpload,
@@ -56,6 +64,7 @@ $RunDir   = Join-Path $LogRoot (Get-Date -Format "yyyy-MM-dd_HHmm")
 $RunLog   = Join-Path $RunDir "run.log"
 $Skills   = Join-Path $Repo ".claude\skills"
 $ProgressLog = Join-Path $LogRoot "convert-progress.log"   # always the latest conversion
+$UsageLedger = Join-Path $Docs "claude-usage.csv"          # every Claude step of every run: start,end,step,cost,limitHit
 
 New-Item -ItemType Directory -Force $RunDir | Out-Null
 Set-Location $Repo
@@ -175,6 +184,14 @@ End with the skill's report.
     } elseif ($jsonLine) {
         $jsonLine | Out-File -FilePath $logFile -Append -Encoding utf8
     }
+    # Ledger for the 5-hour budget (Get-ClaudeBudget). A usage-limit message counts as a full window.
+    $end = Get-Date
+    $cost = if ($r) { [double]($r.total_cost_usd) } else { 0 }
+    $mins = if ($r) { [double]($r.duration_ms) / 60000 } else { 0 }
+    $hit = [int](($lines -join "`n") -match "hit your .*limit|usage limit")
+    if (-not (Test-Path $UsageLedger)) { "start,end,step,cost,limitHit" | Out-File -FilePath $UsageLedger -Encoding utf8 }
+    ("{0},{1},{2},{3:F2},{4}" -f $end.AddMinutes(-$mins).ToString("s"), $end.ToString("s"), $skill, $cost, $hit) |
+        Out-File -FilePath $UsageLedger -Append -Encoding utf8
     Write-Log "claude: $skill finished with exit code $code"
     return $code
 }
@@ -204,6 +221,31 @@ function Test-Site([string]$url) {
         $resp = $_.Exception.Response
         if ($resp -and [int]$resp.StatusCode -lt 500) { return $true }
         return $false
+    }
+}
+
+# What is left of the Claude plan's 5-hour limit, from the ledger of this script's Claude steps.
+# A window starts with the first step after the previous window ended and lasts 5 hours. Only this
+# script's runs are counted: the owner's own Claude sessions in the same window aren't, so the budget
+# is kept a little under the measured limit. Returns the number of batches the convert step may do.
+function Get-ClaudeBudget {
+    $rows = @()
+    if (Test-Path $UsageLedger) { $rows = @(Import-Csv $UsageLedger | Sort-Object { [datetime]$_.start }) }
+    $winStart = $null; $used = 0.0; $hit = $false
+    foreach ($row in $rows) {
+        $t = [datetime]$row.start
+        if ($null -eq $winStart -or $t -ge $winStart.AddHours(5)) { $winStart = $t; $used = 0.0; $hit = $false }
+        $used += [double]$row.cost
+        if ($row.limitHit -eq "1") { $hit = $true }
+    }
+    $now = Get-Date
+    if ($null -eq $winStart -or $now -ge $winStart.AddHours(5)) { $winStart = $null; $used = 0.0; $hit = $false }
+    $left = if ($hit) { 0.0 } else { [math]::Max(0.0, $WindowBudget - $used) }
+    $batches = [int][math]::Floor(($left - $ConvertOverhead) / $BatchCost)
+    [pscustomobject]@{
+        Used = [math]::Round($used, 2); Left = [math]::Round($left, 2); LimitHit = $hit
+        Batches = [math]::Max(0, $batches)
+        Resets = if ($winStart) { $winStart.AddHours(5).ToString("HH:mm") } else { "" }
     }
 }
 
@@ -292,7 +334,7 @@ try {
         }
     }
 
-    # --- 2. convert (default: Claude translator agent; or NLLB on Modal / this PC) --------------------
+    # --- 2. convert (default: NLLB-1.3B on Modal; or the Claude translator agent / this PC) --------------------
     if ($SkipConvert) {
         Write-Log "2/3 convert: skipped (-SkipConvert)"
     } elseif ((Get-PendingSrt).Count -eq 0) {
@@ -301,8 +343,14 @@ try {
         Write-Log "2/3 convert: a translate_subs conversion is already running; skipped"
     } elseif ($Engine -eq "claude") {
         $n = (Get-PendingSrt).Count
-        Write-Log "2/3 convert: $n English file(s) with the Claude translator agent"
-        $null = Invoke-Skill "convert-skill" "--engine claude" "Use the Claude method (step 2C) with the translator agent for every waiting file, then the check and report steps. Never use NLLB or Google Translate in this run."
+        $b = Get-ClaudeBudget
+        $window = if ($b.Resets) { "this 5-hour window: `$$($b.Used) used, `$$($b.Left) of `$$WindowBudget left, resets $($b.Resets)" } else { "new 5-hour window" }
+        if ($b.Batches -lt 1) {
+            Write-Log "2/3 convert: $n English file(s) waiting, but the Claude plan's 5-hour limit is used up ($window$(if ($b.LimitHit) { ', limit was hit' })); next run"
+        } else {
+            Write-Log "2/3 convert: $n English file(s) waiting; Claude budget $($b.Batches) batch(es) ($window)"
+            $null = Invoke-Skill "convert-skill" "--engine claude --max-batches $($b.Batches)" "Use the Claude method (step 2C) with the translator agent, then the check and report steps. Export with --max-batches $($b.Batches) (what is left of the 5-hour limit): only the files that fit are translated this run, the rest wait. Never use NLLB or Google Translate in this run."
+        }
         $left = (Get-PendingSrt).Count
         Write-Log "convert: $left English file(s) still waiting in english\ after the Claude conversion"
     } elseif (-not (Test-Path $NllbModel)) {

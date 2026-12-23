@@ -66,7 +66,7 @@ else:
 @app.cls(gpu=GPU, cpu=None if GPU else CPU_CORES, image=image, volumes={MODELS: volume}, timeout=600, scaledown_window=60,
          min_containers=0, max_containers=1)
 class NLLB:
-    model: str = modal.parameter(default="nllb-1.3B-int8")
+    model: str = modal.parameter(default="nllb-600M-subs-int8")
 
     @modal.enter()
     def load(self) -> None:
@@ -172,6 +172,6 @@ if __name__ == "__main__":
     elif cmd == "list-models":
         list_models()
     elif cmd == "test":
-        test(sys.argv[2] if len(sys.argv) > 2 else "nllb-1.3B-int8")
+        test(sys.argv[2] if len(sys.argv) > 2 else "nllb-600M-subs-int8")
     else:
         print(__doc__)

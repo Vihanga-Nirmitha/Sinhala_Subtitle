@@ -4,7 +4,8 @@ Translate English .srt subtitles into Sinhala, keeping every timestamp exactly a
 
 Engines (tried in order per line, default "nllb,google"):
   nllb    Meta NLLB-200 running locally with CTranslate2 (free, offline, no limits).
-          Model: D:\\nllb\\nllb-1.3B-int8 (or nllb-600M-int8, ~2.5x faster, simpler Sinhala).
+          Model: D:\\nllb\\nllb-600M-subs-int8, NLLB-600M fine-tuned on the translator agent's spoken Sinhala
+          (scripts/modal_finetune.py; ~1.8 lines/s). Meta's originals: nllb-1.3B-int8, nllb-600M-int8.
           Setup: python -m pip install ctranslate2 sentencepiece
           Lines are split into sentences first (NLLB drops the 2nd sentence otherwise).
   modal   The same NLLB model on Modal.com cloud machines (scripts/modal_nllb.py; CPU, or GPU with NLLB_MODAL_GPU).
@@ -81,7 +82,7 @@ ROOT = Path(__file__).resolve().parent
 CACHE_FILE = ROOT / ".cache" / "translate-cache-en-si.json"  # google
 CLAUDE_CACHE = ROOT / ".cache" / "translate-cache-claude.json"  # English line -> Sinhala, filled by claude_batches.py import
 CLAUDE_PENDING = ROOT / ".cache" / "claude-pending.json"  # lines still to translate, read by claude_batches.py export
-DEFAULT_NLLB_MODEL = r"D:\nllb\nllb-1.3B-int8"  # faster but simpler: D:\nllb\nllb-600M-int8
+DEFAULT_NLLB_MODEL = r"D:\nllb\nllb-600M-subs-int8"  # fine-tuned 600M; originals: nllb-1.3B-int8, nllb-600M-int8
 SINHALA = re.compile(r"[\u0D80-\u0DFF]")
 SUB_EXT = {".srt"}
 
@@ -154,7 +155,40 @@ AD = re.compile(
 )
 
 
-def clean_line(line: str) -> str:
+# Sound cues written in capitals without brackets ("DOOR CLOSES", "PHONE RINGS", "VAN DOOR CLOSES,"):
+# a whole line of capitals, no sentence-ending punctuation, and at least one sound / action word.
+# Without that word it stays: capitals are also on-screen text that needs translating (signs, name
+# cards, episode titles, "THANK YOU") and shouted dialogue. Only used when most of the file is in
+# mixed case (in an all-caps file every line looks like this).
+_BARE_CAPS = re.compile(r"-?\s*[A-Z][A-Z0-9 ,'’&-]*[A-Z0-9,]")
+_SOUND_WORDS = frozenset("""
+    ALARM APPLAUSE APPROACHES APPROACHING BARKING BARKS BEEP BEEPING BEEPS BLIPS BREATHES BREATHING
+    BUZZES BUZZING CHAINSAW CHATTER CHATTERING CHEERING CHIMES CHIMING CHIRPING CHIRPS CHOKES CHOKING
+    CHUCKLES CHUCKLING CLATTERS CLEARS CLICKING CLICKS CLOSES CLUNKS COUGHING COUGHS CRASHES CREAKING
+    CREAKS CRIES CROAKILY CRYING DING DINGS DISTANTLY DOORBELL EXHALES EXPLOSION GASPING GASPS GIGGLES
+    GIGGLING GROANING GROANS GROWLING GROWLS GRUNTING GRUNTS GULPS GUNFIRE GUNSHOT GUNSHOTS HEAVILY
+    HELICOPTER HISSES HONKING HONKS HOWLS HUMMING HUMS INHALES KNOCK KNOCKING KNOCKS LAUGHING LAUGHS
+    LAUGHTER MEOWING MEOWS MOOS MUMBLES MUMBLING MUTTERING MUTTERS OVERHEAD PANTING PANTS PIPS
+    REVS RINGING RINGS RUMBLES RUMBLING RUSTLING SCOFFS SCREAMING SCREAMS SCREECHES SHAKILY SHATTERS SHOUTING SHOUTS
+    SIGHING SIGHS SIREN SIRENS SLAMMING SLAMS SLURPS SMACKS SNARLS SNIFFING SNIFFLES SNIFFS SNORES
+    SNORING SOBBING SOBS SPEAKS SPLASHING OPENS SQUEAKS STAMMERS STATIC STIRS STUTTERS SWALLOWS THUD THUDS
+    THUNDER TICKING TONE CONTINUES TINKLING VIBRATES VIBRATING WAILING WAILS WHINES WHINING WHIRRING WHIRRS WHISPERING
+    WHISPERS WHISTLES WHISTLING WHOOPS YAWNS YELLING YELLS
+""".split())
+_SOUND_PHRASES = ("ENGINE STARTS", "OVER PHONE", "WATER RUNNING", "CHILDREN PLAYING", "MUSIC PLAYING", "PULLS AWAY")
+
+
+def is_bare_caps_cue(line: str) -> bool:
+    s = line.strip()
+    if not _BARE_CAPS.fullmatch(s):
+        return False
+    words = re.split(r"[ ,]+", s.lstrip("- ").strip(" ,"))
+    return bool(_SOUND_WORDS.intersection(words)) or any(p in " ".join(words) for p in _SOUND_PHRASES)
+
+
+def clean_line(line: str, bare_caps: bool = False) -> str:
+    if bare_caps and is_bare_caps_cue(re.sub(r"<[^>]+>|\{[^}]*\}", "", line)):
+        return ""
     s = re.sub(r"\{[^}]*\}", "", line)  # {\an8}
     s = re.sub(r"<[^>]+>", "", s)  # <i> <font>
     s = re.sub(r"\b[0-9C]X(?:BET)?\b", "", s)  # betting-site watermark burnt into theatre-copy OCR ("1XBET")
@@ -189,6 +223,10 @@ def split_speakers(line: str) -> str:
 def clean_cues(cues: list[Cue]) -> tuple[list[Cue], dict]:
     stats = {"input": len(cues), "ads": 0, "empty": 0}
     out: list[Cue] = []
+    # Bare capital sound cues are only removed when most lines with letters have lowercase in them.
+    texts = [re.sub(r"<[^>]+>|\{[^}]*\}", "", l) for c in cues for l in c.lines]
+    with_letters = [t for t in texts if re.search(r"[A-Za-z]", t)]
+    bare_caps = bool(with_letters) and sum(bool(re.search(r"[a-z]", t)) for t in with_letters) / len(with_letters) >= 0.7
     for c in cues:
         # Tags stripped first: "<font>Sync corrections</font> by <font>name</font>" must still match.
         if AD.search(re.sub(r"<[^>]+>|\{[^}]*\}", "", " ".join(c.lines))):
@@ -198,7 +236,7 @@ def clean_cues(cues: list[Cue]) -> tuple[list[Cue], dict]:
         joined = re.sub(r"\[[^\]]*\]", "", joined)  # brackets spanning lines
         joined = re.sub(r"(?m)\[[^\]\n]*$", "", joined)  # unclosed "[music"
         joined = re.sub(r"(?m)^[^\[\n]*\]", "", joined)  # orphan "continues]"
-        lines = [l for l in (clean_line(x) for x in joined.split("\n")) if l]
+        lines = [l for l in (clean_line(x, bare_caps) for x in joined.split("\n")) if l]
         if len(lines) == 1 and len(c.lines) == 1:
             lines[0] = re.sub(r"^-\s+(?=\S)", "", lines[0])
         if not lines:
