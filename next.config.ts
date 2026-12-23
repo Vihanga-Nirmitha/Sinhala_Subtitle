@@ -21,6 +21,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  async redirects() {
+    // Categories that were merged into "other".
+    return [{ source: "/category/spanish", destination: "/category/other", permanent: true }];
+  },
 };
 
 export default nextConfig;

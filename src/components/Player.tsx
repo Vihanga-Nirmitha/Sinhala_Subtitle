@@ -16,6 +16,7 @@ type TitleInfo = { slug: string; title: string; year?: number; type: string; adu
 type SubInfo = { id: string; season: number | null; episode: number | null; release: string; fileName: string; score?: number };
 type Chosen = { id?: string; label: string; detail: string; slug?: string };
 
+const CTRL = "rounded bg-black/60 px-2.5 py-1 text-sm font-medium text-white hover:bg-black/80";
 const AD_EVERY_MS = 90_000; // a fresh pause ad at most every 90 seconds
 
 const epCode = (s: SubInfo) =>
@@ -157,35 +158,48 @@ export default function Player({ initialSlug, initialSubId }: { initialSlug?: st
   }, [query]);
 
   // ---- drawing the subtitle ----
+  // One loop per video, reading the latest cues and offset from refs. (Before, every timeupdate
+  // started another loop, and loops left over from an old offset kept drawing the old line.)
+  const cuesRef = useRef(cues);
+  const offsetRef = useRef(offset);
+  const drawRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    cuesRef.current = cues;
+    offsetRef.current = offset;
+    drawRef.current();
+  }, [cues, offset]);
+
   useEffect(() => {
     const v = video.current;
     if (!v) return;
     let raf = 0;
-    let last = -2;
-    const tick = () => {
-      const i = cueAt(cues, v.currentTime - offset);
-      if (i !== last) {
-        last = i;
-        setLine(i >= 0 ? cues[i].text : "");
-      }
-      if (!v.paused) raf = requestAnimationFrame(tick);
+    const draw = () => {
+      const list = cuesRef.current;
+      const i = cueAt(list, v.currentTime - offsetRef.current);
+      setLine(i >= 0 ? list[i].text : ""); // same text: React skips the re-render
+    };
+    const loop = () => {
+      draw();
+      raf = v.paused || v.ended ? 0 : requestAnimationFrame(loop);
     };
     const start = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(tick);
+      if (!raf) raf = requestAnimationFrame(loop);
     };
-    tick();
+    drawRef.current = draw;
+    draw();
     v.addEventListener("play", start);
-    v.addEventListener("seeked", tick);
-    v.addEventListener("timeupdate", tick);
+    v.addEventListener("seeked", draw);
+    v.addEventListener("timeupdate", draw);
     if (!v.paused) start();
     return () => {
       cancelAnimationFrame(raf);
+      raf = 0;
+      drawRef.current = () => {};
       v.removeEventListener("play", start);
-      v.removeEventListener("seeked", tick);
-      v.removeEventListener("timeupdate", tick);
+      v.removeEventListener("seeked", draw);
+      v.removeEventListener("timeupdate", draw);
     };
-  }, [cues, offset, videoUrl]);
+  }, [videoUrl]);
 
   // Text size follows the player's height.
   useEffect(() => {
@@ -230,6 +244,70 @@ export default function Player({ initialSlug, initialSubId }: { initialSlug?: st
       v.removeEventListener("webkitbeginfullscreen", on);
       v.removeEventListener("webkitendfullscreen", off);
     };
+  }, [videoUrl]);
+
+  const skip = (seconds: number) => {
+    const v = video.current;
+    if (!v) return;
+    const end = Number.isFinite(v.duration) ? v.duration : Infinity;
+    v.currentTime = Math.min(Math.max(0, v.currentTime + seconds), end);
+  };
+
+  // Keyboard: ← / → skip 10 s, ↑ / ↓ volume, Space play / pause (J / L skip too).
+  // Caught before the video's own key handling, so a key never acts twice.
+  const [flash, setFlash] = useState("");
+  const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const showFlash = (text: string) => {
+    setFlash(text);
+    clearTimeout(flashTimer.current);
+    flashTimer.current = setTimeout(() => setFlash(""), 900);
+  };
+
+  useEffect(() => {
+    if (!videoUrl) return;
+    const onKey = (e: KeyboardEvent) => {
+      const v = video.current;
+      if (!v || e.ctrlKey || e.metaKey || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable)) return;
+      let handled = true;
+      switch (e.key) {
+        case "ArrowLeft":
+        case "j":
+        case "J":
+          skip(-10);
+          showFlash("↺ 10s");
+          break;
+        case "ArrowRight":
+        case "l":
+        case "L":
+          skip(10);
+          showFlash("10s ↻");
+          break;
+        case "ArrowUp":
+        case "ArrowDown": {
+          const vol = Math.min(1, Math.max(0, Math.round((v.volume + (e.key === "ArrowUp" ? 0.1 : -0.1)) * 10) / 10));
+          v.volume = vol;
+          v.muted = vol === 0;
+          showFlash(`${vol === 0 ? "🔇" : "🔊"} ${Math.round(vol * 100)}%`);
+          break;
+        }
+        case " ":
+        case "Spacebar":
+          if (e.repeat) break;
+          if (v.paused) void v.play();
+          else v.pause();
+          break;
+        default:
+          handled = false;
+      }
+      if (handled) {
+        e.preventDefault(); // no page scroll, no button press, no second skip by the video itself
+        e.stopPropagation();
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [videoUrl]);
 
   const toggleFullscreen = () => {
@@ -321,6 +399,12 @@ export default function Player({ initialSlug, initialSubId }: { initialSlug?: st
             {vttUrl && <track kind="subtitles" srcLang="si" label="සිංහල" src={vttUrl} />}
           </video>
 
+          {flash && (
+            <div className="pointer-events-none absolute left-1/2 top-[12%] z-10 -translate-x-1/2 rounded-md bg-black/70 px-3 py-1.5 text-lg font-semibold text-white">
+              {flash}
+            </div>
+          )}
+
           {line && (
             <div
               className="pointer-events-none absolute inset-x-0 flex justify-center px-[6%] text-center"
@@ -335,16 +419,19 @@ export default function Player({ initialSlug, initialSubId }: { initialSlug?: st
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            aria-label="සම්පූර්ණ තිරය / Full screen"
-            className={`absolute right-2 top-2 rounded bg-black/60 px-2.5 py-1 text-sm text-white transition hover:bg-black/80 ${
-              paused ? "opacity-100" : "opacity-40 hover:opacity-100"
-            }`}
+          <div
+            className={`absolute right-2 top-2 z-10 flex gap-1.5 transition ${paused ? "opacity-100" : "opacity-40 hover:opacity-100"}`}
           >
-            {fullscreen ? "✕" : "⛶"}
-          </button>
+            <button type="button" onClick={() => skip(-10)} aria-label="තත්පර 10ක් පසුපසට / Back 10 seconds" className={CTRL}>
+              ↺ 10
+            </button>
+            <button type="button" onClick={() => skip(10)} aria-label="තත්පර 10ක් ඉදිරියට / Forward 10 seconds" className={CTRL}>
+              10 ↻
+            </button>
+            <button type="button" onClick={toggleFullscreen} aria-label="සම්පූර්ණ තිරය / Full screen" className={CTRL}>
+              {fullscreen ? "✕" : "⛶"}
+            </button>
+          </div>
 
           {/* Pause ad: stays loaded between pauses, a fresh one at most every 90 s. */}
           {adKey > 0 && adInside && (

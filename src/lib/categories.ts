@@ -19,8 +19,8 @@ export const CATEGORIES: Category[] = [
   { slug: "korean", label: "Korean", labelSi: "කොරියානු", group: "language" },
   { slug: "japanese", label: "Japanese", labelSi: "ජපන්", group: "language" },
   { slug: "chinese", label: "Chinese", labelSi: "චීන", group: "language" },
-  { slug: "spanish", label: "Spanish", labelSi: "ස්පාඤ්ඤ", group: "language" },
-  // Any language without its own category above (French, Thai, Turkish...).
+  // Any language without its own category above (Spanish, French, Thai, Turkish...).
+  // Spanish had its own category until 2026-12-23; /category/spanish redirects here (next.config.ts).
   { slug: "other", label: "Other", labelSi: "වෙනත්", group: "language" },
   { slug: "anime", label: "Anime", labelSi: "ඇනිමේ", group: "special" },
   { slug: "adult", label: "18+", labelSi: "වැඩිහිටියන්ට", group: "special" },
