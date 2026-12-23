@@ -21,7 +21,7 @@ function bannerDoc(p: BannerPlacement) {
   const opts = JSON.stringify({ key: p.key, format: "iframe", height: p.height, width: p.width, params: {} });
   return `<!doctype html><html><head><meta name="referrer" content="origin"><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}</style></head><body>
 <script>atOptions = ${opts};</script>
-<script src="https://${esc(p.host)}/${esc(p.key)}/invoke.js"></script>
+<script data-cfasync="false" src="${esc(p.src)}"></script>
 ${HEIGHT_REPORTER}</body></html>`;
 }
 
@@ -47,7 +47,7 @@ export default function AdSlot({ kind = "banner", className = "" }: { kind?: "ba
       if (kind === "native") return NATIVE.key && NATIVE.src ? { html: nativeDoc(), height: 260 } : null;
       const wide = window.matchMedia("(min-width: 768px)").matches;
       const p = (wide && BANNER_728.key ? BANNER_728 : BANNER_300.key ? BANNER_300 : BANNER_728);
-      return p.key && p.host ? { html: bannerDoc(p), width: p.width, height: p.height } : null;
+      return p.key && p.src ? { html: bannerDoc(p), width: p.width, height: p.height } : null;
     };
     const io = new IntersectionObserver(
       (entries) => {

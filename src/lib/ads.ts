@@ -1,30 +1,41 @@
-// Adsterra placements. Fill each in from the Adsterra publisher panel (Websites → Get code): the
-// key is the long id in the code, the host is the domain its invoke.js script comes from (it
-// varies per account, e.g. "www.highperformanceformat.com"). These values are public: they are in
-// every page's HTML anyway. Empty key = that slot renders nothing.
+// Adsterra placements, from the Adsterra publisher panel (Websites → Get code). For each, copy the
+// key (in atOptions / the container id) and the script URL from the code. These values are public:
+// they are in every page's HTML anyway. Empty key = that slot renders nothing.
 //
 // Only banners and native banners: no popunder, social bar or direct-link ads on this site.
 
 export interface BannerPlacement {
   key: string;
-  host: string;
+  /** The script URL from the banner code (the one after atOptions). */
+  src: string;
   width: number;
   height: number;
 }
 
 export interface NativePlacement {
   key: string;
-  /** Full script URL from the native banner code, e.g. "https://pl123.effectivecpmrate.com/<key>/invoke.js". */
+  /** The script URL from the native banner code. */
   src: string;
 }
 
 /** 728x90: desktop and tablet (screens 768px and wider). */
-export const BANNER_728: BannerPlacement = { key: "", host: "", width: 728, height: 90 };
+export const BANNER_728: BannerPlacement = {
+  key: "f25bd5eef908293d4524f0d11d5d58dc",
+  src: "https://bicea.org/22/f25bd5eef908293d4524f0d11d5d58dc",
+  width: 728,
+  height: 90,
+};
 
 /** 300x250: phones, and the fallback when the 728x90 isn't set. */
-export const BANNER_300: BannerPlacement = { key: "", host: "", width: 300, height: 250 };
+export const BANNER_300: BannerPlacement = {
+  key: "d40e8a9d03a62307c7181f10b10a437e",
+  src: "https://bicea.org/22/d40e8a9d03a62307c7181f10b10a437e",
+  width: 300,
+  height: 250,
+};
 
 /** Native banner (a row of ad cards that fits the page width). */
-export const NATIVE: NativePlacement = { key: "", src: "" };
-
-export const adsEnabled = () => Boolean(BANNER_728.key || BANNER_300.key || NATIVE.key);
+export const NATIVE: NativePlacement = {
+  key: "39054e16960a769dd391e125d8a9f0c3",
+  src: "https://bicea.org/21/39054e16960a769dd391e125d8a9f0c3",
+};
