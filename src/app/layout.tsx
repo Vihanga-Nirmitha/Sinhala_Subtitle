@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Inter, Noto_Sans_Sinhala } from "next/font/google";
 import AdSense from "@/components/AdSense";
 import Footer from "@/components/Footer";
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="mx-auto max-w-7xl px-4">{children}</main>
         <Footer />
         {ADSENSE_CLIENT && <AdSense client={ADSENSE_CLIENT} />}
+        <Analytics />
       </body>
     </html>
   );
