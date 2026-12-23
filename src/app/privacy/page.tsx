@@ -73,8 +73,8 @@ export default function PrivacyPage() {
           .
         </li>
         <li>
-          Each ad runs in a separate, restricted frame: it cannot read this site&apos;s pages or your 18+ choice, and
-          clicking an ad opens the advertiser&apos;s site in a new tab.
+          Each ad runs in a separate frame that cannot redirect the page you are on; clicking an ad opens the
+          advertiser&apos;s site in a new tab.
         </li>
         <li>
           You can opt out of many vendors&apos; cookies for personalised advertising at{" "}

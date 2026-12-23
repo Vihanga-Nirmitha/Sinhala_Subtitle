@@ -1,7 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, type User } from "firebase/auth";
+import {
+  browserSessionPersistence,
+  getAuth,
+  onAuthStateChanged,
+  setPersistence,
+  signInWithEmailAndPassword,
+  signOut,
+  type User,
+} from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import {
   deleteContactMessages,
@@ -46,6 +54,13 @@ export default function AdminPage() {
 function AdminApp() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+
+  // The login is kept only in this tab (sessionStorage), not in storage every page of the site can
+  // read: ad frames run on this origin (AdSlot), so they must not find an admin token there.
+  // setPersistence also moves an older saved login out of IndexedDB.
+  useEffect(() => {
+    void setPersistence(getAuth(getFirebaseApp()), browserSessionPersistence).catch(() => {});
+  }, []);
 
   useEffect(
     () =>
@@ -94,7 +109,9 @@ function Login() {
         setBusy(true);
         setError("");
         try {
-          await signInWithEmailAndPassword(getAuth(getFirebaseApp()), email, password);
+          const auth = getAuth(getFirebaseApp());
+          await setPersistence(auth, browserSessionPersistence);
+          await signInWithEmailAndPassword(auth, email, password);
         } catch (err) {
           setError((err as Error).message);
         } finally {

@@ -7,13 +7,15 @@ import { BANNER_300, BANNER_728, NATIVE, type BannerPlacement } from "@/lib/ads"
  * One Adsterra ad, inside its own sandboxed iframe:
  * - each ad gets its own document, so several banners can share a page (Adsterra's code uses a
  *   global `atOptions`, which would clash on one page);
- * - the sandbox has no allow-same-origin and no allow-top-navigation, so ad scripts can't read this
- *   site, its cookies, or redirect the visitor's page; clicks still open the advertiser in a new tab.
+ * - the sandbox has no allow-top-navigation, so ads can't redirect the visitor's page; clicks still
+ *   open the advertiser in a new tab. It does allow-same-origin: Adsterra's script needs cookies and
+ *   localStorage and shows nothing without them (opaque origin). So nothing sensitive may live in
+ *   this origin's storage: the /admin login is kept per tab (browserSessionPersistence).
  * The ad document reports its height so native ads fit without a scrollbar.
  * Never rendered on 18+ pages (callers skip it) and loaded only when it comes near the screen.
  */
 
-const SANDBOX = "allow-scripts allow-popups allow-popups-to-escape-sandbox";
+const SANDBOX = "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox";
 
 const esc = (s: string) => s.replace(/[^A-Za-z0-9._:/-]/g, "");
 
