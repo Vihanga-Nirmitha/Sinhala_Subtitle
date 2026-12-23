@@ -35,7 +35,16 @@ export default function SubtitleRow({ sub, episodeHref, episodeName }: { sub: Su
           <span>{formatDate(sub.createdAt)}</span>
         </p>
       </div>
-      <DownloadButton id={sub.id} fileName={sub.fileName} />
+      <div className="flex shrink-0 items-center gap-2">
+        <Link
+          href={`/player?t=${sub.titleSlug}&s=${sub.id}`}
+          rel="nofollow"
+          className="whitespace-nowrap rounded-md border border-white/15 px-3 py-2 text-sm text-zinc-200 hover:border-brand hover:text-white"
+        >
+          ▶ ඔන්ලයින් බලන්න
+        </Link>
+        <DownloadButton id={sub.id} fileName={sub.fileName} />
+      </div>
     </li>
   );
 }

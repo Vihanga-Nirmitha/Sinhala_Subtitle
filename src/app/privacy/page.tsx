@@ -41,6 +41,14 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
+      <h2>The online player</h2>
+      <p>
+        The player at /player plays a video from your own device. The video is never uploaded: it stays on your device.
+        To find the matching subtitle, the player sends us only the video&apos;s file name, which we do not store. If no
+        subtitle matches, we keep only the film&apos;s title (for example &ldquo;the movie 2026&rdquo;), with nothing that
+        identifies you, so we know which subtitles people want.
+      </p>
+
       <h2>Cookies and local storage</h2>
       <p>
         Our ad partner, Adsterra, and the advertisers it works with may use cookies to show ads (see{" "}

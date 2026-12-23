@@ -37,6 +37,11 @@ export default function Header() {
               මුල් පිටුව
             </Link>
           </li>
+          <li>
+            <Link href="/player" className="block rounded px-3 py-1.5 font-semibold text-brand hover:bg-white/5">
+              ▶ ප්ලේයරය
+            </Link>
+          </li>
           {CATEGORIES.map((c) => (
             <li key={c.slug}>
               <Link

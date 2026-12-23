@@ -39,7 +39,16 @@ ${HEIGHT_REPORTER}</body></html>`;
 
 const HEIGHT_REPORTER = `<script>(function(){var last=0;function send(){var h=document.documentElement.scrollHeight;if(h!==last){last=h;parent.postMessage({adHeight:h},"*");}}new ResizeObserver(send).observe(document.documentElement);setInterval(send,1000);})();</script>`;
 
-export default function AdSlot({ kind = "banner", className = "" }: { kind?: "banner" | "native"; className?: string }) {
+export default function AdSlot({
+  kind = "banner",
+  className = "",
+  bare = false,
+}: {
+  kind?: "banner" | "native";
+  className?: string;
+  /** No outer margin (for the player's pause overlay). */
+  bare?: boolean;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [doc, setDoc] = useState<{ html: string; width?: number; height: number } | null>(null);
@@ -81,7 +90,7 @@ export default function AdSlot({ kind = "banner", className = "" }: { kind?: "ba
   }, [doc, kind]);
 
   return (
-    <aside ref={box} aria-label="Advertisement" className={`flex flex-col items-center ${doc ? "my-8" : ""} ${className}`}>
+    <aside ref={box} aria-label="Advertisement" className={`flex flex-col items-center ${doc && !bare ? "my-8" : ""} ${className}`}>
       {doc && (
         <>
           <span className="mb-1 text-[10px] uppercase tracking-wider text-zinc-500">Advertisement</span>
