@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
+import AdSlot from "@/components/AdSlot";
 import AgeGate from "@/components/AgeGate";
 import JsonLd from "@/components/JsonLd";
 import Poster from "@/components/Poster";
@@ -133,6 +134,8 @@ export default async function EpisodePage({ params }: Props) {
               උපසිරැසි නොගැලපේ නම්, ඔබේ වීඩියෝවේ release නමට ගැලපෙන ගොනුව තෝරන්න.
             </p>
           </section>
+
+          {!title.adult && <AdSlot />}
 
           <section className="mt-6" aria-labelledby="about-heading">
             <h2 id="about-heading" className="mb-2 text-lg font-bold text-white">{title.title} {ep.code} Sinhala Sub ගැන</h2>

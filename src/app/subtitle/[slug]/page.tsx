@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import AdSlot from "@/components/AdSlot";
 import AgeGate from "@/components/AgeGate";
 import SubtitleRow from "@/components/SubtitleRow";
 import JsonLd from "@/components/JsonLd";
@@ -256,12 +257,16 @@ export default async function TitlePage({ params }: Props) {
             </p>
           </section>
 
+          {!title.adult && <AdSlot />}
+
           <section className="mt-8" aria-labelledby="about-heading">
             <h2 id="about-heading" className="mb-2 text-lg font-bold text-white">{name} Sinhala Sub ගැන</h2>
             <p className="leading-8 text-zinc-300">{titleSummary(title, subs, name)}</p>
           </section>
 
           {subs.length > 0 && <HowToUse name={name} />}
+
+          {!title.adult && <AdSlot kind="native" />}
         </div>
       </div>
     </article>

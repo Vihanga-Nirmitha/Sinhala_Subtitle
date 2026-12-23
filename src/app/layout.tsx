@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { Inter, Noto_Sans_Sinhala } from "next/font/google";
-import AdSense from "@/components/AdSense";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import JsonLd from "@/components/JsonLd";
 import { isFirebaseConfigured } from "@/lib/firebase";
-import { ADSENSE_CLIENT, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -23,8 +22,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: { type: "website", siteName: SITE_NAME, locale: "si_LK", url: "/" },
   twitter: { card: "summary_large_image" },
-  // Lets Google verify the site for AdSense, also on pages where the ad script is not loaded.
-  ...(ADSENSE_CLIENT && { other: { "google-adsense-account": ADSENSE_CLIENT } }),
 };
 
 export const viewport: Viewport = { themeColor: "#09090b" };
@@ -54,7 +51,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main className="mx-auto max-w-7xl px-4">{children}</main>
         <Footer />
-        {ADSENSE_CLIENT && <AdSense client={ADSENSE_CLIENT} />}
         <Analytics />
       </body>
     </html>

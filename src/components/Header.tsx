@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { NAV_CATEGORIES } from "@/lib/categories";
+import { CATEGORIES } from "@/lib/categories";
 import { SITE_NAME } from "@/lib/site";
 import LogoMark from "./LogoMark";
 
@@ -37,7 +37,7 @@ export default function Header() {
               මුල් පිටුව
             </Link>
           </li>
-          {NAV_CATEGORIES.map((c) => (
+          {CATEGORIES.map((c) => (
             <li key={c.slug}>
               <Link
                 href={`/category/${c.slug}`}

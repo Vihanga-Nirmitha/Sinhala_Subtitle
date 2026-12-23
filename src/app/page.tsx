@@ -1,9 +1,10 @@
 import Link from "next/link";
+import AdSlot from "@/components/AdSlot";
 import ComingSoon from "@/components/ComingSoon";
 import NewArrivals from "@/components/NewArrivals";
 import Poster from "@/components/Poster";
 import Section from "@/components/Section";
-import { NAV_CATEGORIES } from "@/lib/categories";
+import { CATEGORIES } from "@/lib/categories";
 import { getLatestTitles, getPopularTitles, getTitlesByCategory } from "@/lib/data";
 import { SITE_TAGLINE_SI } from "@/lib/site";
 
@@ -12,16 +13,14 @@ import { SITE_TAGLINE_SI } from "@/lib/site";
 export const revalidate = false;
 
 export default async function HomePage() {
-  // 18+ titles are left off the homepage (Google AdSense review), so fetch extra and keep 12.
-  const [latest, popular, movies, tv] = (
-    await Promise.all([
-      getLatestTitles(24),
-      getPopularTitles(24),
-      getTitlesByCategory("movies", 24),
-      getTitlesByCategory("tv-series", 24),
-    ])
-  ).map((list) => list.filter((t) => !t.adult).slice(0, 12));
-  const heroPosters = popular.filter((t) => t.poster).slice(0, 6);
+  // 18+ titles only appear in the 18+ category (the queries leave them out of these rows).
+  const [latest, popular, movies, tv] = await Promise.all([
+    getLatestTitles(12),
+    getPopularTitles(12),
+    getTitlesByCategory("movies", 12),
+    getTitlesByCategory("tv-series", 12),
+  ]);
+  const heroPosters = popular.filter((t) => t.poster && !t.adult).slice(0, 6);
 
   return (
     <>
@@ -58,7 +57,7 @@ export default async function HomePage() {
           කාණ්ඩ <span className="text-sm font-normal text-zinc-400">/ Categories</span>
         </h2>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-          {NAV_CATEGORIES.map((c) => (
+          {CATEGORIES.map((c) => (
             <Link
               key={c.slug}
               href={`/category/${c.slug}`}
@@ -77,8 +76,10 @@ export default async function HomePage() {
 
       <Section heading="නවතම උපසිරැසි" subheading="Latest subtitles" titles={latest} />
       <Section heading="ජනප්‍රියම" subheading="Most popular" titles={popular} />
+      <AdSlot />
       <Section heading="චිත්‍රපට" subheading="Movies" href="/category/movies" titles={movies} />
       <Section heading="ටීවී කතාමාලා" subheading="TV series" href="/category/tv-series" titles={tv} />
+      <AdSlot />
       <ComingSoon />
 
       {!latest.length && !popular.length && (

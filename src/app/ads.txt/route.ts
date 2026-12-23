@@ -1,10 +1,9 @@
-import { ADSENSE_CLIENT } from "@/lib/site";
-
-// /ads.txt: authorises Google AdSense to sell ads on this site (IAB ads.txt standard).
+// /ads.txt (IAB standard): lists the ad networks allowed to sell this site's ads. Adsterra doesn't
+// need an entry; add its line here if the Adsterra panel ever asks for one.
 export const dynamic = "force-static";
 
+const LINES: string[] = [];
+
 export function GET() {
-  const pub = ADSENSE_CLIENT.replace(/^ca-/, "");
-  const body = pub ? `google.com, ${pub}, DIRECT, f08c47fec0942fa0\n` : "";
-  return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  return new Response(LINES.map((l) => `${l}\n`).join(""), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }

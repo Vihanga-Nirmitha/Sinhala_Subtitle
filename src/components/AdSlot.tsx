@@ -1,0 +1,98 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { BANNER_300, BANNER_728, NATIVE, type BannerPlacement } from "@/lib/ads";
+
+/**
+ * One Adsterra ad, inside its own sandboxed iframe:
+ * - each ad gets its own document, so several banners can share a page (Adsterra's code uses a
+ *   global `atOptions`, which would clash on one page);
+ * - the sandbox has no allow-same-origin and no allow-top-navigation, so ad scripts can't read this
+ *   site, its cookies, or redirect the visitor's page; clicks still open the advertiser in a new tab.
+ * The ad document reports its height so native ads fit without a scrollbar.
+ * Never rendered on 18+ pages (callers skip it) and loaded only when it comes near the screen.
+ */
+
+const SANDBOX = "allow-scripts allow-popups allow-popups-to-escape-sandbox";
+
+const esc = (s: string) => s.replace(/[^A-Za-z0-9._:/-]/g, "");
+
+function bannerDoc(p: BannerPlacement) {
+  const opts = JSON.stringify({ key: p.key, format: "iframe", height: p.height, width: p.width, params: {} });
+  return `<!doctype html><html><head><meta name="referrer" content="origin"><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}</style></head><body>
+<script>atOptions = ${opts};</script>
+<script src="https://${esc(p.host)}/${esc(p.key)}/invoke.js"></script>
+${HEIGHT_REPORTER}</body></html>`;
+}
+
+function nativeDoc() {
+  return `<!doctype html><html><head><meta name="referrer" content="origin"><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;font-family:system-ui,sans-serif;color:#e4e4e7}a{color:#e4e4e7}</style></head><body>
+<script async data-cfasync="false" src="${esc(NATIVE.src)}"></script>
+<div id="container-${esc(NATIVE.key)}"></div>
+${HEIGHT_REPORTER}</body></html>`;
+}
+
+const HEIGHT_REPORTER = `<script>(function(){var last=0;function send(){var h=document.documentElement.scrollHeight;if(h!==last){last=h;parent.postMessage({adHeight:h},"*");}}new ResizeObserver(send).observe(document.documentElement);setInterval(send,1000);})();</script>`;
+
+export default function AdSlot({ kind = "banner", className = "" }: { kind?: "banner" | "native"; className?: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [doc, setDoc] = useState<{ html: string; width?: number; height: number } | null>(null);
+
+  // Pick the placement once on the client (phone or wide screen), only when the slot nears the screen.
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const choose = () => {
+      if (kind === "native") return NATIVE.key && NATIVE.src ? { html: nativeDoc(), height: 260 } : null;
+      const wide = window.matchMedia("(min-width: 768px)").matches;
+      const p = (wide && BANNER_728.key ? BANNER_728 : BANNER_300.key ? BANNER_300 : BANNER_728);
+      return p.key && p.host ? { html: bannerDoc(p), width: p.width, height: p.height } : null;
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          setDoc(choose());
+        }
+      },
+      { rootMargin: "400px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [kind]);
+
+  // Native ads report their real height.
+  useEffect(() => {
+    if (!doc || kind !== "native") return;
+    const onMsg = (e: MessageEvent) => {
+      if (e.source !== frame.current?.contentWindow) return;
+      const h = Number((e.data as { adHeight?: unknown })?.adHeight);
+      if (Number.isFinite(h) && h > 0 && h < 2000) setDoc((d) => (d && d.height !== h ? { ...d, height: h } : d));
+    };
+    window.addEventListener("message", onMsg);
+    return () => window.removeEventListener("message", onMsg);
+  }, [doc, kind]);
+
+  return (
+    <aside ref={box} aria-label="Advertisement" className={`flex flex-col items-center ${doc ? "my-8" : ""} ${className}`}>
+      {doc && (
+        <>
+          <span className="mb-1 text-[10px] uppercase tracking-wider text-zinc-500">Advertisement</span>
+          <iframe
+            ref={frame}
+            title="Advertisement"
+            sandbox={SANDBOX}
+            srcDoc={doc.html}
+            loading="lazy"
+            scrolling="no"
+            width={doc.width ?? "100%"}
+            height={doc.height}
+            className="max-w-full border-0"
+            style={{ colorScheme: "normal" }}
+          />
+        </>
+      )}
+    </aside>
+  );
+}

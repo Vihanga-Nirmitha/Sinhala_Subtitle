@@ -23,20 +23,10 @@ export default function AgeGate({ children }: { children: React.ReactNode }) {
     setOk(true);
   };
 
-  // Marker read by AdSense.tsx: never load ads on 18+ pages.
-  const noAds = <span data-no-ads hidden />;
-
-  if (ok)
-    return (
-      <>
-        {noAds}
-        {children}
-      </>
-    );
+  if (ok) return <>{children}</>;
 
   return (
     <div className="relative">
-      {noAds}
       <div aria-hidden className="pointer-events-none select-none blur-xl">
         {children}
       </div>

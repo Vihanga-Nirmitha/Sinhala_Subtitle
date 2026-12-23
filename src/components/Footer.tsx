@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { NAV_CATEGORIES } from "@/lib/categories";
+import { CATEGORIES } from "@/lib/categories";
 import { CONTACT_EMAIL, SITE_NAME, SITE_TAGLINE_SI } from "@/lib/site";
 
 export default function Footer() {
@@ -18,7 +18,7 @@ export default function Footer() {
         <nav aria-label="Footer categories">
           <p className="mb-2 text-sm font-semibold text-zinc-300">කාණ්ඩ</p>
           <ul className="grid grid-cols-2 gap-1 text-sm sm:grid-cols-3">
-            {NAV_CATEGORIES.map((c) => (
+            {CATEGORIES.map((c) => (
               <li key={c.slug}>
                 <Link href={`/category/${c.slug}`} className="text-zinc-400 hover:text-brand">
                   {c.label} Sinhala Subtitles

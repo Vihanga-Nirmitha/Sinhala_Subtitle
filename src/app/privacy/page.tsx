@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <InfoPage title="Privacy policy" titleSi="රහස්‍යතා ප්‍රතිපත්තිය" updated="13 December 2026">
+    <InfoPage title="Privacy policy" titleSi="රහස්‍යතා ප්‍රතිපත්තිය" updated="23 December 2026">
       <p>
         අපි හැකි තරම් අඩු තොරතුරු ප්‍රමාණයක් එකතු කරමු. උපසිරැසි බාගත කිරීමට ගිණුමක් සෑදීම අවශ්‍ය නැත.
       </p>
@@ -43,11 +43,11 @@ export default function PrivacyPage() {
 
       <h2>Cookies and local storage</h2>
       <p>
-        We use Google AdSense to show ads, and Google and its partners use cookies for this (see{" "}
-        <a href="#advertising">Advertising</a> below). We do not set any tracking cookies ourselves and we do not use
-        analytics services. If you confirm that you are 18 or older to see an 18+ title, that choice is remembered in
-        your browser&apos;s local storage only. You can clear cookies and local storage at any time in your browser
-        settings.
+        Our ad partner, Adsterra, and the advertisers it works with may use cookies to show ads (see{" "}
+        <a href="#advertising">Advertising</a> below). We do not set any tracking cookies ourselves. We count visits
+        with Vercel Analytics, which uses no cookies and does not identify you. If you confirm that you are 18 or
+        older to see an 18+ title, that choice is remembered in your browser&apos;s local storage only. You can clear
+        cookies and local storage at any time in your browser settings.
       </p>
 
       <h2>Where the data is kept</h2>
@@ -59,42 +59,32 @@ export default function PrivacyPage() {
 
       <h2 id="advertising">Advertising / දැන්වීම්</h2>
       <p>
-        මෙම වෙබ් අඩවිය නොමිලේ පවත්වාගෙන යාමට අපි Google AdSense දැන්වීම් පෙන්වමු. ඔබට ගැළපෙන දැන්වීම් පෙන්වීමට Google සහ එහි
-        හවුල්කරුවන් cookies භාවිත කරයි.
+        මෙම වෙබ් අඩවිය නොමිලේ පවත්වාගෙන යාමට අපි Adsterra දැන්වීම් පෙන්වමු. දැන්වීම් පෙන්වීමට Adsterra සහ එහි දැන්වීම්කරුවන්
+        cookies භාවිත කළ හැක.
       </p>
-      <p>We show ads from Google AdSense to keep this site free. In particular:</p>
+      <p>We show ads from Adsterra to keep this site free. In particular:</p>
       <ul>
         <li>
-          Third-party vendors, including Google, use cookies to serve ads based on your previous visits to this website
-          and other websites.
-        </li>
-        <li>
-          Google&apos;s use of advertising cookies enables it and its partners to serve ads to you based on your visits
-          to this site and/or other sites on the Internet.
-        </li>
-        <li>
-          You can opt out of personalised advertising in Google&apos;s{" "}
-          <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">
-            Ads Settings
+          Adsterra and the advertisers it works with may use cookies and similar technology to choose and measure ads,
+          as described in{" "}
+          <a href="https://adsterra.com/privacy-policy/" target="_blank" rel="noopener noreferrer">
+            Adsterra&apos;s privacy policy
           </a>
-          , or opt out of other vendors&apos; cookies for personalised advertising at{" "}
+          .
+        </li>
+        <li>
+          Each ad runs in a separate, restricted frame: it cannot read this site&apos;s pages or your 18+ choice, and
+          clicking an ad opens the advertiser&apos;s site in a new tab.
+        </li>
+        <li>
+          You can opt out of many vendors&apos; cookies for personalised advertising at{" "}
           <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">
             www.aboutads.info
           </a>
-          .
-        </li>
-        <li>
-          Learn more about{" "}
-          <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">
-            how Google uses information from sites that use its services
-          </a>
-          .
+          , or block third-party cookies in your browser settings.
         </li>
       </ul>
-      <p>
-        Visitors in the European Economic Area, the UK and Switzerland are asked for consent before personalised ads
-        are shown, and can change that choice at any time. Ads are not shown on pages with 18+ titles.
-      </p>
+      <p>Ads are not shown on pages with 18+ titles.</p>
 
       <h2>Children</h2>
       <p>

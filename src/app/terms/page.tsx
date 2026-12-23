@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <InfoPage title="Terms of use" titleSi="භාවිත කොන්දේසි" updated="13 December 2026">
+    <InfoPage title="Terms of use" titleSi="භාවිත කොන්දේසි" updated="23 December 2026">
       <p>
         මෙම වෙබ් අඩවිය භාවිත කිරීමෙන් ඔබ පහත කොන්දේසිවලට එකඟ වේ. By using {SITE_NAME} you agree to these terms. If you
         do not agree, please do not use the site.
@@ -56,7 +56,7 @@ export default function TermsPage() {
 
       <h2>Advertising and other sites</h2>
       <p>
-        The site shows ads from Google AdSense, as described in our <Link href="/privacy">privacy policy</Link>. We are
+        The site shows ads from Adsterra, as described in our <Link href="/privacy">privacy policy</Link>. We are
         not responsible for the content of ads or of other websites they link to.
       </p>
 
