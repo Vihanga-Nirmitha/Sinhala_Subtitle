@@ -257,7 +257,7 @@ export default async function TitlePage({ params }: Props) {
             </p>
           </section>
 
-          {!title.adult && <AdSlot />}
+          <AdSlot />
 
           <section className="mt-8" aria-labelledby="about-heading">
             <h2 id="about-heading" className="mb-2 text-lg font-bold text-white">{name} Sinhala Sub ගැන</h2>
@@ -266,7 +266,7 @@ export default async function TitlePage({ params }: Props) {
 
           {subs.length > 0 && <HowToUse name={name} />}
 
-          {!title.adult && <AdSlot kind="native" />}
+          <AdSlot kind="native" />
         </div>
       </div>
     </article>

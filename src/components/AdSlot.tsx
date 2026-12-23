@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { BANNER_300, BANNER_728, NATIVE, type BannerPlacement } from "@/lib/ads";
 
 /**
@@ -12,8 +12,11 @@ import { BANNER_300, BANNER_728, NATIVE, type BannerPlacement } from "@/lib/ads"
  *   localStorage and shows nothing without them (opaque origin). So nothing sensitive may live in
  *   this origin's storage: the /admin login is kept per tab (browserSessionPersistence).
  * The ad document reports its height so native ads fit without a scrollbar.
- * Never rendered on 18+ pages (callers skip it) and loaded only when it comes near the screen.
+ * Loaded only when it comes near the screen, and not while an 18+ page is still behind its age check.
  */
+
+/** True inside AgeGate's blurred preview: ads wait until the visitor confirms their age. */
+export const AdsOnHold = createContext(false);
 
 const SANDBOX = "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox";
 
@@ -40,11 +43,12 @@ export default function AdSlot({ kind = "banner", className = "" }: { kind?: "ba
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [doc, setDoc] = useState<{ html: string; width?: number; height: number } | null>(null);
+  const onHold = useContext(AdsOnHold);
 
   // Pick the placement once on the client (phone or wide screen), only when the slot nears the screen.
   useEffect(() => {
     const el = box.current;
-    if (!el) return;
+    if (!el || onHold) return;
     const choose = () => {
       if (kind === "native") return NATIVE.key && NATIVE.src ? { html: nativeDoc(), height: 260 } : null;
       const wide = window.matchMedia("(min-width: 768px)").matches;
@@ -62,7 +66,7 @@ export default function AdSlot({ kind = "banner", className = "" }: { kind?: "ba
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [kind]);
+  }, [kind, onHold]);
 
   // Native ads report their real height.
   useEffect(() => {

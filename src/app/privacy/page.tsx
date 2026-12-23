@@ -84,7 +84,6 @@ export default function PrivacyPage() {
           , or block third-party cookies in your browser settings.
         </li>
       </ul>
-      <p>Ads are not shown on pages with 18+ titles.</p>
 
       <h2>Children</h2>
       <p>

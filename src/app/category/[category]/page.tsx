@@ -49,7 +49,7 @@ export default async function CategoryPage({ params }: Props) {
           <p className="py-16 text-center text-zinc-400">මෙම කාණ්ඩයේ තවම කිසිවක් නැත.</p>
         )}
       </div>
-      {c.slug !== "adult" && titles.length > 0 && <AdSlot />}
+      {titles.length > 0 && <AdSlot />}
     </>
   );
 

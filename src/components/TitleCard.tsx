@@ -15,7 +15,7 @@ export default function TitleCard({ title }: { title: Title }) {
         <Poster
           src={title.poster}
           alt={`${title.title}${title.year ? ` (${title.year})` : ""}`}
-          className={`h-full w-full transition duration-300 group-hover:scale-105 ${title.adult ? "blur-md" : ""}`}
+          className="h-full w-full transition duration-300 group-hover:scale-105"
         />
         <div className="absolute left-2 top-2 flex gap-1">
           <span className="rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-brand">

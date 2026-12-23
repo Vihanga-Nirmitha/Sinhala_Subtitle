@@ -135,7 +135,7 @@ export default async function EpisodePage({ params }: Props) {
             </p>
           </section>
 
-          {!title.adult && <AdSlot />}
+          <AdSlot />
 
           <section className="mt-6" aria-labelledby="about-heading">
             <h2 id="about-heading" className="mb-2 text-lg font-bold text-white">{title.title} {ep.code} Sinhala Sub ගැන</h2>
