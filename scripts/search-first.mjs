@@ -100,13 +100,24 @@ async function resolve(text) {
 
 function localImdbIds() {
   const ids = new Set();
-  for (const area of ["old", "new", "english"]) {
+  for (const area of ["old", "new", "english", "english-done", "takedowns"]) {
     const dir = join(DOCS, area);
     if (!existsSync(dir)) continue;
     for (const f of readdirSync(dir, { withFileTypes: true })) {
       if (!f.isDirectory()) continue;
       try {
         const meta = JSON.parse(readFileSync(join(dir, f.name, "film.json"), "utf8"));
+        if (meta.imdbId) ids.add(meta.imdbId);
+      } catch {}
+    }
+  }
+  // Titles taken down after a copyright notice (scripts/takedown.mjs): never suggest them again.
+  const td = join(DOCS, "takedowns");
+  if (existsSync(td)) {
+    for (const f of readdirSync(td)) {
+      if (!f.endsWith(".takedown.json")) continue;
+      try {
+        const meta = JSON.parse(readFileSync(join(td, f), "utf8"));
         if (meta.imdbId) ids.add(meta.imdbId);
       } catch {}
     }

@@ -115,3 +115,17 @@ export async function touchSearchEntry(slug: string, updatedAt: number, episode?
     tx.set(ref, { items });
   });
 }
+
+/**
+ * Titles removed after a copyright notice live in takedowns/{slug} (with their IMDb id), so the
+ * scripts can't add them back under the same slug or a new one. Throws 410 Gone for those.
+ */
+export async function assertNotTakenDown(slug: string, imdbId?: string) {
+  const db = adminDb();
+  if ((await db.doc(`takedowns/${slug}`).get()).exists) {
+    throw new HttpError(410, `"${slug}" was taken down after a copyright notice and can't be added again`);
+  }
+  if (imdbId && !(await db.collection("takedowns").where("imdbId", "==", imdbId).limit(1).get()).empty) {
+    throw new HttpError(410, `${imdbId} was taken down after a copyright notice and can't be added again`);
+  }
+}

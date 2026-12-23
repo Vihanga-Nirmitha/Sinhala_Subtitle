@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { buildCategories, getCategory, LANGUAGES } from "@/lib/categories";
 import { slugify } from "@/lib/format";
-import { adminDb, handle, HttpError, json, requireAdmin, upsertSearchEntry } from "@/lib/server/admin";
+import { adminDb, assertNotTakenDown, handle, HttpError, json, requireAdmin, upsertSearchEntry } from "@/lib/server/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -114,6 +114,8 @@ export const POST = handle(async (req: Request) => {
       episodeInfo: episodeInfo(body.episodeInfo),
     }).filter(([, v]) => v !== undefined),
   );
+
+  await assertNotTakenDown(slug, fields.imdbId as string | undefined);
 
   const db = adminDb();
   const ref = db.doc(`titles/${slug}`);
