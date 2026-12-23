@@ -81,6 +81,7 @@ async function tvmaze(imdbId) {
   const episodeInfo = {};
   for (const ep of eps ?? []) {
     if (ep.season == null || ep.number == null) continue; // specials
+    if (ep.season > 999 || ep.number > 9999) continue; // seasons numbered by year (e.g. Naruto 2002): no match with our SxxEyy files
     const name = String(ep.name ?? "").trim();
     const e = {};
     if (name && !/^(episode|chapter|ep\.?)\s*#?\d+$/i.test(name) && name.length <= 150) e.n = name;
