@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { BANNER_300, BANNER_728, NATIVE, type BannerPlacement } from "@/lib/ads";
+import { BANNER_160, BANNER_300, BANNER_728, NATIVE, type BannerPlacement } from "@/lib/ads";
 
 /**
  * One Adsterra ad, inside its own sandboxed iframe:
@@ -44,7 +44,8 @@ export default function AdSlot({
   className = "",
   bare = false,
 }: {
-  kind?: "banner" | "native";
+  /** banner: 728x90 or 300x250 by screen width; box: always 300x250; rail: 160x600. */
+  kind?: "banner" | "box" | "rail" | "native";
   className?: string;
   /** No outer margin (for the player's pause overlay). */
   bare?: boolean;
@@ -61,7 +62,12 @@ export default function AdSlot({
     const choose = () => {
       if (kind === "native") return NATIVE.key && NATIVE.src ? { html: nativeDoc(), height: 260 } : null;
       const wide = window.matchMedia("(min-width: 768px)").matches;
-      const p = (wide && BANNER_728.key ? BANNER_728 : BANNER_300.key ? BANNER_300 : BANNER_728);
+      const p =
+        kind === "rail" ? BANNER_160
+        : kind === "box" ? BANNER_300
+        : wide && BANNER_728.key ? BANNER_728
+        : BANNER_300.key ? BANNER_300
+        : BANNER_728;
       return p.key && p.src ? { html: bannerDoc(p), width: p.width, height: p.height } : null;
     };
     const io = new IntersectionObserver(

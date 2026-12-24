@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import AdSlot from "@/components/AdSlot";
+import SideAds from "@/components/SideAds";
 import AgeGate from "@/components/AgeGate";
 import JsonLd from "@/components/JsonLd";
 import Poster from "@/components/Poster";
@@ -97,6 +98,7 @@ export default async function EpisodePage({ params }: Props) {
 
   const content = (
     <article>
+      <SideAds />
       <nav aria-label="Breadcrumb" className="mt-6 text-xs text-zinc-400">
         <Link href="/" className="hover:text-brand">මුල් පිටුව</Link> /{" "}
         <Link href={`/category/${typeCat.slug}`} className="hover:text-brand">{typeCat.label}</Link> /{" "}
@@ -104,9 +106,13 @@ export default async function EpisodePage({ params }: Props) {
         <span className="text-zinc-300">{ep.code}</span>
       </nav>
 
-      <div className="mt-4 grid gap-6 md:grid-cols-[200px_1fr] md:gap-10">
+      <div className="mt-4 grid gap-6 md:grid-cols-[200px_1fr] md:gap-10 lg:grid-cols-[300px_1fr]">
         <div className="mx-auto w-40 md:w-full">
           <Poster src={title.poster} alt={`${showName(title)} poster`} eager className="aspect-[2/3] w-full rounded-xl shadow-2xl ring-1 ring-white/10" />
+          {/* Side banner in the empty column under the poster; not on phones, where it would push the title down. */}
+          <div className="sticky top-28 mt-6 hidden lg:block">
+            <AdSlot kind="box" bare />
+          </div>
         </div>
 
         <div>

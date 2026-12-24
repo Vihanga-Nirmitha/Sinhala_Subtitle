@@ -34,6 +34,14 @@ export const BANNER_300: BannerPlacement = {
   height: 250,
 };
 
+/** 160x600: tall banners left and right of the page on wide screens (SideAds). */
+export const BANNER_160: BannerPlacement = {
+  key: "cce2ec9b07de25358dc599780872367f",
+  src: "https://bicea.org/22/cce2ec9b07de25358dc599780872367f",
+  width: 160,
+  height: 600,
+};
+
 /** Native banner (a row of ad cards that fits the page width). */
 export const NATIVE: NativePlacement = {
   key: "39054e16960a769dd391e125d8a9f0c3",

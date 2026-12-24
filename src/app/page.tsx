@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AdSlot from "@/components/AdSlot";
+import SideAds from "@/components/SideAds";
 import ComingSoon from "@/components/ComingSoon";
 import NewArrivals from "@/components/NewArrivals";
 import Poster from "@/components/Poster";
@@ -81,6 +82,7 @@ export default async function HomePage() {
       <Section heading="ටීවී කතාමාලා" subheading="TV series" href="/category/tv-series" titles={tv} />
       <AdSlot />
       <ComingSoon />
+      <SideAds />
 
       {!latest.length && !popular.length && (
         <p className="mt-16 text-center text-zinc-400">තවම කිසිදු චිත්‍රපටයක් එක් කර නැත. / No titles yet.</p>
