@@ -1,5 +1,6 @@
 import Link from "next/link";
 import DownloadButton from "@/components/DownloadButton";
+import WatchOnlineButton from "@/components/WatchOnlineButton";
 import { episodeCode, formatBytes, formatCount, formatDate } from "@/lib/format";
 import type { Subtitle } from "@/lib/types";
 
@@ -36,13 +37,7 @@ export default function SubtitleRow({ sub, episodeHref, episodeName }: { sub: Su
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-2">
-        <Link
-          href={`/player?t=${sub.titleSlug}&s=${sub.id}`}
-          rel="nofollow"
-          className="whitespace-nowrap rounded-md border border-white/15 px-3 py-2 text-sm text-zinc-200 hover:border-brand hover:text-white"
-        >
-          ▶ ඔන්ලයින් බලන්න
-        </Link>
+        <WatchOnlineButton href={`/player?t=${sub.titleSlug}&s=${sub.id}`} />
         <DownloadButton id={sub.id} fileName={sub.fileName} />
       </div>
     </li>

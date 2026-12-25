@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import AdSlot from "@/components/AdSlot";
 import Player from "@/components/Player";
+import SideAds from "@/components/SideAds";
 import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -18,11 +19,17 @@ export default async function PlayerPage({ searchParams }: Props) {
 
   return (
     <div className="mx-auto max-w-5xl">
+      <SideAds content="medium" />
       <h1 className="mt-8 text-2xl font-bold text-white">සිංහල උපසිරැසි සමඟ චිත්‍රපට බලන්න</h1>
       <p className="mt-2 text-zinc-400">
         ඔබේ උපාංගයේ ඇති චිත්‍රපටය හෝ කථාංගය තෝරන්න. ගොනුවේ නමෙන් ගැලපෙන සිංහල උපසිරැසිය ස්වයංක්‍රීයව පෙන්වයි. වීඩියෝව කොහේවත්
         upload වන්නේ නැත.
       </p>
+
+      {/* Not on phones: there it would push the player off the first screen. */}
+      <div className="hidden md:block">
+        <AdSlot />
+      </div>
 
       <div className="mt-6">
         <Player initialSlug={slug} initialSubId={subId} />
@@ -42,6 +49,14 @@ export default async function PlayerPage({ searchParams }: Props) {
           <li>නිවැරදි උපසිරැසිය හමු නොවුණොත් “වෙනස් කරන්න” ඔබා නමෙන් සොයන්න.</li>
         </ul>
       </section>
+
+      {/* Two 300x250 side by side, one on phones. */}
+      <div className="flex justify-center gap-6">
+        <AdSlot kind="box" />
+        <div className="hidden md:block">
+          <AdSlot kind="box" />
+        </div>
+      </div>
 
       <AdSlot kind="native" />
     </div>

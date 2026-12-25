@@ -5,7 +5,7 @@
 - Me: add an `AdsterraSlot` component (loads one placement, lazy, with a fixed height so the page doesn't jump).
 - Placements: homepage between sections, category pages after every ~12 titles, title pages below the subtitle table.
 - Keep every ad clearly apart from download buttons and labelled "Advertisement".
-- Banners and native only: no popunder, no social bar, no direct-link ads.
+- Banners and native, plus (since 2026-12-25) the Social Bar on every public page and the Smartlink on the "watch online" button only. No popunder.
 - No ads on 18+ pages (reuse the existing `data-no-ads` marker from AgeGate).
 - Mobile: only the 300x250 banner (the 728x90 doesn't fit small screens).
 - Ask Adsterra for the ads.txt line if they give one; add it to `src/app/ads.txt/route.ts`.

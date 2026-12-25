@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <InfoPage title="Privacy policy" titleSi="රහස්‍යතා ප්‍රතිපත්තිය" updated="23 December 2026">
+    <InfoPage title="Privacy policy" titleSi="රහස්‍යතා ප්‍රතිපත්තිය" updated="25 December 2026">
       <p>
         අපි හැකි තරම් අඩු තොරතුරු ප්‍රමාණයක් එකතු කරමු. උපසිරැසි බාගත කිරීමට ගිණුමක් සෑදීම අවශ්‍ය නැත.
       </p>
@@ -81,8 +81,15 @@ export default function PrivacyPage() {
           .
         </li>
         <li>
-          Each ad runs in a separate frame that cannot redirect the page you are on; clicking an ad opens the
+          Banner ads run in separate frames that cannot redirect the page you are on; clicking one opens the
           advertiser&apos;s site in a new tab.
+        </li>
+        <li>
+          A small notification-style ad (Adsterra&apos;s Social Bar) can appear over the page. Its script runs in the
+          page itself, not in a separate frame.
+        </li>
+        <li>
+          The &ldquo;ඔන්ලයින් බලන්න&rdquo; (watch online) button opens the player, and also opens an ad in a new tab.
         </li>
         <li>
           You can opt out of many vendors&apos; cookies for personalised advertising at{" "}

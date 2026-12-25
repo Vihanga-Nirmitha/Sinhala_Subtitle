@@ -2,7 +2,8 @@
 // key (in atOptions / the container id) and the script URL from the code. These values are public:
 // they are in every page's HTML anyway. Empty key = that slot renders nothing.
 //
-// Only banners and native banners: no popunder, social bar or direct-link ads on this site.
+// Banners, native banners, the Social Bar (every public page) and the Smartlink ("watch online" button
+// only). No popunder.
 
 export interface BannerPlacement {
   key: string;
@@ -47,3 +48,9 @@ export const NATIVE: NativePlacement = {
   key: "39054e16960a769dd391e125d8a9f0c3",
   src: "https://bicea.org/21/39054e16960a769dd391e125d8a9f0c3",
 };
+
+/** Social Bar script, loaded once per page load (SocialBar). Empty = off. */
+export const SOCIAL_BAR_SRC = "https://bicea.org/14/627c5c367735de5468da793fe4d532b5";
+
+/** Smartlink, opened in a new tab by the "watch online" button only (WatchOnlineButton). Empty = off. */
+export const SMART_LINK = "https://arwf.org/4/8cba66decb89d76f8d0103baf24abadf";

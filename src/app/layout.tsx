@@ -4,6 +4,7 @@ import { Inter, Noto_Sans_Sinhala } from "next/font/google";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import JsonLd from "@/components/JsonLd";
+import SocialBar from "@/components/SocialBar";
 import { isFirebaseConfigured } from "@/lib/firebase";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main className="mx-auto max-w-7xl px-4">{children}</main>
         <Footer />
+        <SocialBar />
         <Analytics />
       </body>
     </html>
