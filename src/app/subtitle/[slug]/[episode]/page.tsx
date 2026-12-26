@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import AdSlot from "@/components/AdSlot";
-import SideAds from "@/components/SideAds";
+import SponsorSlot from "@/components/SponsorSlot";
 import AgeGate from "@/components/AgeGate";
 import JsonLd from "@/components/JsonLd";
 import Poster from "@/components/Poster";
@@ -98,24 +97,23 @@ export default async function EpisodePage({ params }: Props) {
 
   const content = (
     <article>
-      <SideAds />
       <nav aria-label="Breadcrumb" className="mt-6 text-xs text-zinc-400">
-        <Link href="/" className="hover:text-brand">මුල් පිටුව</Link> /{" "}
-        <Link href={`/category/${typeCat.slug}`} className="hover:text-brand">{typeCat.label}</Link> /{" "}
-        <Link href={seriesUrl} className="hover:text-brand">{title.title}</Link> /{" "}
+        <Link prefetch={false} href="/" className="hover:text-brand">මුල් පිටුව</Link> /{" "}
+        <Link prefetch={false} href={`/category/${typeCat.slug}`} className="hover:text-brand">{typeCat.label}</Link> /{" "}
+        <Link prefetch={false} href={seriesUrl} className="hover:text-brand">{title.title}</Link> /{" "}
         <span className="text-zinc-300">{ep.code}</span>
       </nav>
 
       <div className="mt-4 grid gap-6 md:grid-cols-[200px_1fr] md:gap-10 lg:grid-cols-[300px_1fr]">
         <div className="mx-auto w-40 md:w-full">
           <Poster src={title.poster} alt={`${showName(title)} poster`} eager className="aspect-[2/3] w-full rounded-xl shadow-2xl ring-1 ring-white/10" />
-          {/* Side banner in the empty column under the poster; not on phones, where it would push the title down. */}
+          {/* Sponsor in the empty column under the poster; on smaller screens it goes under the subtitle list. */}
           <div className="sticky top-28 mt-6 hidden lg:block">
-            <AdSlot kind="box" bare />
+            <SponsorSlot spot="title" />
           </div>
         </div>
 
-        <div>
+        <div className="min-w-0">
           <h1 className="text-3xl font-extrabold text-white sm:text-4xl">
             {title.title} {ep.code}
             <span className="mt-1 block text-lg font-semibold text-brand">
@@ -124,7 +122,7 @@ export default async function EpisodePage({ params }: Props) {
             {info?.n && <span className="mt-1 block text-base font-medium text-zinc-300">“{info.n}”</span>}
           </h1>
           <p className="mt-2 text-sm text-zinc-400">
-            <Link href={seriesUrl} className="text-brand hover:underline">{showName(title)}</Link> කතාමාලාවේ සියලුම කථාංග සඳහා සිංහල උපසිරැසි
+            <Link prefetch={false} href={seriesUrl} className="text-brand hover:underline">{showName(title)}</Link> කතාමාලාවේ සියලුම කථාංග සඳහා සිංහල උපසිරැසි
           </p>
 
           <section className="mt-6" aria-labelledby="subs-heading">
@@ -141,7 +139,7 @@ export default async function EpisodePage({ params }: Props) {
             </p>
           </section>
 
-          <AdSlot />
+          <SponsorSlot spot="title" className="mt-8 lg:hidden" />
 
           <section className="mt-6" aria-labelledby="about-heading">
             <h2 id="about-heading" className="mb-2 text-lg font-bold text-white">{title.title} {ep.code} Sinhala Sub ගැන</h2>
@@ -151,15 +149,15 @@ export default async function EpisodePage({ params }: Props) {
 
           <nav aria-label="Episodes" className="mt-6 flex flex-wrap gap-3 text-sm">
             {prev && (
-              <Link href={`${seriesUrl}/${prev.slug}`} className="rounded-md border border-white/10 px-3 py-1.5 text-zinc-200 hover:border-brand hover:text-brand">
+              <Link prefetch={false} href={`${seriesUrl}/${prev.slug}`} className="rounded-md border border-white/10 px-3 py-1.5 text-zinc-200 hover:border-brand hover:text-brand">
                 ← {prev.code}{nameOf(prev) ? ` · ${nameOf(prev)}` : ""}
               </Link>
             )}
-            <Link href={seriesUrl} className="rounded-md border border-white/10 px-3 py-1.5 text-zinc-200 hover:border-brand hover:text-brand">
+            <Link prefetch={false} href={seriesUrl} className="rounded-md border border-white/10 px-3 py-1.5 text-zinc-200 hover:border-brand hover:text-brand">
               සියලුම කථාංග
             </Link>
             {next && (
-              <Link href={`${seriesUrl}/${next.slug}`} className="rounded-md border border-white/10 px-3 py-1.5 text-zinc-200 hover:border-brand hover:text-brand">
+              <Link prefetch={false} href={`${seriesUrl}/${next.slug}`} className="rounded-md border border-white/10 px-3 py-1.5 text-zinc-200 hover:border-brand hover:text-brand">
                 {next.code}{nameOf(next) ? ` · ${nameOf(next)}` : ""} →
               </Link>
             )}
@@ -182,7 +180,7 @@ export default async function EpisodePage({ params }: Props) {
                   {e.slug === ep.slug ? (
                     <span className="block rounded bg-brand px-2.5 py-1 font-semibold text-black">{e.code}</span>
                   ) : (
-                    <Link href={`${seriesUrl}/${e.slug}`} title={nameOf(e)} className="block rounded bg-white/5 px-2.5 py-1 text-zinc-200 hover:bg-brand hover:text-black">
+                    <Link prefetch={false} href={`${seriesUrl}/${e.slug}`} title={nameOf(e)} className="block rounded bg-white/5 px-2.5 py-1 text-zinc-200 hover:bg-brand hover:text-black">
                       {e.code}
                     </Link>
                   )}

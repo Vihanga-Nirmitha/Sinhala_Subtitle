@@ -20,7 +20,7 @@ export default function Footer() {
           <ul className="grid grid-cols-2 gap-1 text-sm sm:grid-cols-3">
             {CATEGORIES.map((c) => (
               <li key={c.slug}>
-                <Link href={`/category/${c.slug}`} className="text-zinc-400 hover:text-brand">
+                <Link prefetch={false} href={`/category/${c.slug}`} className="text-zinc-400 hover:text-brand">
                   {c.label} Sinhala Subtitles
                 </Link>
               </li>
@@ -30,11 +30,12 @@ export default function Footer() {
       </div>
       <div className="border-t border-white/5 py-4 text-center text-xs text-zinc-500">
         <nav aria-label="Site information" className="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
-          <Link href="/about" className="hover:text-brand">අප ගැන / About</Link>
-          <Link href="/contact" className="hover:text-brand">අප අමතන්න / Contact</Link>
-          <Link href="/privacy" className="hover:text-brand">Privacy Policy</Link>
-          <Link href="/terms" className="hover:text-brand">Terms of Use</Link>
-          <Link href="/dmca" className="hover:text-brand">DMCA</Link>
+          <Link prefetch={false} href="/about" className="hover:text-brand">අප ගැන / About</Link>
+          <Link prefetch={false} href="/contact" className="hover:text-brand">අප අමතන්න / Contact</Link>
+          <Link prefetch={false} href="/advertise" className="hover:text-brand">දැන්වීම් / Advertise</Link>
+          <Link prefetch={false} href="/privacy" className="hover:text-brand">Privacy Policy</Link>
+          <Link prefetch={false} href="/terms" className="hover:text-brand">Terms of Use</Link>
+          <Link prefetch={false} href="/dmca" className="hover:text-brand">DMCA</Link>
           <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-brand">{CONTACT_EMAIL}</a>
         </nav>
         © {new Date().getFullYear()} {SITE_NAME}

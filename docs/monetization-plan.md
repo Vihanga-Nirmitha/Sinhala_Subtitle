@@ -1,15 +1,16 @@
-# Monetization plan: Adsterra now, Daraz affiliate next, sponsors later
+# Monetization plan: Adsterra download steps and sponsors now, Daraz affiliate next
 
-## Phase 1: Adsterra (this week, you already have the account)
-- You: create Banner 728x90, Banner 300x250 and Native Banner placements in the Adsterra panel and send me their keys/codes.
-- Me: add an `AdsterraSlot` component (loads one placement, lazy, with a fixed height so the page doesn't jump).
-- Placements: homepage between sections, category pages after every ~12 titles, title pages below the subtitle table.
-- Keep every ad clearly apart from download buttons and labelled "Advertisement".
-- Banners and native, plus (since 2026-12-25) the Social Bar on every public page and the Smartlink on the "watch online" button only. No popunder.
-- No ads on 18+ pages (reuse the existing `data-no-ads` marker from AgeGate).
-- Mobile: only the 300x250 banner (the 728x90 doesn't fit small screens).
-- Ask Adsterra for the ads.txt line if they give one; add it to `src/app/ads.txt/route.ts`.
-- Decide on AdSense: remove the AdSense script and component (my suggestion), or keep it until the review answers.
+## Phase 1: Adsterra (changed 2026-12-26: banners earned nothing)
+- No Adsterra banners, native ads or popunder script. Only the Social Bar (every public page) and the Smartlink.
+- Smartlink: the "watch online" button, and the download page `/get/<slug>/<id>`.
+- Download page: two steps, each opens the Smartlink in a new tab and waits 5 seconds; then the download is instant. After a full unlock, one step per file for 30 minutes.
+- The steps are honestly called ads, never "verification".
+- To check: ask the Adsterra manager whether "open an ad to unlock" is allowed with the Smartlink.
+- Measure `download_step` and `download_click` (Vercel Analytics events); if many people stop at step 2, go down to one step (`STEPS` in `UnlockDownload.tsx`).
+
+## Sponsor spots (since 2026-12-26)
+- Three spots, set in `src/lib/sponsors.ts`: download page, title/episode pages (both 300x250), top of the home page (970x90, phones 320x100). A free spot shows "Advertise here" and links to `/advertise`.
+- Prices are not published (contact for rates).
 
 ## Phase 2: Daraz affiliate (once you're accepted)
 - You: apply to the Daraz Affiliate Program with the site URL; it may take days to approve.
@@ -26,9 +27,8 @@
 - Check page speed after ads go in; remove a slot if it makes pages noticeably slower.
 
 ## Phase 4: Direct sponsors and Telegram (when traffic is steady)
-- Add an "Advertise with us" page with traffic numbers from Vercel Analytics.
-- Offer one fixed monthly banner slot to Sri Lankan businesses (replaces one Adsterra slot).
+- Sell the three sponsor spots to Sri Lankan businesses, with monthly traffic numbers from Vercel Analytics.
 - Start a Telegram channel for new subtitles; sell sponsored posts once it grows.
 
 ## Not doing
-- Popunders, redirect ads, paid shortlinks before downloads: they hurt Google ranking and visitor trust.
+- Popunder script (fires on any click), redirect ads, paid shortlinks.

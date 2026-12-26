@@ -7,6 +7,7 @@ export const CONTACT_TOPICS = {
   copyright: "Copyright / DMCA",
   request: "Subtitle request",
   fix: "Wrong or bad subtitle",
+  sponsor: "Advertising / sponsorship",
   other: "Other",
 } as const;
 export type ContactTopic = keyof typeof CONTACT_TOPICS;

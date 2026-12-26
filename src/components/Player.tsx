@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import AdSlot from "./AdSlot";
 import { cueAt, parseSubtitle, toVtt, type Cue } from "@/lib/subtitle-cues";
 
 /**
@@ -9,7 +8,6 @@ import { cueAt, parseSubtitle, toVtt, type Cue } from "@/lib/subtitle-cues";
  * with a Sinhala subtitle from this site, matched by the video's file name.
  * Subtitles are drawn over the video by this component, so timing and size can be changed;
  * on iPhone's own full-screen player a <track> with the same cues takes over.
- * An ad is shown only while the video is paused, never during playback.
  */
 
 type TitleInfo = { slug: string; title: string; year?: number; type: string; adult: boolean };
@@ -17,7 +15,6 @@ type SubInfo = { id: string; season: number | null; episode: number | null; rele
 type Chosen = { id?: string; label: string; detail: string; slug?: string };
 
 const CTRL = "rounded bg-black/60 px-2.5 py-1 text-sm font-medium text-white hover:bg-black/80";
-const AD_EVERY_MS = 90_000; // a fresh pause ad at most every 90 seconds
 
 const epCode = (s: SubInfo) =>
   s.episode != null ? `S${String(s.season ?? 1).padStart(2, "0")}E${String(s.episode).padStart(2, "0")}` : "";
@@ -49,9 +46,6 @@ export default function Player({ initialSlug, initialSubId }: { initialSlug?: st
   const [fullscreen, setFullscreen] = useState(false);
 
   const [paused, setPaused] = useState(true);
-  const [adKey, setAdKey] = useState(0);
-  const [adInside, setAdInside] = useState(true);
-  const lastAd = useRef(0);
 
   const [problem, setProblem] = useState<"" | "format" | "audio">("");
   const fromLink = useRef(false);
@@ -318,22 +312,6 @@ export default function Player({ initialSlug, initialSubId }: { initialSlug?: st
     v?.webkitEnterFullscreen?.(); // iPhone
   };
 
-  // ---- pause ad ----
-  const onPause = () => {
-    const v = video.current;
-    setPaused(true);
-    if (!v || v.currentTime < 1) return;
-    const box = wrap.current;
-    const wide = window.matchMedia("(min-width: 768px)").matches;
-    const w = box?.clientWidth ?? 0;
-    const h = box?.clientHeight ?? 0;
-    setAdInside(wide ? w >= 740 && h >= 180 : w >= 310 && h >= 320);
-    if (Date.now() - lastAd.current >= AD_EVERY_MS) {
-      lastAd.current = Date.now();
-      setAdKey((k) => k + 1);
-    }
-  };
-
   // ---- formats the browser can't play ----
   const onPlaying = () => {
     setPaused(false);
@@ -346,7 +324,6 @@ export default function Player({ initialSlug, initialSubId }: { initialSlug?: st
   };
 
   const fontPx = Math.max(14, Math.round((boxH || 360) * 0.048 * scale));
-  const showAd = paused && adKey > 0;
 
   return (
     <div>
@@ -390,7 +367,7 @@ export default function Player({ initialSlug, initialSubId }: { initialSlug?: st
             playsInline
             controlsList="nofullscreen nodownload"
             className={`w-full ${fullscreen ? "h-full" : "max-h-[80vh]"}`}
-            onPause={onPause}
+            onPause={() => setPaused(true)}
             onPlay={() => setPaused(false)}
             onPlaying={onPlaying}
             onError={() => setProblem("format")}
@@ -432,32 +409,6 @@ export default function Player({ initialSlug, initialSubId }: { initialSlug?: st
               {fullscreen ? "✕" : "⛶"}
             </button>
           </div>
-
-          {/* Pause ad: stays loaded between pauses, a fresh one at most every 90 s. */}
-          {adKey > 0 && adInside && (
-            <div
-              className={`absolute inset-0 flex-col items-center justify-center gap-3 bg-black/75 ${showAd ? "flex" : "hidden"}`}
-              onClick={(e) => {
-                if (e.target === e.currentTarget) void video.current?.play();
-              }}
-            >
-              <AdSlot key={adKey} bare />
-              <button
-                type="button"
-                onClick={() => void video.current?.play()}
-                className="rounded-md bg-brand px-5 py-2 font-semibold text-black hover:bg-amber-300"
-              >
-                ▶ දිගටම බලන්න
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Small screens: the pause ad goes under the video instead of over it. */}
-      {videoUrl && adKey > 0 && !adInside && (
-        <div className={showAd ? "block" : "hidden"}>
-          <AdSlot key={adKey} />
         </div>
       )}
 
@@ -470,7 +421,7 @@ export default function Player({ initialSlug, initialSubId }: { initialSlug?: st
           {chosen?.id && (
             <>
               {" "}
-              <a href={`/download/${chosen.id}`} rel="nofollow" className="font-semibold text-brand underline">
+              <a href={chosen.slug ? `/get/${chosen.slug}/${chosen.id}` : `/download/${chosen.id}`} rel="nofollow" className="font-semibold text-brand underline">
                 උපසිරැසිය බාගන්න
               </a>
             </>

@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import AdSlot from "@/components/AdSlot";
-import SideAds from "@/components/SideAds";
 import AgeGate from "@/components/AgeGate";
 import { TitleGrid } from "@/components/TitleCard";
 import { CATEGORIES, getCategory } from "@/lib/categories";
@@ -50,8 +48,6 @@ export default async function CategoryPage({ params }: Props) {
           <p className="py-16 text-center text-zinc-400">මෙම කාණ්ඩයේ තවම කිසිවක් නැත.</p>
         )}
       </div>
-      {titles.length > 0 && <AdSlot />}
-      {titles.length > 0 && <SideAds />}
     </>
   );
 

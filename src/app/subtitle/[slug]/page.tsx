@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import AdSlot from "@/components/AdSlot";
-import SideAds from "@/components/SideAds";
+import SponsorSlot from "@/components/SponsorSlot";
 import AgeGate from "@/components/AgeGate";
 import SubtitleRow from "@/components/SubtitleRow";
 import JsonLd from "@/components/JsonLd";
@@ -119,10 +118,10 @@ function SubtitleList({ title, subs }: { title: Title; subs: Subtitle[] }) {
                     return (
                       <tr key={r.slug} className="group/row hover:bg-white/5">
                         <td className="whitespace-nowrap px-4 py-3">
-                          <Link href={href} className="rounded bg-brand/15 px-1.5 py-0.5 text-xs font-bold text-brand">{code}</Link>
+                          <Link prefetch={false} href={href} className="rounded bg-brand/15 px-1.5 py-0.5 text-xs font-bold text-brand">{code}</Link>
                         </td>
                         <td className="px-4 py-3">
-                          <Link href={href} className="text-white group-hover/row:text-brand">
+                          <Link prefetch={false} href={href} className="text-white group-hover/row:text-brand">
                             {info?.n || `කථාංගය ${r.episode}`}
                           </Link>
                         </td>
@@ -130,6 +129,7 @@ function SubtitleList({ title, subs }: { title: Title; subs: Subtitle[] }) {
                         <td className="hidden px-4 py-3 text-right text-zinc-400 sm:table-cell">{r.files}</td>
                         <td className="whitespace-nowrap px-4 py-3 text-right">
                           <Link
+                            prefetch={false}
                             href={href}
                             aria-label={`${code} සිංහල උපසිරැසි`}
                             className="inline-flex items-center gap-1 rounded-md bg-brand px-3 py-1.5 text-xs font-bold text-black shadow-md shadow-brand/30 transition hover:bg-amber-300 group-hover/row:bg-amber-300"
@@ -188,7 +188,6 @@ export default async function TitlePage({ params }: Props) {
 
   const content = (
     <article>
-      <SideAds />
       {title.backdrop && (
         <div
           aria-hidden
@@ -198,21 +197,21 @@ export default async function TitlePage({ params }: Props) {
       )}
 
       <nav aria-label="Breadcrumb" className="mt-6 text-xs text-zinc-400">
-        <Link href="/" className="hover:text-brand">මුල් පිටුව</Link> /{" "}
-        <Link href={`/category/${typeCat.slug}`} className="hover:text-brand">{typeCat.label}</Link> /{" "}
+        <Link prefetch={false} href="/" className="hover:text-brand">මුල් පිටුව</Link> /{" "}
+        <Link prefetch={false} href={`/category/${typeCat.slug}`} className="hover:text-brand">{typeCat.label}</Link> /{" "}
         <span className="text-zinc-300">{title.title}</span>
       </nav>
 
       <div className="mt-4 grid gap-6 md:grid-cols-[260px_1fr] md:gap-10 lg:grid-cols-[300px_1fr]">
         <div className="mx-auto w-48 md:w-full">
           <Poster src={title.poster} alt={`${name} poster`} eager className="aspect-[2/3] w-full rounded-xl shadow-2xl ring-1 ring-white/10" />
-          {/* Side banner in the empty column under the poster; not on phones, where it would push the title down. */}
+          {/* Sponsor in the empty column under the poster; on smaller screens it goes under the subtitle list. */}
           <div className="sticky top-28 mt-6 hidden lg:block">
-            <AdSlot kind="box" bare />
+            <SponsorSlot spot="title" />
           </div>
         </div>
 
-        <div>
+        <div className="min-w-0">
           <h1 className="text-3xl font-extrabold text-white sm:text-4xl">
             {name}
             <span className="mt-1 block text-lg font-semibold text-brand">{kindLabel(title)} Sinhala Sub · Sinhala Subtitles Download · සිංහල උපසිරැසි</span>
@@ -223,7 +222,7 @@ export default async function TitlePage({ params }: Props) {
             <li className="rounded-full bg-white/5 px-3 py-1 text-zinc-200">{title.type === "tv" ? "TV Series" : "Movie"}</li>
             {lang && (
               <li>
-                <Link href={`/category/${lang.slug}`} className="block rounded-full bg-white/5 px-3 py-1 text-zinc-200 hover:bg-brand hover:text-black">
+                <Link prefetch={false} href={`/category/${lang.slug}`} className="block rounded-full bg-white/5 px-3 py-1 text-zinc-200 hover:bg-brand hover:text-black">
                   {lang.label}
                 </Link>
               </li>
@@ -263,7 +262,7 @@ export default async function TitlePage({ params }: Props) {
             </p>
           </section>
 
-          <AdSlot />
+          <SponsorSlot spot="title" className="mt-8 lg:hidden" />
 
           <section className="mt-8" aria-labelledby="about-heading">
             <h2 id="about-heading" className="mb-2 text-lg font-bold text-white">{name} Sinhala Sub ගැන</h2>
@@ -271,8 +270,6 @@ export default async function TitlePage({ params }: Props) {
           </section>
 
           {subs.length > 0 && <HowToUse name={name} />}
-
-          <AdSlot kind="native" />
         </div>
       </div>
     </article>

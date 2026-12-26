@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { after } from "next/server";
-import AdSlot from "@/components/AdSlot";
-import SideAds from "@/components/SideAds";
 import { TitleGrid } from "@/components/TitleCard";
 import { getSearchIndex } from "@/lib/data";
 import { isRequestableSearch, logMissedSearch } from "@/lib/server/missedSearches";
@@ -88,8 +86,6 @@ export default async function SearchPage({ searchParams }: Props) {
           )
         )}
       </div>
-      {results.length > 0 && <AdSlot />}
-      <SideAds />
     </>
   );
 }

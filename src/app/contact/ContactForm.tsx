@@ -27,6 +27,7 @@ export default function ContactForm({ defaultTopic }: { defaultTopic?: string })
           <option value="request">උපසිරැසි ඉල්ලීමක් / Subtitle request</option>
           <option value="fix">වැරදි උපසිරැසියක් / Wrong or bad subtitle</option>
           <option value="copyright">Copyright / DMCA notice</option>
+          <option value="sponsor">දැන්වීම් පළ කිරීම / Advertising</option>
           <option value="other">වෙනත් / Other</option>
         </select>
       </label>

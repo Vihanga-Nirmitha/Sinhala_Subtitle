@@ -1,6 +1,5 @@
 import Link from "next/link";
-import AdSlot from "@/components/AdSlot";
-import SideAds from "@/components/SideAds";
+import SponsorSlot from "@/components/SponsorSlot";
 import ComingSoon from "@/components/ComingSoon";
 import NewArrivals from "@/components/NewArrivals";
 import Poster from "@/components/Poster";
@@ -25,7 +24,9 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="relative mt-6 overflow-hidden rounded-2xl bg-zinc-900 ring-1 ring-white/5">
+      <SponsorSlot spot="home" className="mt-4" />
+
+      <section className="relative mt-4 overflow-hidden rounded-2xl bg-zinc-900 ring-1 ring-white/5">
         {heroPosters.length >= 3 && (
           // Decorative collage of popular posters, faded behind the text.
           <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -60,6 +61,7 @@ export default async function HomePage() {
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
           {CATEGORIES.map((c) => (
             <Link
+              prefetch={false}
               key={c.slug}
               href={`/category/${c.slug}`}
               className={`rounded-lg border px-4 py-3 transition hover:-translate-y-0.5 ${
@@ -77,12 +79,9 @@ export default async function HomePage() {
 
       <Section heading="නවතම උපසිරැසි" subheading="Latest subtitles" titles={latest} />
       <Section heading="ජනප්‍රියම" subheading="Most popular" titles={popular} />
-      <AdSlot />
       <Section heading="චිත්‍රපට" subheading="Movies" href="/category/movies" titles={movies} />
       <Section heading="ටීවී කතාමාලා" subheading="TV series" href="/category/tv-series" titles={tv} />
-      <AdSlot />
       <ComingSoon />
-      <SideAds />
 
       {!latest.length && !popular.length && (
         <p className="mt-16 text-center text-zinc-400">තවම කිසිදු චිත්‍රපටයක් එක් කර නැත. / No titles yet.</p>

@@ -7,7 +7,7 @@ import { SOCIAL_BAR_SRC } from "@/lib/ads";
 const OFF_KEY = "no-social-bar";
 
 /**
- * Adsterra's Social Bar, on every public page. Unlike AdSlot it can't be sandboxed: its script draws
+ * Adsterra's Social Bar, on every public page. It can't be sandboxed: its script draws
  * over the page itself, so it can read this page and its storage. It therefore never loads on /admin,
  * nor later in a tab that has opened /admin (the admin login lives in that tab's sessionStorage).
  */

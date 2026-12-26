@@ -19,6 +19,8 @@ Without Firebase keys the site runs in **demo mode** with sample data.
 | `/subtitle/<slug>` | Film/series page: poster, Sinhala description, subtitle file list (TV grouped by season, one file per episode) |
 | `/category/<slug>` | movies, tv-series, english, hindi, tamil, telugu, malayalam, korean, japanese, chinese, anime, adult (18+) |
 | `/search?q=` | Search |
+| `/get/<slug>/<id>` | Download page: two ad steps (5 s each), then the file. One step for 30 min after a full unlock |
+| `/advertise` | Sponsor spots and contact details (sponsors are set in `src/lib/sponsors.ts`) |
 | `/download/<id>` | Downloads a file (adds a UTF-8 BOM so Sinhala shows correctly in players) and counts the download |
 | `/admin` | Admin panel: add/edit titles, upload subtitle files |
 

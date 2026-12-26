@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AdsOnHold } from "./AdSlot";
 
 const KEY = "age-confirmed-18";
 
@@ -29,7 +28,7 @@ export default function AgeGate({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative">
       <div aria-hidden className="pointer-events-none select-none blur-xl">
-        <AdsOnHold.Provider value={true}>{children}</AdsOnHold.Provider>
+        {children}
       </div>
       {ok === false && (
         <div className="absolute inset-0 z-30 flex items-start justify-center pt-24">

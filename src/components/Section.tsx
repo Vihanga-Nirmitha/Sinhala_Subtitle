@@ -22,7 +22,7 @@ export default function Section({
           {subheading && <p className="text-xs uppercase tracking-wider text-zinc-400">{subheading}</p>}
         </div>
         {href && (
-          <Link href={href} className="shrink-0 text-sm text-brand hover:underline">
+          <Link prefetch={false} href={href} className="shrink-0 text-sm text-brand hover:underline">
             සියල්ල බලන්න →
           </Link>
         )}

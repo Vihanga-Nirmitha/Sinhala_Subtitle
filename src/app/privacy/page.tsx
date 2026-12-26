@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <InfoPage title="Privacy policy" titleSi="රහස්‍යතා ප්‍රතිපත්තිය" updated="25 December 2026">
+    <InfoPage title="Privacy policy" titleSi="රහස්‍යතා ප්‍රතිපත්තිය" updated="26 December 2026">
       <p>
         අපි හැකි තරම් අඩු තොරතුරු ප්‍රමාණයක් එකතු කරමු. උපසිරැසි බාගත කිරීමට ගිණුමක් සෑදීම අවශ්‍ය නැත.
       </p>
@@ -53,7 +53,8 @@ export default function PrivacyPage() {
       <p>
         Our ad partner, Adsterra, and the advertisers it works with may use cookies to show ads (see{" "}
         <a href="#advertising">Advertising</a> below). We do not set any tracking cookies ourselves. We count visits
-        with Vercel Analytics, which uses no cookies and does not identify you. If you confirm that you are 18 or
+        with Vercel Analytics, which uses no cookies and does not identify you; it also counts
+        clicks on the download steps. If you confirm that you are 18 or
         older to see an 18+ title, that choice is remembered in your browser&apos;s local storage only. You can clear
         cookies and local storage at any time in your browser settings.
       </p>
@@ -81,12 +82,16 @@ export default function PrivacyPage() {
           .
         </li>
         <li>
-          Banner ads run in separate frames that cannot redirect the page you are on; clicking one opens the
-          advertiser&apos;s site in a new tab.
+          Before a download, the download page asks you to open one or two ads. Each opens in a new tab. Your browser&apos;s
+          local storage remembers for 30 minutes that you did this, so the next files need fewer steps.
         </li>
         <li>
           A small notification-style ad (Adsterra&apos;s Social Bar) can appear over the page. Its script runs in the
           page itself, not in a separate frame.
+        </li>
+        <li>
+          Banners marked &ldquo;Sponsor&rdquo; come from businesses that pay us directly. They are plain images and links; we count
+          clicks on them without identifying you.
         </li>
         <li>
           The &ldquo;ඔන්ලයින් බලන්න&rdquo; (watch online) button opens the player, and also opens an ad in a new tab.

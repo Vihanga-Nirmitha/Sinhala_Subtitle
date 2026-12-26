@@ -198,7 +198,7 @@ export async function deleteTitle(slug: string): Promise<void> {
 
 export interface ContactMessageItem {
   id: string;
-  topic: "copyright" | "request" | "fix" | "other";
+  topic: "copyright" | "request" | "fix" | "sponsor" | "other";
   name: string;
   email: string;
   page: string;

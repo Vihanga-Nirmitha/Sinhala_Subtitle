@@ -56,7 +56,7 @@ function AdminApp() {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
 
   // The login is kept only in this tab (sessionStorage), not in storage every page of the site can
-  // read: ad frames run on this origin (AdSlot), so they must not find an admin token there.
+  // read: the Social Bar ad script runs on this origin, so it must not find an admin token there.
   // setPersistence also moves an older saved login out of IndexedDB.
   useEffect(() => {
     void setPersistence(getAuth(getFirebaseApp()), browserSessionPersistence).catch(() => {});
@@ -205,6 +205,7 @@ const TOPIC_LABELS: Record<ContactMessageItem["topic"], string> = {
   copyright: "Copyright / DMCA",
   request: "Request",
   fix: "Wrong subtitle",
+  sponsor: "Advertising",
   other: "Other",
 };
 

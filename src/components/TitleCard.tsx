@@ -7,6 +7,7 @@ export default function TitleCard({ title }: { title: Title }) {
   const lang = getCategory(title.language);
   return (
     <Link
+      prefetch={false}
       href={`/subtitle/${title.slug}`}
       className="group block overflow-hidden rounded-lg bg-zinc-900 ring-1 ring-white/5 transition hover:-translate-y-0.5 hover:ring-brand/60"
       title={`${title.title} Sinhala Subtitles`}

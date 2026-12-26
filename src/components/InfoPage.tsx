@@ -1,6 +1,4 @@
-import SideAds from "./SideAds";
-
-// Shared layout for the plain text pages (About, Privacy, DMCA, Contact).
+// Shared layout for the plain text pages (About, Privacy, DMCA, Contact, Advertise).
 export default function InfoPage({
   title,
   titleSi,
@@ -14,7 +12,6 @@ export default function InfoPage({
 }) {
   return (
     <article className="mx-auto mt-8 max-w-3xl text-zinc-300">
-      <SideAds content="narrow" />
       <h1 className="text-3xl font-bold text-white">{titleSi}</h1>
       <p className="mt-1 text-lg text-zinc-400">{title}</p>
       {updated && <p className="mt-2 text-xs text-zinc-500">Last updated / අවසන් වරට යාවත්කාලීන කළේ: {updated}</p>}

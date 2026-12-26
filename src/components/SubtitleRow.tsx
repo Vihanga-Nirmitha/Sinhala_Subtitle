@@ -1,5 +1,4 @@
 import Link from "next/link";
-import DownloadButton from "@/components/DownloadButton";
 import WatchOnlineButton from "@/components/WatchOnlineButton";
 import { episodeCode, formatBytes, formatCount, formatDate } from "@/lib/format";
 import type { Subtitle } from "@/lib/types";
@@ -16,9 +15,9 @@ export default function SubtitleRow({ sub, episodeHref, episodeName }: { sub: Su
   return (
     <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
-        <p className="font-medium text-white">
+        <p className="font-medium text-white [overflow-wrap:anywhere]">
           {episodeHref ? (
-            <Link href={episodeHref} className="hover:text-brand">
+            <Link prefetch={false} href={episodeHref} className="hover:text-brand">
               {heading}
             </Link>
           ) : (
@@ -38,7 +37,19 @@ export default function SubtitleRow({ sub, episodeHref, episodeName }: { sub: Su
       </div>
       <div className="flex shrink-0 items-center gap-2">
         <WatchOnlineButton href={`/player?t=${sub.titleSlug}&s=${sub.id}`} />
-        <DownloadButton id={sub.id} fileName={sub.fileName} />
+        <Link
+          href={`/get/${sub.titleSlug}/${sub.id}`}
+          prefetch={false}
+          rel="nofollow"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-base font-bold text-black shadow-lg shadow-brand/30 ring-2 ring-brand/40 ring-offset-2 ring-offset-zinc-900 transition hover:scale-[1.03] hover:bg-amber-300 hover:shadow-brand/50 sm:min-w-44"
+        >
+          <svg aria-hidden className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 4v11" />
+            <path d="m6.5 10 5.5 5.5 5.5-5.5" />
+            <path d="M5 20h14" />
+          </svg>
+          බාගත කරන්න
+        </Link>
       </div>
     </li>
   );

@@ -8,6 +8,7 @@ const EAGER = 4;
 function Card({ title, index, copy }: { title: Title; index: number; copy: boolean }) {
   return (
     <Link
+      prefetch={false}
       href={`/subtitle/${title.slug}`}
       title={`${title.title} Sinhala Subtitles`}
       // The second copy exists only to make the loop seamless: hidden from screen readers and keyboard.

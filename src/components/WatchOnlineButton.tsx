@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { SMART_LINK } from "@/lib/ads";
 
-/** Opens the web player here, and Adsterra's Smartlink in a new tab. The only place the Smartlink is used. */
+/** Opens the web player here, and Adsterra's Smartlink in a new tab. */
 export default function WatchOnlineButton({ href }: { href: string }) {
   return (
     <Link
+      prefetch={false}
       href={href}
       rel="nofollow"
       onClick={() => {
