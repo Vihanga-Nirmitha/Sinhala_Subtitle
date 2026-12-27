@@ -7,7 +7,9 @@
 //   node scripts/search-first.mjs export [--site URL] [--check N]
 //        resolve new searches to IMDb titles, drop junk / titles already on the site / searches
 //        older than 60 days, write searchfirst.txt; --check N: check OpenSubtitles for the top N (default 30)
-//   node scripts/search-first.mjs done <tt id> [...]      original (WEB / BluRay) subtitle downloaded: remove
+//        (a title that is downloaded but not uploaded yet stays on the list, marked as such)
+//   node scripts/search-first.mjs done <tt id> [...]      uploaded to the site: remove from Firestore and
+//        searchfirst.txt (sync-films.mjs runs this by itself after every successful upload)
 //   node scripts/search-first.mjs theatre <tt id> [...]   only a theatre-copy subtitle so far: keep, mark it
 //   node scripts/search-first.mjs wrong <tt id> [...]     matched to the wrong title: mark those searches junk
 //        (so the next export doesn't bring them back) and remove them from the list
@@ -98,16 +100,23 @@ async function resolve(text) {
 
 // ---- titles we already have -----------------------------------------------------------------
 
+const SUB_FILE = /\.(srt|vtt|ass|ssa|sub)$/i;
+
+/** finished: uploaded (old\) or taken down, the request can go. waiting: subtitle downloaded, not uploaded yet. */
 function localImdbIds() {
   const ids = new Set();
-  for (const area of ["old", "new", "english", "english-done", "takedowns"]) {
+  const waiting = new Set();
+  for (const area of ["old", "takedowns", "new", "english", "english-done"]) {
+    const finished = area === "old" || area === "takedowns";
     const dir = join(DOCS, area);
     if (!existsSync(dir)) continue;
     for (const f of readdirSync(dir, { withFileTypes: true })) {
       if (!f.isDirectory()) continue;
       try {
         const meta = JSON.parse(readFileSync(join(dir, f.name, "film.json"), "utf8"));
-        if (meta.imdbId) ids.add(meta.imdbId);
+        if (!meta.imdbId) continue;
+        if (finished) ids.add(meta.imdbId);
+        else if (readdirSync(join(dir, f.name), { recursive: true }).some((n) => SUB_FILE.test(n))) waiting.add(meta.imdbId);
       } catch {}
     }
   }
@@ -122,7 +131,7 @@ function localImdbIds() {
       } catch {}
     }
   }
-  return ids;
+  return { finished: ids, waiting };
 }
 
 // ---- subtitle availability (OpenSubtitles search, no download quota) -------------------------
@@ -158,7 +167,7 @@ function writeList(entries) {
   const lines = [
     "# Search first: titles people searched for on the site that found nothing.",
     `# Written by scripts/search-first.mjs on ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC. Most searched first.`,
-    "# The scan handles these before anything else. Original (WEB / BluRay) subtitle downloaded -> node scripts/search-first.mjs done <imdb>",
+    "# The scan handles these before anything else. A title is removed here and in Firestore once it is uploaded (sync-films does it).",
     "# Only a theatre-copy subtitle so far -> node scripts/search-first.mjs theatre <imdb> (stays on the list until the original exists).",
     "#",
     "# rank | searches | title (year) | type | imdb | first searched | last searched | status | subtitles on OpenSubtitles | searched as",
@@ -173,7 +182,7 @@ function writeList(entries) {
         e.imdbId,
         day(e.firstAt),
         day(e.lastAt),
-        e.status === "theatre" ? "have theatre copy, need original" : "waiting",
+        e.downloaded ? "downloaded, waiting for upload" : e.status === "theatre" ? "have theatre copy, need original" : "waiting",
         e.subs ?? "not checked",
         e.texts.slice(0, 3).map((t) => `"${t}"`).join(", "),
       ].join(" | "),
@@ -191,7 +200,7 @@ if (cmd === "resolve") {
   const checkTop = Number(opt("check", 30));
   const { items } = await api("GET");
   const now = Date.now();
-  const have = localImdbIds();
+  const { finished, waiting } = localImdbIds();
   const remove = [];
   const updates = [];
   let resolved = 0, junk = 0;
@@ -208,7 +217,7 @@ if (cmd === "resolve") {
         console.error(`could not look up "${it.text}": ${err.message}`); // try again next run
       }
     }
-    if (it.imdbId && have.has(it.imdbId)) remove.push(it.id); // already on the site / on its way
+    if (it.imdbId && finished.has(it.imdbId)) remove.push(it.id); // already on the site (or taken down)
   }
   for (let i = 0; i < updates.length; i += 500) await api("PATCH", { updates: updates.slice(i, i + 500) });
   for (let i = 0; i < remove.length; i += 500) await api("DELETE", { ids: remove.slice(i, i + 500) });
@@ -227,7 +236,8 @@ if (cmd === "resolve") {
     byTitle.set(it.imdbId, e);
   }
   const entries = [...byTitle.values()].sort((a, b) => b.count - a.count || b.lastAt - a.lastAt);
-  entries.slice(0, checkTop).forEach((e) => (e.subs = availability(e)));
+  for (const e of entries) e.downloaded = waiting.has(e.imdbId);
+  entries.filter((e) => !e.downloaded).slice(0, checkTop).forEach((e) => (e.subs = availability(e)));
   writeList(entries);
   console.log(JSON.stringify({ ok: true, file: OUT, titles: entries.length, newlyResolved: resolved, junk, removed: remove.length }));
 } else if (cmd === "done" || cmd === "theatre" || cmd === "wrong") {

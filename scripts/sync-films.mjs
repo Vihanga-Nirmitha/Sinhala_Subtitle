@@ -15,10 +15,13 @@
 //   B) already in old\ (title exists) -> upload only subtitles not yet in old\<film>\subs,
 //                      move each uploaded file into old\<film>\subs. A new image / film.json
 //                      updates the poster / details. All OK -> delete the folder from new\.
+// Uploaded titles are then removed from the search-first list (Firestore missedSearches + searchfirst.txt).
 // Anything that fails stays in new\ so the next run can retry. Nothing is deleted on failure.
 
+import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, openAsBlob, readdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, copyFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { fetchDetails, mergeDetails } from "./title-details.mjs";
 
@@ -350,6 +353,28 @@ for (const name of folders) {
     log(`  ✗ ${err?.message ?? err}`);
   }
   log("");
+}
+
+// Visitors' requests for titles that are now on the site are done: drop them from Firestore and
+// searchfirst.txt. Never fails the upload; the next "search-first.mjs export" removes any left over.
+const uploadedIds = new Set();
+for (const r of results) {
+  const live = r.mode === "existing" ? ["updated", "nothing-new"].includes(r.status)
+    : r.status === "created" && r.subs.created.length + r.subs.skipped.length > 0;
+  if (!live) continue;
+  try {
+    const id = readJson(join(OLD, r.folder, "film.json"))?.imdbId;
+    if (/^tt\d+$/.test(id ?? "")) uploadedIds.add(id);
+  } catch {}
+}
+if (uploadedIds.size) {
+  try {
+    const script = fileURLToPath(new URL("./search-first.mjs", import.meta.url));
+    const out = execFileSync(process.execPath, [script, "done", ...uploadedIds, "--site", SITE], { encoding: "utf8", timeout: 60000, stdio: ["ignore", "pipe", "pipe"] });
+    log(`search-first: ${JSON.parse(out).documents} request(s) removed for the uploaded title(s)`);
+  } catch (err) {
+    log(`search-first: could not remove the finished requests (${String(err?.stderr || err?.message || err).trim()}); the next export does it`);
+  }
 }
 
 const failed = results.filter((r) => r.status === "failed" || r.status === "needs-metadata" || r.status === "held");
