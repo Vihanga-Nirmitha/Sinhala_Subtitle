@@ -27,8 +27,9 @@ export default function PrivacyPage() {
           count is not linked to you.
         </li>
         <li>
-          <strong>Searches that find nothing.</strong> If a search returns no results, the search text (for example a film
-          name) is saved so we know which subtitles people want. Nothing that identifies you is saved with it.
+          <strong>Subtitle requests.</strong> If a search returns no results and you send a request, the search text (for
+          example a film name) is saved so we know which subtitles people want. The same happens with the film name when
+          a video opened in the online player matches no subtitle. Nothing that identifies you is saved with it.
         </li>
         <li>
           <strong>Messages to us.</strong> If you use the <Link href="/contact">contact form</Link> or email us, we keep

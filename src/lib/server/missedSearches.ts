@@ -1,4 +1,5 @@
-// Searches that found nothing: a list of titles people want that the site doesn't have yet.
+// Titles people want that the site doesn't have yet: requests sent from a search with no results
+// (src/app/search/actions.ts), and videos opened in the web player that match nothing.
 // Stored in Firestore `missedSearches/{id}` (server only; rules deny every browser read/write).
 // scripts/search-first.mjs turns them into C:\Users\PC\Documents\subtitle\searchfirst.txt for the scan.
 import { createHash } from "node:crypto";
@@ -27,12 +28,12 @@ export function isRequestableSearch(raw: string): boolean {
   return normalized.length >= 2 && /\p{L}/u.test(normalized);
 }
 
-/** Saves (or counts again) a search that returned no results. Never throws. */
-export async function logMissedSearch(raw: string, userAgent: string) {
+/** Saves (or counts again) a wanted title. Returns whether it was saved; never throws. */
+export async function logMissedSearch(raw: string, userAgent: string): Promise<boolean> {
   try {
-    if (!process.env.FIREBASE_SERVICE_ACCOUNT_KEY) return;
-    if (isBot(userAgent)) return;
-    if (!isRequestableSearch(raw)) return;
+    if (!process.env.FIREBASE_SERVICE_ACCOUNT_KEY) return false;
+    if (isBot(userAgent)) return false;
+    if (!isRequestableSearch(raw)) return false;
     const text = raw.trim().replace(/\s+/g, " ");
     const normalized = normalizeSearch(text);
 
@@ -45,7 +46,9 @@ export async function logMissedSearch(raw: string, userAgent: string) {
       if ((err as { code?: number }).code !== 6) throw err; // 6 = ALREADY_EXISTS
       await ref.update({ text, count: FieldValue.increment(1), lastAt: now });
     }
+    return true;
   } catch (err) {
     console.error("[missed search]", err);
+    return false;
   }
 }

@@ -2,7 +2,8 @@
 
 ## Phase 1: Adsterra (changed 2026-12-26: banners earned nothing)
 - No Adsterra banners, native ads or popunder script. Only the Social Bar (every public page) and the Smartlink.
-- Smartlink: the "watch online" button, and the download page `/get/<slug>/<id>`.
+- Smartlink: the "watch online" button, the download page `/get/<slug>/<id>`, and the subtitle request box on a search with no results.
+- Request box: always two steps, then "Send request".
 - Download page: two steps, each opens the Smartlink in a new tab and waits 5 seconds; then the download is instant. After a full unlock, one step per file for 30 minutes.
 - The steps are honestly called ads, never "verification".
 - To check: ask the Adsterra manager whether "open an ad to unlock" is allowed with the Smartlink.

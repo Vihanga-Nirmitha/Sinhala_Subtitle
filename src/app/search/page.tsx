@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
-import { after } from "next/server";
+import RequestSubtitle from "@/components/RequestSubtitle";
 import { TitleGrid } from "@/components/TitleCard";
 import { getSearchIndex } from "@/lib/data";
-import { isRequestableSearch, logMissedSearch } from "@/lib/server/missedSearches";
+import { isRequestableSearch } from "@/lib/server/missedSearches";
 import type { Title } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -35,13 +34,6 @@ export default async function SearchPage({ searchParams }: Props) {
         }))
     : [];
 
-  // Nothing found: remember what people wanted (scripts/search-first.mjs -> searchfirst.txt for the scan).
-  // Runs after the response so the page isn't slower.
-  if (term && !results.length) {
-    const userAgent = (await headers()).get("user-agent") ?? "";
-    after(() => logMissedSearch(q, userAgent));
-  }
-
   return (
     <>
       <h1 className="mt-8 text-2xl font-bold text-white">
@@ -70,18 +62,7 @@ export default async function SearchPage({ searchParams }: Props) {
           term && (
             <div className="py-16 text-center">
               <p className="text-zinc-400">කිසිවක් හමු නොවීය. / Nothing found.</p>
-              {isRequestableSearch(q) && (
-                <div className="mx-auto mt-6 max-w-xl rounded-lg border border-brand/30 bg-brand/5 px-5 py-4 text-sm leading-relaxed text-zinc-200">
-                  <p>
-                    &ldquo;{q.trim()}&rdquo; සඳහා ඔබගේ ඉල්ලීම පරිපාලකට දැනුම් දී ඇත. චිත්‍රපටය දැනටමත් නිකුත් වී
-                    ඇත්නම්, සාමාන්‍යයෙන් දිනයක් ඇතුළත සිංහල උපසිරැසි මෙහි ලබා ගත හැකි වනු ඇත.
-                  </p>
-                  <p className="mt-2 text-zinc-400">
-                    Your request for &ldquo;{q.trim()}&rdquo; has been sent to the admin. If it&rsquo;s already
-                    released, its Sinhala subtitle will usually be available here within a day. Check back soon!
-                  </p>
-                </div>
-              )}
+              {isRequestableSearch(q) && <RequestSubtitle key={term} query={q.trim()} />}
             </div>
           )
         )}

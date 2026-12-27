@@ -35,8 +35,8 @@ export default function AboutPage() {
 
       <h2>ඉල්ලීම් / Requests</h2>
       <p>
-        ඔබට අවශ්‍ය චිත්‍රපටය සෙවීමේදී හමු නොවුණොත්, එම සෙවීම අපට ඉල්ලීමක් ලෙස ලැබේ. If a search finds nothing, that
-        search is saved as a request and we try to add the title soon. You can also send a request through the{" "}
+        ඔබට අවශ්‍ය චිත්‍රපටය සෙවීමේදී හමු නොවුණොත්, එම පිටුවෙන්ම එය පරිපාලකගෙන් ඉල්ලිය හැකිය. If a search finds
+        nothing, you can request the title from that page and we try to add it soon. You can also send a request through the{" "}
         <Link href="/contact?topic=request">contact form</Link>.
       </p>
 

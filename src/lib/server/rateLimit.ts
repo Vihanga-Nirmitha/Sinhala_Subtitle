@@ -31,7 +31,7 @@ export function rateLimit(name: string, key: string, limit: number, windowMs: nu
 }
 
 /** The visitor's IP address as Vercel reports it ("unknown" when running without a proxy). */
-export function clientIp(req: Request): string {
+export function clientIp(req: Pick<Request, "headers">): string {
   return (
     req.headers.get("x-real-ip")?.trim() ||
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
