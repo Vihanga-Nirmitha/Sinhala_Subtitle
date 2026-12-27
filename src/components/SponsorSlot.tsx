@@ -35,6 +35,8 @@ export default function SponsorSlot({ spot, className = "" }: { spot: SponsorSpo
               <img
                 src={sponsor.image}
                 alt={sponsor.name}
+                // Double-size images are still shown at 300×250.
+                {...(spot === "home" ? {} : { width: 300, height: 250 })}
                 loading={spot === "home" ? "eager" : "lazy"}
                 className="mx-auto h-auto max-w-full rounded-lg"
               />

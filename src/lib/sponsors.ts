@@ -8,7 +8,7 @@ export type SponsorSpot = "download" | "title" | "home";
 
 export interface Sponsor {
   name: string;
-  /** Path under public/, e.g. "/sponsors/shop.png". */
+  /** Path under public/, e.g. "/sponsors/shop.png". 300×250 spots: a 600×500 image looks sharper on phones. */
   image: string;
   /** Phone version, for spots with a phone size (home). */
   imagePhone?: string;
@@ -26,7 +26,7 @@ export const SPONSORS: Record<SponsorSpot, Sponsor | null> = {
   /** Download page, under the download button. */
   download: null,
   /** Movie, series and episode pages: under the poster (computers) or the subtitle list (phones). */
-  title: null,
+  title: { name: "Lanka by Map: plan your Sri Lanka trip", image: "/sponsors/lankabymap.webp", href: "https://lankabymap.com/" },
   /** Home page, at the very top. */
   home: null,
 };
