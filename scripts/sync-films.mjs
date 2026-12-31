@@ -16,6 +16,7 @@
 //                      move each uploaded file into old\<film>\subs. A new image / film.json
 //                      updates the poster / details. All OK -> delete the folder from new\.
 // Uploaded titles are then removed from the search-first list (Firestore missedSearches + searchfirst.txt).
+// After an upload to the live site, telegram.mjs posts to the Telegram channel (at most 5 a day; --no-telegram: not now).
 // Anything that fails stays in new\ so the next run can retry. Nothing is deleted on failure.
 
 import { execFileSync } from "node:child_process";
@@ -358,10 +359,12 @@ for (const name of folders) {
 // Visitors' requests for titles that are now on the site are done: drop them from Firestore and
 // searchfirst.txt. Never fails the upload; the next "search-first.mjs export" removes any left over.
 const uploadedIds = new Set();
+let uploaded = 0;
 for (const r of results) {
   const live = r.mode === "existing" ? ["updated", "nothing-new"].includes(r.status)
     : r.status === "created" && r.subs.created.length + r.subs.skipped.length > 0;
   if (!live) continue;
+  if (r.status !== "nothing-new") uploaded++;
   try {
     const id = readJson(join(OLD, r.folder, "film.json"))?.imdbId;
     if (/^tt\d+$/.test(id ?? "")) uploadedIds.add(id);
@@ -374,6 +377,18 @@ if (uploadedIds.size) {
     log(`search-first: ${JSON.parse(out).documents} request(s) removed for the uploaded title(s)`);
   } catch (err) {
     log(`search-first: could not remove the finished requests (${String(err?.stderr || err?.message || err).trim()}); the next export does it`);
+  }
+}
+
+// Telegram: the script itself keeps to 5 posts a day and never repeats a title. Never fails the upload.
+if (!DRY && uploaded && SITE === "https://www.sinhalasubtitle.com" && !argv.includes("--no-telegram")) {
+  try {
+    const script = fileURLToPath(new URL("./telegram.mjs", import.meta.url));
+    const out = execFileSync(process.execPath, [script, "--send", "--old", OLD], { encoding: "utf8", timeout: 400000, stdio: ["ignore", "pipe", "pipe"] });
+    const sent = out.split("\n").filter((l) => l.startsWith("  sent: "));
+    log(sent.length ? `telegram:\n${sent.join("\n")}` : "telegram: nothing to post (5 a day reached, or nothing new)");
+  } catch (err) {
+    log(`telegram: not everything was posted (${String(err?.stderr || err?.message || err).trim()})`);
   }
 }
 
