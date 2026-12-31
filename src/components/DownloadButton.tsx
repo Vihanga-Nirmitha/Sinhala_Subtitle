@@ -1,41 +1,30 @@
 "use client";
 
 import { useState } from "react";
+import { SMART_LINK } from "@/lib/ads";
+
+/** How long the button stays off after a click, so repeated clicks can't start several downloads. */
+const BUSY_MS = 3000;
 
 /**
- * Downloads the subtitle in the background and shows a spinner until the file is saved,
- * so repeated clicks can't start several downloads. Without JavaScript it is a plain link.
+ * A plain link to the file, which the browser saves by itself, even while the ad's tab is in front.
+ * The click also opens the Smartlink in a new tab: it must open during the click, before any waiting,
+ * or popup blockers stop it.
  */
-export default function DownloadButton({ id, fileName }: { id: string; fileName: string }) {
+export default function DownloadButton({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
-  const href = `/download/${id}`;
 
-  const onClick = async (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return; // new tab / window: let the browser handle it
-    e.preventDefault();
-    if (busy) return;
+  const onClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (busy) return e.preventDefault();
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return; // new tab / window: let the browser handle it
+    if (SMART_LINK) window.open(SMART_LINK, "_blank", "noopener");
     setBusy(true);
-    try {
-      const res = await fetch(href);
-      if (!res.ok) throw new Error(String(res.status));
-      const url = URL.createObjectURL(await res.blob());
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
-    } catch {
-      window.location.href = href; // fall back to a normal download
-    } finally {
-      setBusy(false);
-    }
+    setTimeout(() => setBusy(false), BUSY_MS);
   };
 
   return (
     <a
-      href={href}
+      href={`/download/${id}`}
       rel="nofollow"
       onClick={onClick}
       aria-disabled={busy}

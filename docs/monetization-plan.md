@@ -4,7 +4,7 @@
 - No Adsterra banners, native ads or popunder script. Only the Social Bar (every public page) and the Smartlink.
 - Smartlink: the "watch online" button, the download page `/get/<slug>/<id>`, and the subtitle request box on a search with no results.
 - Request box: always two steps, then "Send request".
-- Download page: two steps, each opens the Smartlink in a new tab and waits 5 seconds; then the download is instant. After a full unlock, one step per file for 30 minutes.
+- Download page: two steps, each opens the Smartlink in a new tab and waits 5 seconds; then the download is instant, and the download button opens the Smartlink once more (since 2026-12-31). After a full unlock, one step per file for 5 minutes (30 until 2026-12-31).
 - The steps are honestly called ads, never "verification".
 - To check: ask the Adsterra manager whether "open an ad to unlock" is allowed with the Smartlink.
 - Measure `download_step` and `download_click` (Vercel Analytics events); if many people stop at step 2, go down to one step (`STEPS` in `UnlockDownload.tsx`).

@@ -84,7 +84,8 @@ export default function PrivacyPage() {
         </li>
         <li>
           Before a download, the download page asks you to open one or two ads. Each opens in a new tab. Your browser&apos;s
-          local storage remembers for 30 minutes that you did this, so the next files need fewer steps.
+          local storage remembers for 5 minutes that you did this, so the next files need fewer steps. The download button
+          opens one more ad in a new tab.
         </li>
         <li>
           A small notification-style ad (Adsterra&apos;s Social Bar) can appear over the page. Its script runs in the

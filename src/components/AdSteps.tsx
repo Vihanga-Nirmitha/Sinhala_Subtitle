@@ -7,7 +7,7 @@ import { SMART_LINK } from "@/lib/ads";
 const STEPS = 2;
 const WAIT_SECONDS = 5;
 /** After a full unlock, further files need only one step for this long. */
-const EASY_MS = 30 * 60_000;
+const EASY_MS = 5 * 60_000;
 const KEY = "download-unlocked-at";
 
 function recentlyUnlocked() {
@@ -26,7 +26,7 @@ type Props = {
   intro: (steps: number) => ReactNode;
   /** Label of the last button while it is still locked. */
   lockedLabel: string;
-  /** Only one step within 30 minutes of a full unlock. */
+  /** Only one step within 5 minutes of a full unlock. */
   easy?: boolean;
   /** The real last button, shown once every step is done. */
   children: ReactNode;

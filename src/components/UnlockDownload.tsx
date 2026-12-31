@@ -3,9 +3,10 @@
 import { track } from "@vercel/analytics";
 import AdSteps from "@/components/AdSteps";
 import DownloadButton from "@/components/DownloadButton";
+import { SMART_LINK } from "@/lib/ads";
 
 /** The download page's ad steps, then the download button. */
-export default function UnlockDownload({ id, fileName }: { id: string; fileName: string }) {
+export default function UnlockDownload({ id }: { id: string }) {
   return (
     <>
       <AdSteps
@@ -20,8 +21,9 @@ export default function UnlockDownload({ id, fileName }: { id: string; fileName:
         )}
       >
         <div className="flex flex-col" onClick={() => track("download_click")}>
-          <DownloadButton id={id} fileName={fileName} />
+          <DownloadButton id={id} />
         </div>
+        {SMART_LINK && <p className="text-center text-xs text-zinc-400">බාගත වන විට තවත් දැන්වීමක් නව ටැබ් එකක විවෘත වේ.</p>}
       </AdSteps>
       <noscript>
         <a href={`/download/${id}`} rel="nofollow" className="text-brand underline">බාගත කරන්න / Download</a>

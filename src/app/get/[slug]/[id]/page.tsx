@@ -51,7 +51,7 @@ export default async function DownloadPage({ params }: Props) {
             </p>
           </div>
         </div>
-        <UnlockDownload id={sub.id} fileName={sub.fileName} />
+        <UnlockDownload id={sub.id} />
       </div>
       <SponsorSlot spot="download" className="mt-6" />
       <p className="mt-6 text-center text-sm">
