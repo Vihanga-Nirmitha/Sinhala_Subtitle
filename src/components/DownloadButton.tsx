@@ -11,7 +11,7 @@ const BUSY_MS = 3000;
  * The click also opens the Smartlink in a new tab: it must open during the click, before any waiting,
  * or popup blockers stop it.
  */
-export default function DownloadButton({ id }: { id: string }) {
+export default function DownloadButton({ href }: { href: string }) {
   const [busy, setBusy] = useState(false);
 
   const onClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -24,7 +24,7 @@ export default function DownloadButton({ id }: { id: string }) {
 
   return (
     <a
-      href={`/download/${id}`}
+      href={href}
       rel="nofollow"
       onClick={onClick}
       aria-disabled={busy}

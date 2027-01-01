@@ -27,6 +27,11 @@ export default function PrivacyPage() {
           count is not linked to you.
         </li>
         <li>
+          <strong>Daily download limit.</strong> To stop scripts from copying the whole site, we keep a scrambled (hashed)
+          form of your IP address with the list of files downloaded from it that day. It changes every day and is deleted
+          after a few days.
+        </li>
+        <li>
           <strong>Subtitle requests.</strong> If a search returns no results and you send a request, the search text (for
           example a film name) is saved so we know which subtitles people want. The same happens with the film name when
           a video opened in the online player matches no subtitle. Nothing that identifies you is saved with it.

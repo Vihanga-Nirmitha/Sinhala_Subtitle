@@ -33,6 +33,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Daily download counts per visitor (hashed address): written and read only by the server (Admin SDK).
+    match /downloadLimits/{id} {
+      allow read, write: if false;
+    }
+
     // Contact form messages: written and read only by the server (Admin SDK).
     match /contactMessages/{id} {
       allow read, write: if false;

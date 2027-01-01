@@ -1,5 +1,8 @@
 import { isBot } from "@/lib/bots";
 import { getSubtitleFileForDownload } from "@/lib/data";
+import { isValidSlug } from "@/lib/server/admin";
+import { countDailyDownload } from "@/lib/server/dailyLimit";
+import { checkPass, isSubtitleId } from "@/lib/server/downloadPass";
 import { clientIp, rateLimit } from "@/lib/server/rateLimit";
 
 export const dynamic = "force-dynamic";
@@ -32,8 +35,32 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     });
   }
   const { id } = await params;
-  // Firestore ids: 20-char auto ids or 32-hex ids from the admin API. Rejects "a/b" style paths.
-  if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) return new Response("Subtitle not found", { status: 404 });
+  if (!isSubtitleId(id)) return new Response("Subtitle not found", { status: 404 });
+  // The address alone isn't enough: the download page and the player get a pass first (/api/download-pass).
+  const query = new URL(req.url).searchParams;
+  if (!checkPass("file", id, query.get("pass"))) {
+    const slug = query.get("from") ?? "";
+    // An expired pass: back to the download page for a new one.
+    if (isValidSlug(slug)) {
+      return new Response(null, { status: 303, headers: { Location: `/get/${slug}/${id}`, "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+    }
+    return new Response("Please download from the subtitle's page on this site. / කරුණාකර උපසිරැසියේ පිටුවෙන් බාගත කරන්න.", {
+      status: 403,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
+    });
+  }
+  const daily = await countDailyDownload(clientIp(req), id);
+  if (!daily.ok) {
+    return new Response("You have reached today's download limit. Please come back tomorrow. / අද බාගත කිරීමේ සීමාව අවසන්. කරුණාකර හෙට නැවත උත්සාහ කරන්න.", {
+      status: 429,
+      headers: {
+        "Retry-After": String(daily.retryAfterSeconds),
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex",
+      },
+    });
+  }
   const file = await getSubtitleFileForDownload(id);
   if (!file) return new Response("Subtitle not found", { status: 404 });
 

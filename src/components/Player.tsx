@@ -58,8 +58,19 @@ export default function Player({ initialSlug, initialSubId }: { initialSlug?: st
     setSubLoading(true);
     setMessage("");
     try {
-      const res = await fetch(`/download/${sub.id}`);
+      const passRes = await fetch("/api/download-pass", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: sub.id, player: true }),
+      });
       if (mine !== choice.current) return;
+      if (passRes.status === 429) throw new Error("බොහෝ ඉල්ලීම්. විනාඩි කිහිපයකින් නැවත උත්සාහ කරන්න.");
+      if (!passRes.ok) throw new Error("උපසිරැසිය ලබා ගත නොහැකි විය.");
+      const { pass } = (await passRes.json()) as { pass: string };
+      const res = await fetch(`/download/${sub.id}?pass=${pass}`);
+      if (mine !== choice.current) return;
+      // Over an hour to wait = the daily limit, not the 5-minute one.
+      if (res.status === 429 && Number(res.headers.get("Retry-After")) > 3600) throw new Error("අද බාගත කිරීමේ සීමාව අවසන්. කරුණාකර හෙට නැවත උත්සාහ කරන්න.");
       if (res.status === 429) throw new Error("බොහෝ ඉල්ලීම්. විනාඩි කිහිපයකින් නැවත උත්සාහ කරන්න.");
       if (!res.ok) throw new Error("උපසිරැසිය ලබා ගත නොහැකි විය.");
       const parsed = parseSubtitle(await res.text());
@@ -418,10 +429,10 @@ export default function Player({ initialSlug, initialSubId }: { initialSlug?: st
             ? "ශබ්දය නැද්ද? මෙම ගොනුවේ ශබ්ද ආකෘතිය (AC3 / DTS) browser වලට සහාය නොදක්වයි."
             : "මෙම වීඩියෝ ආකෘතිය browser එකේ ධාවනය කළ නොහැක."}{" "}
           උපසිරැසිය බාගත කර VLC හෝ MX Player වලින් බලන්න.
-          {chosen?.id && (
+          {chosen?.id && chosen.slug && (
             <>
               {" "}
-              <a href={chosen.slug ? `/get/${chosen.slug}/${chosen.id}` : `/download/${chosen.id}`} rel="nofollow" className="font-semibold text-brand underline">
+              <a href={`/get/${chosen.slug}/${chosen.id}`} rel="nofollow" className="font-semibold text-brand underline">
                 උපසිරැසිය බාගන්න
               </a>
             </>

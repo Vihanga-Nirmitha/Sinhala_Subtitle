@@ -25,5 +25,8 @@
       ]
     }
   ],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    { "collectionGroup": "downloadLimits", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
+    { "collectionGroup": "downloadLimits", "fieldPath": "files", "indexes": [] }
+  ]
 }
